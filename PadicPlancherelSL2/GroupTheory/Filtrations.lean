@@ -273,8 +273,7 @@ By `congruence_index_eq_card` this reduces to the finite-group order
 `p³` congruence kernel) that is the remaining target. -/
 theorem congruence_index (m : ℕ) (hm : 1 ≤ m) :
     (congruence p m).index = p ^ (3 * (m - 1)) * (p * (p ^ 2 - 1)) := by
-  rw [congruence_index_eq_card]
-  sorry
+  rw [congruence_index_eq_card, card_SL2_zmod_pow p m hm]
 
 /-- Entrywise membership in `K_m`, in matrix-difference form:
 `g ∈ K_m ↔ pᵐ ∣ (g - 1)_{ij}` for all `i, j`.  (The identity matrix absorbs the

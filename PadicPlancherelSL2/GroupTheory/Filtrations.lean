@@ -792,6 +792,25 @@ noncomputable def sphereDiagHom (n : ℕ) (hn : 1 ≤ n) :
     rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, hg01, zero_mul,
       add_zero]
 
+/-- The units-reduction `(ℤ/2ⁿ)ˣ → (ℤ/2^{n-1})ˣ` has kernel of order `2`
+(`n ≥ 2`): `φ(2ⁿ)/φ(2^{n-1}) = 2^{n-1}/2^{n-2} = 2`. -/
+private theorem card_ker_unitsMap_two (n : ℕ) (hn : 2 ≤ n) :
+    Nat.card (ZMod.unitsMap (pow_dvd_pow 2 (Nat.sub_le n 1))).ker = 2 := by
+  haveI : NeZero ((2 : ℕ) ^ n) := ⟨pow_ne_zero _ (by norm_num)⟩
+  have hsurj := ZMod.unitsMap_surjective (m := 2 ^ n) (n := 2 ^ (n - 1))
+    (pow_dvd_pow 2 (Nat.sub_le n 1))
+  have hm := Subgroup.card_mul_index (ZMod.unitsMap (pow_dvd_pow 2 (Nat.sub_le n 1))).ker
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top] at hm
+  have e1 : Nat.card (ZMod (2 ^ n))ˣ = 2 ^ (n - 1) := by
+    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+      Nat.totient_prime_pow Nat.prime_two (by omega)]; simp
+  have e2 : Nat.card (ZMod (2 ^ (n - 1)))ˣ = 2 ^ (n - 2) := by
+    rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+      Nat.totient_prime_pow Nat.prime_two (by omega), show n - 1 - 1 = n - 2 from by omega]; simp
+  rw [e1, e2] at hm
+  have hpow : (2 : ℕ) ^ (n - 1) = 2 * 2 ^ (n - 2) := by rw [← pow_succ']; congr 1; omega
+  exact Nat.eq_of_mul_eq_mul_right (pow_pos (by norm_num) _) (hm.trans hpow)
+
 /-- Indices at `p = 2` (paper eq. (2.7)): `[K : J_n] = 3·2^{3n-3}` and
 `[K : J^r_n] = 3·2^{3n-1}` for `n ≥ 2`, with `[J_n : J^r_n] = 4`. -/
 theorem sphereJ_index_two (n : ℕ) (hn : 2 ≤ n) :

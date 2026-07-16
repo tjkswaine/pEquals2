@@ -811,6 +811,53 @@ private theorem card_ker_unitsMap_two (n : ℕ) (hn : 2 ≤ n) :
   have hpow : (2 : ℕ) ^ (n - 1) = 2 * 2 ^ (n - 2) := by rw [← pow_succ']; congr 1; omega
   exact Nat.eq_of_mul_eq_mul_right (pow_pos (by norm_num) _) (hm.trans hpow)
 
+/-- The kernel of the diagonal reduction hom is exactly `K_n` (inside `J_n`):
+`g₀₀ ≡ 1 mod pⁿ` forces the whole diagonal reduction to be the identity (off-diag
+already `0`, and `g₁₁ = g₀₀⁻¹`). -/
+private theorem sphereDiagHom_ker (n : ℕ) (hn : 1 ≤ n) :
+    (sphereDiagHom p n hn).ker = (congruence p n).subgroupOf (sphereJ p n) := by
+  ext g
+  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, congruence, MonoidHom.mem_ker]
+  obtain ⟨h01, h10⟩ := sphereJ_reduceMod_offdiag p n hn g.1 g.2
+  have hdet := sphereJ_reduce_det p n hn g.1 g.2
+  constructor
+  · intro h
+    have h00 : (reduceMod p n g.1).1 0 0 = 1 := Units.ext_iff.mp h
+    have h11 : (reduceMod p n g.1).1 1 1 = 1 := by rw [h00, one_mul] at hdet; exact hdet
+    apply Subtype.ext
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply_eq, Matrix.one_apply_ne,
+        Ne, Fin.isValue]
+    · exact h00
+    · simpa using h01
+    · simpa using h10
+    · exact h11
+  · intro h
+    apply Units.ext
+    show (reduceMod p n g.1).1 0 0 = 1
+    rw [h]; rfl
+
+/-- The image of the diagonal reduction hom lands in the units `≡ 1 mod 2^{n-1}`
+(the kernel of the further reduction to `(ℤ/2^{n-1})ˣ`). -/
+private theorem sphereDiagHom_range_le (n : ℕ) (hn : 1 ≤ n) :
+    (sphereDiagHom 2 n hn).range ≤ (ZMod.unitsMap (pow_dvd_pow 2 (Nat.sub_le n 1))).ker := by
+  rintro _ ⟨g, rfl⟩
+  rw [MonoidHom.mem_ker]
+  apply Units.ext
+  have hd : (2 : ℤ_[2]) ^ (n - 1) ∣ g.1.1 0 0 - 1 := g.2.1 0
+  have htower : (ZMod.castHom (pow_dvd_pow 2 (Nat.sub_le n 1)) (ZMod (2 ^ (n - 1))))
+      (PadicInt.toZModPow n (g.1.1 0 0)) = PadicInt.toZModPow (n - 1) (g.1.1 0 0) :=
+    DFunLike.congr_fun (PadicInt.zmod_cast_comp_toZModPow (n - 1) n (Nat.sub_le n 1)) (g.1.1 0 0)
+  have hz : PadicInt.toZModPow (n - 1) (g.1.1 0 0) - 1 = 0 := by
+    rw [← map_one (PadicInt.toZModPow (n - 1)), ← map_sub]
+    exact (toZModPow_eq_zero_iff 2 (n - 1) _).2 hd
+  show (ZMod.castHom (pow_dvd_pow 2 (Nat.sub_le n 1)) (ZMod (2 ^ (n - 1))))
+      (PadicInt.toZModPow n (g.1.1 0 0)) = 1
+  rw [htower]
+  rw [sub_eq_zero] at hz
+  exact hz
+
 /-- Indices at `p = 2` (paper eq. (2.7)): `[K : J_n] = 3·2^{3n-3}` and
 `[K : J^r_n] = 3·2^{3n-1}` for `n ≥ 2`, with `[J_n : J^r_n] = 4`. -/
 theorem sphereJ_index_two (n : ℕ) (hn : 2 ≤ n) :

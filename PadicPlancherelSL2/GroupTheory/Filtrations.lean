@@ -737,6 +737,61 @@ theorem congruence_lt_sphereJ_of_two (n : ℕ) (hn : 2 ≤ n) :
     congruence 2 n < sphereJ 2 n ∧ sphereJ 2 n < congruence 2 (n - 1) := by
   sorry
 
+/-- `1 + pᵏ` is a unit in `ℤ_p` for `k ≥ 1` (norm `1` by ultrametricity). -/
+theorem isUnit_one_add_pow (k : ℕ) (hk : 1 ≤ k) :
+    IsUnit ((1 : ℤ_[p]) + (p : ℤ_[p]) ^ k) := by
+  rw [PadicInt.isUnit_iff]
+  have hpk : ‖(p : ℤ_[p]) ^ k‖ < 1 := by
+    rw [PadicInt.norm_lt_one_iff_dvd]; exact dvd_pow_self _ (by omega)
+  rw [PadicInt.norm_add_eq_max_of_ne (by rw [norm_one]; exact ne_of_gt hpk), norm_one,
+    max_eq_left (le_of_lt hpk)]
+
+/-- The reduction mod `pⁿ` of a `J_n`-element is diagonal (both off-diagonal
+entries vanish), since `J_n` fixes the sphere poles at level `n`. -/
+theorem sphereJ_reduceMod_offdiag (n : ℕ) (hn : 1 ≤ n) (g : SLZ p)
+    (hg : g ∈ sphereJ p n) :
+    (reduceMod p n g).1 0 1 = 0 ∧ (reduceMod p n g).1 1 0 = 0 := by
+  have hsum : n - sphereExp p + sphereExp p = n :=
+    Nat.sub_add_cancel (le_trans (sphereExp_le_one p) hn)
+  obtain ⟨_, ho⟩ := hg
+  have h01 : (p : ℤ_[p]) ^ n ∣ g.1 0 1 := by have h := ho 0 1 (by decide); rwa [hsum] at h
+  have h10 : (p : ℤ_[p]) ^ n ∣ g.1 1 0 := by have h := ho 1 0 (by decide); rwa [hsum] at h
+  rw [reduceMod_coe_apply, reduceMod_coe_apply]
+  exact ⟨(toZModPow_eq_zero_iff p n _).2 h01, (toZModPow_eq_zero_iff p n _).2 h10⟩
+
+/-- The determinant relation on the (diagonal) reduction of a `J_n`-element:
+`M₀₀·M₁₁ = 1`. -/
+private theorem sphereJ_reduce_det (n : ℕ) (hn : 1 ≤ n) (g : SLZ p)
+    (hg : g ∈ sphereJ p n) :
+    (reduceMod p n g).1 0 0 * (reduceMod p n g).1 1 1 = 1 := by
+  obtain ⟨h01, h10⟩ := sphereJ_reduceMod_offdiag p n hn g hg
+  have h := (reduceMod p n g).2
+  rw [Matrix.det_fin_two, h01, h10] at h
+  simpa using h
+
+/-- **The diagonal reduction homomorphism** `J_n → (ℤ/pⁿ)ˣ`, `g ↦ (g mod pⁿ)₀₀`.
+Well-defined and multiplicative because the reduction of a `J_n`-element is
+diagonal (`sphereJ_reduceMod_offdiag`), so the top-left entry is a unit (inverse
+`= ₁₁`) and `(gh)₀₀ = g₀₀·h₀₀`. -/
+noncomputable def sphereDiagHom (n : ℕ) (hn : 1 ≤ n) :
+    ↥(sphereJ p n) →* (ZMod (p ^ n))ˣ where
+  toFun g := ⟨(reduceMod p n g.1).1 0 0, (reduceMod p n g.1).1 1 1,
+    sphereJ_reduce_det p n hn g.1 g.2, by rw [mul_comm]; exact sphereJ_reduce_det p n hn g.1 g.2⟩
+  map_one' := by
+    apply Units.ext
+    show (reduceMod p n (1 : ↥(sphereJ p n)).1).1 0 0 = 1
+    rw [Subgroup.coe_one, map_one]
+    rfl
+  map_mul' g h := by
+    apply Units.ext
+    show (reduceMod p n (g * h).1).1 0 0
+      = (reduceMod p n g.1).1 0 0 * (reduceMod p n h.1).1 0 0
+    rw [Subgroup.coe_mul, map_mul]
+    obtain ⟨hg01, _⟩ := sphereJ_reduceMod_offdiag p n hn g.1 g.2
+    show (reduceMod p n g.1 * reduceMod p n h.1).1 0 0 = _
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, hg01, zero_mul,
+      add_zero]
+
 /-- Indices at `p = 2` (paper eq. (2.7)): `[K : J_n] = 3·2^{3n-3}` and
 `[K : J^r_n] = 3·2^{3n-1}` for `n ≥ 2`, with `[J_n : J^r_n] = 4`. -/
 theorem sphereJ_index_two (n : ℕ) (hn : 2 ≤ n) :

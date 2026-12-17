@@ -918,6 +918,25 @@ theorem neg_one_not_mem_sphereJ (n : ℕ) (hn : 3 ≤ n) : (-1 : SLZ 2) ∉ sphe
   rw [hval, dvd_neg, show ((2 : ℕ) : ℤ_[2]) = ((2 : ℕ) : ℤ_[2]) ^ 1 from (pow_one _).symm] at hdvd
   exact two_pow_not_dvd_of_lt (n - 1) 1 (by omega) hdvd
 
+/-- **Resolving the center obstruction by restricting the ambient to `K_2`.** For
+`n ≥ 3` — exactly the range where `-I ∉ J_n` — the sphere group lies in `K_2`:
+`J_n ≤ K_{n-1} ≤ K_2`. -/
+theorem sphereJ_le_congruence_two (n : ℕ) (hn : 3 ≤ n) : sphereJ 2 n ≤ congruence 2 2 :=
+  (congruence_le_sphereJ 2 n (by omega)).2.trans (congruence_antitone (p := 2) (by omega))
+
+/-- **`K_2` contains no center**: `-I ∉ K_2` (since `4 ∤ 2`).  So within the ambient
+`K_2` there is no central element to adjoin — for `n ≥ 3`, `J_n ≤ K_2` is the honest
+sphere stabilizer *inside `K_2`*, with the `-I` obstruction simply absent. -/
+theorem neg_one_not_mem_congruence_two : (-1 : SLZ 2) ∉ congruence 2 2 := by
+  intro h
+  rw [mem_congruence_iff] at h
+  have hdvd := h.1 0
+  have hval : (-1 : SLZ 2).1 0 0 - 1 = -(((2 : ℕ) : ℤ_[2])) := by
+    simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
+      Matrix.neg_apply, Matrix.one_apply_eq]; push_cast; ring
+  rw [hval, dvd_neg, show ((2 : ℕ) : ℤ_[2]) = ((2 : ℕ) : ℤ_[2]) ^ 1 from (pow_one _).symm] at hdvd
+  exact two_pow_not_dvd_of_lt 2 1 (by omega) hdvd
+
 /-- The diagonal reduction hom has image of size exactly `2` at `p = 2` (`n ≥ 2`):
 it lands in the order-`2` kernel of `(ℤ/2ⁿ)ˣ → (ℤ/2^{n-1})ˣ`
 (`sphereDiagHom_range_le`, `card_ker_unitsMap_two`) and is nontrivial, witnessed by

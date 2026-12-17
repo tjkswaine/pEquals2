@@ -926,7 +926,11 @@ theorem sphereJ_le_congruence_two (n : ℕ) (hn : 3 ≤ n) : sphereJ 2 n ≤ con
 
 /-- **`K_2` contains no center**: `-I ∉ K_2` (since `4 ∤ 2`).  So within the ambient
 `K_2` there is no central element to adjoin — for `n ≥ 3`, `J_n ≤ K_2` is the honest
-sphere stabilizer *inside `K_2`*, with the `-I` obstruction simply absent. -/
+sphere stabilizer *inside `K_2`*, with the `-I` obstruction simply absent.
+
+Note (general base): over an extension `F/ℚ₂` with ramification `e = v_F(2)` this
+`K_2` becomes `K_{2e}` — `-I ∈ K_m ⟺ m ≤ v_F(2) = e`, so `K_{2e}` is center-free
+(`2e > e`).  Here `F = ℚ₂` gives `e = 1`, hence `K_2`. -/
 theorem neg_one_not_mem_congruence_two : (-1 : SLZ 2) ∉ congruence 2 2 := by
   intro h
   rw [mem_congruence_iff] at h

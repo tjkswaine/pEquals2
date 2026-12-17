@@ -1167,6 +1167,26 @@ theorem traceForm_trivial_iff_scalar {m : ℕ}
   · rintro ⟨c, rfl⟩ Y hY
     rw [smul_mul_assoc, one_mul, Matrix.trace_smul, hY, smul_zero]
 
+/-- **The full trace form on `M₂` is non-degenerate** (unimodular): if `tr(B·Y) = 0`
+for *every* `B` (not just trace-zero `B`), then `Y = 0`.  This is the capstone's
+engine: pairing against the *full* matrix algebra — which the dual/sphere lattice
+supplies, but the trace-zero sublattice `𝔰𝔩₂` does not — has no radical, so it
+repairs the `p = 2` degeneracy.  Proof: `tr(E_{ji}·Y) = Y_{ij}`. -/
+theorem traceForm_nondegenerate {k : ℕ} (Y : Matrix (Fin 2) (Fin 2) (ZMod (p ^ k)))
+    (h : ∀ B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ k)), (B * Y).trace = 0) : Y = 0 := by
+  have h00 := h !![1, 0; 0, 0]
+  have h01 := h !![0, 0; 1, 0]
+  have h10 := h !![0, 1; 0, 0]
+  have h11 := h !![0, 0; 0, 1]
+  rw [Matrix.eta_fin_two Y, Matrix.mul_fin_two, Matrix.trace_fin_two_of] at h00 h01 h10 h11
+  simp only [one_mul, zero_mul, mul_zero, add_zero, zero_add] at h00 h01 h10 h11
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp only [Matrix.zero_apply]
+  · exact h00
+  · exact h01
+  · exact h10
+  · exact h11
+
 /-! ### The Moy–Prasad symbol on the sphere filtration (uniform across primes)
 
 The symbol construction depends only on the *diagonal* divisibility `pᵃ` of

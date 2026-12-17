@@ -1035,6 +1035,33 @@ theorem congruenceSymbol_ker (n m : ℕ) (hm : m ≤ 2 * n) :
     rw [RingHom.mapMatrix_apply]
     exact h i j
 
+/-- **Surjectivity of the Moy–Prasad symbol** (dissertation Lemma 2.3.2.14): every
+target `Y` with `1 + Y ∈ SL₂(ℤ/pᵐ)` and `Y ≡ 0 (mod pⁿ)` is hit.  Combined with
+`congruenceSymbol_ker`, this makes the symbol an *isomorphism* `K_n/K_m ≅` its image.
+Proof: lift `1 + Y` through `reduceMod_surjective`; the lift lies in `K_n` because
+`Y ≡ 0 (mod pⁿ)` (the `toZModPow` tower), and its symbol is `Y`. -/
+theorem congruenceSymbol_surjective (n m : ℕ) (hnm : n ≤ m) (hm : m ≤ 2 * n)
+    (Y : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)))
+    (hdet : (1 + Y).det = 1)
+    (hp : ∀ i j, (ZMod.castHom (pow_dvd_pow p hnm) (ZMod (p ^ n))) (Y i j) = 0) :
+    ∃ X : Additive ↥(congruence p n), congruenceSymbol p n m hm X = Y := by
+  obtain ⟨g, hg⟩ := reduceMod_surjective p m ⟨1 + Y, hdet⟩
+  have hgmat : (reduceMod p m g).1 = 1 + Y := by rw [hg]
+  have hgn : g ∈ congruence p n := by
+    show reduceMod p n g = 1
+    rw [reduceMod_eq_one_iff]
+    intro i j
+    have htow : PadicInt.toZModPow n (g.1 i j)
+        = (ZMod.castHom (pow_dvd_pow p hnm) (ZMod (p ^ n))) (PadicInt.toZModPow m (g.1 i j)) :=
+      (DFunLike.congr_fun (PadicInt.zmod_cast_comp_toZModPow n m hnm) (g.1 i j)).symm
+    rw [htow, ← reduceMod_coe_apply, hgmat, Matrix.add_apply, map_add, hp i j, add_zero]
+    rcases eq_or_ne i j with rfl | hij
+    · rw [Matrix.one_apply_eq, Matrix.one_apply_eq, map_one]
+    · rw [Matrix.one_apply_ne hij, Matrix.one_apply_ne hij, map_zero]
+  refine ⟨Additive.ofMul ⟨g, hgn⟩, ?_⟩
+  show (reduceMod p m g).1 - 1 = Y
+  rw [hgmat, add_sub_cancel_left]
+
 /-! ### Moy–Prasad characters
 
 Pairing the graded symbol against a linear parameter `ξ ∈ 𝔤𝔩₂(ℤ/pᵐ)` via the trace

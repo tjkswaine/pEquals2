@@ -1276,6 +1276,23 @@ theorem latticeSymbol_ker (H : Subgroup (SLZ p)) (a m : ℕ) (hm : m ≤ 2 * a)
     rw [RingHom.mapMatrix_apply]
     exact h i j
 
+/-- **Non-degeneracy of the Moy–Prasad pairing (group slot)** — the capstone's
+faithfulness direction.  An element `X ∈ H` pairs trivially, `tr(B·(X−1)) = 0` for
+*every* `B ∈ M₂(ℤ/pᵐ)`, iff its symbol vanishes, i.e. `X ∈ H ∩ K_m`.  The forward
+direction is `traceForm_nondegenerate` (brick 1: the full trace form has no radical),
+so pairing against the *full* matrix algebra — which the dual lattice supplies — is
+faithful on `H/(H ∩ K_m)` with no scalar radical, repairing the `p = 2` degeneracy.
+Works for both the vertex (`sphereSymbol`) and edge (`sphereJrSymbol`) cases. -/
+theorem latticeSymbol_pairing_ker (H : Subgroup (SLZ p)) (a m : ℕ) (hm : m ≤ 2 * a)
+    (hH : ∀ g : SLZ p, g ∈ H → ∀ i j, (p : ℤ_[p]) ^ a ∣ (g.1 - 1) i j)
+    (X : Additive ↥H) :
+    (∀ B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)),
+        (B * latticeSymbol p H a m hm hH X).trace = 0)
+      ↔ X ∈ (latticeSymbol p H a m hm hH).ker := by
+  rw [AddMonoidHom.mem_ker]
+  refine ⟨fun h => traceForm_nondegenerate p _ h, fun h B => ?_⟩
+  rw [h, mul_zero, Matrix.trace_zero]
+
 /-- **The vertex (unramified) sphere Moy–Prasad symbol** on `J_n = K^e_{n-e}`,
 `e = v_p(2)`.  Uniform across primes: congruence symbol at odd `p`, sphere symbol at
 `p = 2`.  Kernel `K_m ∩ J_n` by `latticeSymbol_ker`. -/

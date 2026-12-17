@@ -1062,6 +1062,71 @@ theorem congruenceSymbol_surjective (n m : ℕ) (hnm : n ≤ m) (hm : m ≤ 2 * 
   show (reduceMod p m g).1 - 1 = Y
   rw [hgmat, add_sub_cancel_left]
 
+/-- **The Moy–Prasad isomorphism** (dissertation Lemma 2.3.2.14), as an explicit
+isomorphism of groups via Noether's first isomorphism theorem:
+`K_n/ker ≅ image of the symbol`.  By `congruenceSymbol_ker` the kernel is `K_m`, and
+by `congruenceSymbol_surjective` the range is the full `{det(1+·)=1, ≡ 0 mod pⁿ}`
+lattice — so this realises `K_n/K_m ≅ 𝔰𝔩₂`-graded-piece as an actual isomorphism. -/
+noncomputable def moyPrasadEquiv (n m : ℕ) (hm : m ≤ 2 * n) :
+    (Additive ↥(congruence p n)) ⧸ (congruenceSymbol p n m hm).ker ≃+
+      (congruenceSymbol p n m hm).range :=
+  QuotientAddGroup.quotientKerEquivRange (congruenceSymbol p n m hm)
+
+/-- **The full trace form on `M₂` is non-degenerate** (unimodular): if `tr(B·Y) = 0`
+for *every* `B` (not just trace-zero `B`), then `Y = 0`.  This is the capstone's
+engine: pairing against the *full* matrix algebra — which the dual/sphere lattice
+supplies, but the trace-zero sublattice `𝔰𝔩₂` does not — has no radical, so it
+repairs the `p = 2` degeneracy.  Proof: `tr(E_{ji}·Y) = Y_{ij}`. -/
+theorem traceForm_nondegenerate {k : ℕ} (Y : Matrix (Fin 2) (Fin 2) (ZMod (p ^ k)))
+    (h : ∀ B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ k)), (B * Y).trace = 0) : Y = 0 := by
+  have h00 := h !![1, 0; 0, 0]
+  have h01 := h !![0, 0; 1, 0]
+  have h10 := h !![0, 1; 0, 0]
+  have h11 := h !![0, 0; 0, 1]
+  rw [Matrix.eta_fin_two Y, Matrix.mul_fin_two, Matrix.trace_fin_two_of] at h00 h01 h10 h11
+  simp only [one_mul, zero_mul, mul_zero, add_zero, zero_add] at h00 h01 h10 h11
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp only [Matrix.zero_apply]
+  · exact h00
+  · exact h01
+  · exact h10
+  · exact h11
+
+/-- Pairing against a fixed matrix on the right, `B ↦ tr(B·Y)`, additive in `B`. -/
+def rightTrace {m : ℕ} (Y : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) :
+    Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) →+ ZMod (p ^ m) :=
+  AddMonoidHom.mk' (fun B => (B * Y).trace) (fun B C => by rw [add_mul, Matrix.trace_add])
+
+/-- **The Moy–Prasad pairing as a map into the dual** (the surrogate for
+`K_{−m−1}/K_{−n−1}`): `X ↦ (B ↦ tr(B·(X−1)))`, sending `K_n` into the character group
+`M₂(ℤ/pᵐ) →+ ℤ/pᵐ` of the full matrix algebra. -/
+noncomputable def pairingMap (n m : ℕ) (hm : m ≤ 2 * n) :
+    Additive ↥(congruence p n) →+
+      (Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) →+ ZMod (p ^ m)) :=
+  AddMonoidHom.mk' (fun X => rightTrace p (congruenceSymbol p n m hm X)) (fun X X' => by
+    ext B
+    show (B * congruenceSymbol p n m hm (X + X')).trace
+        = (B * congruenceSymbol p n m hm X).trace + (B * congruenceSymbol p n m hm X').trace
+    rw [map_add, mul_add, Matrix.trace_add])
+
+/-- **Perfect pairing / Moy–Prasad duality** (`K_n/K_m` side, the capstone):
+the pairing map is faithful — its kernel is exactly `K_m` — so `K_n/K_m` embeds
+into the dual `M₂(ℤ/pᵐ)^∨` with **no radical**.  This is `(J_n/J_m)^∨ ⊇ K_n/K_m`
+in integral/surrogate form (the fractional dual lattice `K_{−m−1}` named over `ℤ/pᵐ`),
+and its non-degeneracy is `traceForm_nondegenerate` (brick 1) — pairing against the
+*full* algebra, which repairs the `p = 2` scalar degeneracy. -/
+theorem pairingMap_ker (n m : ℕ) (hm : m ≤ 2 * n) :
+    (pairingMap p n m hm).ker = (congruenceSymbol p n m hm).ker := by
+  ext X
+  rw [AddMonoidHom.mem_ker, AddMonoidHom.mem_ker]
+  constructor
+  · intro h
+    exact traceForm_nondegenerate p (congruenceSymbol p n m hm X) fun B => DFunLike.congr_fun h B
+  · intro h
+    ext B
+    show (B * congruenceSymbol p n m hm X).trace = 0
+    rw [h, mul_zero, Matrix.trace_zero]
+
 /-! ### Moy–Prasad characters
 
 Pairing the graded symbol against a linear parameter `ξ ∈ 𝔤𝔩₂(ℤ/pᵐ)` via the trace
@@ -1193,26 +1258,6 @@ theorem traceForm_trivial_iff_scalar {m : ℕ}
     · simpa [Matrix.one_apply, Matrix.smul_apply, smul_eq_mul] using h11.symm
   · rintro ⟨c, rfl⟩ Y hY
     rw [smul_mul_assoc, one_mul, Matrix.trace_smul, hY, smul_zero]
-
-/-- **The full trace form on `M₂` is non-degenerate** (unimodular): if `tr(B·Y) = 0`
-for *every* `B` (not just trace-zero `B`), then `Y = 0`.  This is the capstone's
-engine: pairing against the *full* matrix algebra — which the dual/sphere lattice
-supplies, but the trace-zero sublattice `𝔰𝔩₂` does not — has no radical, so it
-repairs the `p = 2` degeneracy.  Proof: `tr(E_{ji}·Y) = Y_{ij}`. -/
-theorem traceForm_nondegenerate {k : ℕ} (Y : Matrix (Fin 2) (Fin 2) (ZMod (p ^ k)))
-    (h : ∀ B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ k)), (B * Y).trace = 0) : Y = 0 := by
-  have h00 := h !![1, 0; 0, 0]
-  have h01 := h !![0, 0; 1, 0]
-  have h10 := h !![0, 1; 0, 0]
-  have h11 := h !![0, 0; 0, 1]
-  rw [Matrix.eta_fin_two Y, Matrix.mul_fin_two, Matrix.trace_fin_two_of] at h00 h01 h10 h11
-  simp only [one_mul, zero_mul, mul_zero, add_zero, zero_add] at h00 h01 h10 h11
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp only [Matrix.zero_apply]
-  · exact h00
-  · exact h01
-  · exact h10
-  · exact h11
 
 /-! ### The Moy–Prasad symbol on the sphere filtration (uniform across primes)
 

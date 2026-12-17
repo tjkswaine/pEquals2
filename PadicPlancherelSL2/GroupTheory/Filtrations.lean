@@ -1167,6 +1167,90 @@ theorem traceForm_trivial_iff_scalar {m : ℕ}
   · rintro ⟨c, rfl⟩ Y hY
     rw [smul_mul_assoc, one_mul, Matrix.trace_smul, hY, smul_zero]
 
+/-! ### The Moy–Prasad symbol on the sphere filtration (uniform across primes)
+
+The symbol construction depends only on the *diagonal* divisibility `pᵃ` of
+`K^s_a`, so it works verbatim on the block filtration.  Specialising the shift
+`s = v_p(2)` gives the **sphere** Moy–Prasad symbol on `J_n`, prime-uniformly: at
+odd `p` (`s = 0`) it is the congruence symbol, at `p = 2` the genuine sphere symbol.
+This is why the sphere-stabilizer filtration is the right carrier — one definition,
+all primes. -/
+
+/-- Every entry of `g − 1` is divisible by `pᵃ` for `g ∈ K^s_a` (diagonal bound). -/
+theorem blockK_sub_one_dvd (s a : ℕ) {g : SLZ p} (hg : g ∈ blockK p s a) (i j : Fin 2) :
+    (p : ℤ_[p]) ^ a ∣ (g.1 - 1) i j := by
+  obtain ⟨hdiag, hoff⟩ := hg
+  rcases eq_or_ne i j with rfl | hij
+  · rw [Matrix.sub_apply, Matrix.one_apply_eq]; exact hdiag i
+  · rw [Matrix.sub_apply, Matrix.one_apply_ne hij, sub_zero]
+    exact (pow_dvd_pow _ (Nat.le_add_right a s)).trans (hoff i j hij)
+
+/-- Cross-term vanishing on `K^s_a`: `p^m ∣ ((x−1)(y−1))ᵢⱼ` for `m ≤ 2a`. -/
+theorem blockK_cross_dvd (s a m : ℕ) (hm : m ≤ 2 * a) {x y : SLZ p}
+    (hx : x ∈ blockK p s a) (hy : y ∈ blockK p s a) (i j : Fin 2) :
+    (p : ℤ_[p]) ^ m ∣ ((x.1 - 1) * (y.1 - 1)) i j := by
+  have hterm : ∀ k : Fin 2, (p : ℤ_[p]) ^ m ∣ (x.1 - 1) i k * (y.1 - 1) k j := by
+    intro k
+    refine (pow_dvd_pow _ (by omega : m ≤ a + a)).trans ?_
+    rw [pow_add]
+    exact mul_dvd_mul (blockK_sub_one_dvd p s a hx i k) (blockK_sub_one_dvd p s a hy k j)
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  exact dvd_add (hterm 0) (hterm 1)
+
+/-- **The block Moy–Prasad symbol** `K^s_a → M₂(ℤ/pᵐ)` (`m ≤ 2a`), `g ↦ (g−1) mod pᵐ`.
+Generalises `congruenceSymbol` (the `s = 0` case) to the whole block/sphere
+filtration; additivity holds by the same cross-term vanishing. -/
+noncomputable def blockKSymbol (s a m : ℕ) (hm : m ≤ 2 * a) :
+    Additive ↥(blockK p s a) →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) :=
+  AddMonoidHom.mk'
+    (fun g => (PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1)
+    (by
+      intro g h
+      have hx := (Additive.toMul g).2
+      have hy := (Additive.toMul h).2
+      show (PadicInt.toZModPow m).mapMatrix
+            ((Additive.toMul g).1 * (Additive.toMul h).1).1 - 1
+          = ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1)
+          + ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul h).1.1) - 1)
+      rw [Matrix.SpecialLinearGroup.coe_mul, map_mul]
+      have hzero : ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1)
+            * ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul h).1.1) - 1) = 0 := by
+        rw [← map_one ((PadicInt.toZModPow m).mapMatrix), ← map_sub, ← map_sub, ← map_mul]
+        ext i j
+        rw [RingHom.mapMatrix_apply, Matrix.zero_apply]
+        exact (toZModPow_eq_zero_iff p m _).2 (blockK_cross_dvd p s a m hm hx hy i j)
+      have expand : ∀ A B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)),
+          A * B - 1 = (A - 1) * (B - 1) + (A - 1) + (B - 1) := fun A B => by noncomm_ring
+      rw [expand, hzero, zero_add])
+
+/-- The block symbol kills exactly `K_m` (inside `K^s_a`): kernel is `K^s_a ∩ K_m`. -/
+theorem blockKSymbol_ker (s a m : ℕ) (hm : m ≤ 2 * a) :
+    (blockKSymbol p s a m hm).ker
+      = ((congruence p m).subgroupOf (blockK p s a)).toAddSubgroup := by
+  ext g
+  simp only [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, Subgroup.mem_subgroupOf]
+  show (PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1 = 0
+      ↔ reduceMod p m (Additive.toMul g).1 = 1
+  rw [sub_eq_zero, reduceMod_eq_one_iff]
+  constructor
+  · intro h i j
+    have hij := Matrix.ext_iff.mpr h i j
+    rwa [RingHom.mapMatrix_apply] at hij
+  · intro h
+    ext i j
+    rw [RingHom.mapMatrix_apply]
+    exact h i j
+
+/-- **The sphere Moy–Prasad symbol**, uniform across primes: on the sphere
+stabilizer `J_n = K^e_{n-e}` (`e = v_p(2) = sphereExp`), `g ↦ (g−1) mod pᵐ` for
+`m ≤ 2(n−e)`.  At odd `p` (`e = 0`) this is the congruence symbol; at `p = 2` it is
+the genuine sphere symbol — the single definition carrying the Moy–Prasad theory
+across all residue characteristics.  (`sphereJ p n` is `blockK p e (n−e)` by
+definition, so this is literally a block symbol.) -/
+noncomputable def sphereSymbol (n m : ℕ) (hm : m ≤ 2 * (n - sphereExp p)) :
+    Additive ↥(sphereJ p n) →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) :=
+  blockKSymbol p (sphereExp p) (n - sphereExp p) m hm
+
 /-- Inside `K_n`, membership in the edge group `J^r_n` is exactly one extra bit of
 divisibility on the lower-left entry: `g ∈ J^r_n ↔ 2^{n+1} ∣ g₁₀`. -/
 private theorem mem_sphereJr_iff_of_congruence (n : ℕ) (hn : 1 ≤ n) {g : SLZ 2}

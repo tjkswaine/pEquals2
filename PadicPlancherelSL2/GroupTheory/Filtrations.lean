@@ -961,6 +961,77 @@ theorem sphereJ_index_two_vertex (n : ℕ) (hn : 2 ≤ n) :
     rw [hmul, h6]; ring
   exact Nat.eq_of_mul_eq_mul_left (by norm_num) hfin
 
+/-! ### The graded Moy–Prasad symbol `K_n/K_{n+1} ≅ 𝔰𝔩₂(𝔽_p)`
+
+The graded piece of the congruence filtration carries the linear (Lie-algebra)
+structure of the Moy–Prasad theory.  We realise it without any "divide by `pⁿ`":
+the symbol `g ↦ (g − 1) mod p^{n+1}` is already additive on `K_n`, lands in the
+`pⁿ`-torsion of `M₂(ℤ/p^{n+1})` (`≅ 𝔰𝔩₂(𝔽_p)`), and has kernel `K_{n+1}`. -/
+
+/-- **Cross-term vanishing.** For `x, y ∈ K_n` every entry of `(x−1)(y−1)` is
+divisible by `p^{n+1}`: each factor carries `pⁿ`, so the product carries
+`p^{2n} ⊇ p^{n+1}` for `n ≥ 1`.  This is exactly what makes the graded symbol a
+homomorphism. -/
+private theorem congruence_cross_dvd (n : ℕ) (hn : 1 ≤ n) {x y : SLZ p}
+    (hx : x ∈ congruence p n) (hy : y ∈ congruence p n) (i j : Fin 2) :
+    (p : ℤ_[p]) ^ (n + 1) ∣ ((x.1 - 1) * (y.1 - 1)) i j := by
+  have hX := (mem_congruence_iff' p n x).1 hx
+  have hY := (mem_congruence_iff' p n y).1 hy
+  have hterm : ∀ k : Fin 2, (p : ℤ_[p]) ^ (n + 1) ∣ (x.1 - 1) i k * (y.1 - 1) k j := by
+    intro k
+    refine (pow_dvd_pow _ (by omega : n + 1 ≤ n + n)).trans ?_
+    rw [pow_add]; exact mul_dvd_mul (hX i k) (hY k j)
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  exact dvd_add (hterm 0) (hterm 1)
+
+/-- **The graded Moy–Prasad symbol** at the congruence filtration:
+`K_n → M₂(ℤ/p^{n+1})`, `g ↦ (g − 1) mod p^{n+1}`.  It is a homomorphism out of the
+*additive* group `Additive K_n` because the cross term `(g₁−1)(g₂−1)` vanishes mod
+`p^{n+1}` (`congruence_cross_dvd`).  Its image lies in the `pⁿ`-torsion `≅ 𝔰𝔩₂(𝔽_p)`
+and its kernel is `K_{n+1}` (`congruenceSymbol_ker`): the Moy–Prasad isomorphism
+`K_n/K_{n+1} ≅ 𝔰𝔩₂(𝔽_p)`. -/
+noncomputable def congruenceSymbol (n : ℕ) (hn : 1 ≤ n) :
+    Additive ↥(congruence p n) →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ (n + 1))) :=
+  AddMonoidHom.mk'
+    (fun g => (PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul g).1.1) - 1)
+    (by
+      intro g h
+      have hx := (Additive.toMul g).2
+      have hy := (Additive.toMul h).2
+      show (PadicInt.toZModPow (n + 1)).mapMatrix
+            ((Additive.toMul g).1 * (Additive.toMul h).1).1 - 1
+          = ((PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul g).1.1) - 1)
+          + ((PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul h).1.1) - 1)
+      rw [Matrix.SpecialLinearGroup.coe_mul, map_mul]
+      have hzero : ((PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul g).1.1) - 1)
+            * ((PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul h).1.1) - 1) = 0 := by
+        rw [← map_one ((PadicInt.toZModPow (n + 1)).mapMatrix), ← map_sub, ← map_sub, ← map_mul]
+        ext i j
+        rw [RingHom.mapMatrix_apply, Matrix.zero_apply]
+        exact (toZModPow_eq_zero_iff p (n + 1) _).2 (congruence_cross_dvd p n hn hx hy i j)
+      have expand : ∀ A B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (n + 1))),
+          A * B - 1 = (A - 1) * (B - 1) + (A - 1) + (B - 1) := fun A B => by noncomm_ring
+      rw [expand, hzero, zero_add])
+
+/-- **Moy–Prasad kernel**: the graded symbol kills exactly `K_{n+1}`.  Hence it
+factors through an injection `K_n/K_{n+1} ↪ M₂(ℤ/p^{n+1})` with image `𝔰𝔩₂(𝔽_p)`. -/
+theorem congruenceSymbol_ker (n : ℕ) (hn : 1 ≤ n) :
+    (congruenceSymbol p n hn).ker
+      = ((congruence p (n + 1)).subgroupOf (congruence p n)).toAddSubgroup := by
+  ext g
+  simp only [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, Subgroup.mem_subgroupOf]
+  show (PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul g).1.1) - 1 = 0
+      ↔ reduceMod p (n + 1) (Additive.toMul g).1 = 1
+  rw [sub_eq_zero, reduceMod_eq_one_iff]
+  constructor
+  · intro h i j
+    have hij := Matrix.ext_iff.mpr h i j
+    rwa [RingHom.mapMatrix_apply] at hij
+  · intro h
+    ext i j
+    rw [RingHom.mapMatrix_apply]
+    exact h i j
+
 /-- **Edge index at `p = 2`** (paper eq. (2.7)): `[K : J^r_n] = 3·2^{3n-1}` for
 `n ≥ 2`.  The inducing map `↥K_n →+ ZMod 2` extracts the `2ⁿ`-coefficient of the
 lower-left entry (the "10-bit"); it is additive but requires the same symbol

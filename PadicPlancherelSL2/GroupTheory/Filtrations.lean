@@ -879,6 +879,45 @@ private theorem not_two_pow_dvd (n : ℕ) (hn : 1 ≤ n) :
     exact ne_of_lt ((PadicInt.norm_lt_one_iff_dvd _).mpr dvd_rfl)
   exact hnu (isUnit_of_dvd_one ⟨c, h1⟩)
 
+/-- `2ᵃ ∤ 2ᵇ` in `ℤ₂` when `b < a`: cancelling `2ᵇ` would make `2` a unit. -/
+private theorem two_pow_not_dvd_of_lt (a b : ℕ) (hab : b < a) :
+    ¬ (((2 : ℕ) : ℤ_[2]) ^ a ∣ ((2 : ℕ) : ℤ_[2]) ^ b) := by
+  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  intro h
+  have hsplit : ((2 : ℕ) : ℤ_[2]) ^ a
+      = ((2 : ℕ) : ℤ_[2]) ^ b * (((2 : ℕ) : ℤ_[2]) * ((2 : ℕ) : ℤ_[2]) ^ (a - b - 1)) := by
+    rw [← pow_succ', ← pow_add]; congr 1; omega
+  rw [hsplit] at h
+  obtain ⟨c, hc⟩ := h
+  rw [mul_assoc, mul_assoc] at hc
+  have hne : ((2 : ℕ) : ℤ_[2]) ^ b ≠ 0 := by
+    apply pow_ne_zero; exact_mod_cast (two_ne_zero : (2 : ℕ) ≠ 0)
+  have h1 : (1 : ℤ_[2]) = ((2 : ℕ) : ℤ_[2]) * (((2 : ℕ) : ℤ_[2]) ^ (a - b - 1) * c) :=
+    mul_left_cancel₀ hne (by rw [mul_one]; exact hc)
+  have hnu : ¬ IsUnit (((2 : ℕ) : ℤ_[2])) := by
+    rw [PadicInt.isUnit_iff]
+    exact ne_of_lt ((PadicInt.norm_lt_one_iff_dvd _).mpr dvd_rfl)
+  exact hnu (isUnit_of_dvd_one ⟨_, h1⟩)
+
+/-- **The center obstruction (the `-I` subtlety).** The central element `-I` fixes
+*every* vertex of the Bruhat–Tits tree, so it lies in every geometric sphere
+stabilizer; yet at `p = 2` it leaves `J_n` for `n ≥ 3`, since
+`-I ∈ J_n ⟺ 2^{n-1} ∣ 2`.  Hence `J_n ≠ \mathrm{Stab}_K(𝒮_n(x₀))`: the geometric
+stabilizer is the *center extension* `⟨J_n, -I⟩`, which must be used for the full
+tree-action equality. -/
+theorem neg_one_not_mem_sphereJ (n : ℕ) (hn : 3 ≤ n) : (-1 : SLZ 2) ∉ sphereJ 2 n := by
+  intro h
+  obtain ⟨hd, _⟩ := h
+  have hdvd := hd 0
+  have he : sphereExp 2 = 1 := by simp [sphereExp]
+  rw [he] at hdvd
+  have hval : (-1 : SLZ 2).1 0 0 - 1 = -(((2 : ℕ) : ℤ_[2])) := by
+    simp only [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
+      Matrix.neg_apply, Matrix.one_apply_eq]
+    push_cast; ring
+  rw [hval, dvd_neg, show ((2 : ℕ) : ℤ_[2]) = ((2 : ℕ) : ℤ_[2]) ^ 1 from (pow_one _).symm] at hdvd
+  exact two_pow_not_dvd_of_lt (n - 1) 1 (by omega) hdvd
+
 /-- The diagonal reduction hom has image of size exactly `2` at `p = 2` (`n ≥ 2`):
 it lands in the order-`2` kernel of `(ℤ/2ⁿ)ˣ → (ℤ/2^{n-1})ˣ`
 (`sphereDiagHom_range_le`, `card_ker_unitsMap_two`) and is nontrivial, witnessed by

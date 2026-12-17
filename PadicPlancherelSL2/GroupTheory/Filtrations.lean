@@ -1035,6 +1035,47 @@ theorem congruenceSymbol_ker (n m : ℕ) (hm : m ≤ 2 * n) :
     rw [RingHom.mapMatrix_apply]
     exact h i j
 
+/-! ### Moy–Prasad characters
+
+Pairing the graded symbol against a linear parameter `ξ ∈ 𝔤𝔩₂(ℤ/pᵐ)` via the trace
+form yields the **Moy–Prasad characters** of `K_n/K_m` (dissertation Cor. 2.3.2.20;
+paper eq. (psi-xi)): `ψ_ξ(g) = ψ(tr(ξ·(g−1)))`.  Here we build the algebraic core
+`g ↦ tr(ξ·(g−1)) ∈ ℤ/pᵐ`; composing with a fixed additive character `ψ` of `ℚ_p`
+(conductor the different) gives the `ℂˣ`-valued character. -/
+
+/-- The trace-form pairing against a fixed matrix: `X ↦ tr(ξ · X)`, additive in `X`. -/
+def traceWith {m : ℕ} (ξ : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) :
+    Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) →+ ZMod (p ^ m) :=
+  AddMonoidHom.mk' (fun X => (ξ * X).trace) (fun X Y => by rw [mul_add, Matrix.trace_add])
+
+/-- **The Moy–Prasad character** attached to a linear parameter `ξ` (dissertation
+Cor. 2.3.2.20, paper eq. (psi-xi)): the additive character
+`g ↦ tr(ξ · (g − 1))` of `K_n`, obtained by pairing `ξ` against the graded symbol
+`congruenceSymbol`.  It kills `K_m`, hence descends to `K_n/K_m` (`mpChar_ker_ge`). -/
+noncomputable def mpChar (n m : ℕ) (hm : m ≤ 2 * n)
+    (ξ : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) :
+    Additive ↥(congruence p n) →+ ZMod (p ^ m) :=
+  (traceWith p ξ).comp (congruenceSymbol p n m hm)
+
+@[simp] theorem mpChar_apply (n m : ℕ) (hm : m ≤ 2 * n)
+    (ξ : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) (g : Additive ↥(congruence p n)) :
+    mpChar p n m hm ξ g
+      = (ξ * ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1)).trace :=
+  rfl
+
+/-- **The Moy–Prasad character is trivial on `K_m`**: `ψ_ξ` factors through the
+graded quotient `K_n/K_m`.  (Immediate from `congruenceSymbol_ker`, since `ψ_ξ`
+pairs `ξ` against the symbol, which vanishes on `K_m`.) -/
+theorem mpChar_ker_ge (n m : ℕ) (hm : m ≤ 2 * n)
+    (ξ : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) :
+    ((congruence p m).subgroupOf (congruence p n)).toAddSubgroup ≤ (mpChar p n m hm ξ).ker := by
+  rw [← congruenceSymbol_ker p n m hm]
+  intro g hg
+  rw [AddMonoidHom.mem_ker] at hg
+  rw [AddMonoidHom.mem_ker]
+  show traceWith p ξ (congruenceSymbol p n m hm g) = 0
+  rw [hg, map_zero]
+
 /-- Inside `K_n`, membership in the edge group `J^r_n` is exactly one extra bit of
 divisibility on the lower-left entry: `g ∈ J^r_n ↔ 2^{n+1} ∣ g₁₀`. -/
 private theorem mem_sphereJr_iff_of_congruence (n : ℕ) (hn : 1 ≤ n) {g : SLZ 2}

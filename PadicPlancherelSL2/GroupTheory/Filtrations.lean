@@ -961,67 +961,70 @@ theorem sphereJ_index_two_vertex (n : ℕ) (hn : 2 ≤ n) :
     rw [hmul, h6]; ring
   exact Nat.eq_of_mul_eq_mul_left (by norm_num) hfin
 
-/-! ### The graded Moy–Prasad symbol `K_n/K_{n+1} ≅ 𝔰𝔩₂(𝔽_p)`
+/-! ### The Moy–Prasad symbol `K_n/K_m ≅ 𝔰𝔩₂`-torsion, `n ≤ m ≤ 2n`
 
-The graded piece of the congruence filtration carries the linear (Lie-algebra)
-structure of the Moy–Prasad theory.  We realise it without any "divide by `pⁿ`":
-the symbol `g ↦ (g − 1) mod p^{n+1}` is already additive on `K_n`, lands in the
-`pⁿ`-torsion of `M₂(ℤ/p^{n+1})` (`≅ 𝔰𝔩₂(𝔽_p)`), and has kernel `K_{n+1}`. -/
+The graded pieces of the congruence filtration carry the linear (Lie-algebra)
+structure of the Moy–Prasad theory.  We realise them without any "divide by `pⁿ`":
+the symbol `g ↦ (g − 1) mod pᵐ` is additive on `K_n` for **any** `m ≤ 2n`, because
+the cross term `(g₁−1)(g₂−1)` already carries `p^{2n} ⊇ pᵐ`.  Its kernel is `K_m`.
+Two instances matter:
+* `m = n+1` — the graded piece `K_n/K_{n+1} ≅ 𝔰𝔩₂(𝔽_p)` (used for the edge index);
+* `m = 2n` — the wide Moy–Prasad quotient `K_n/K_{2n} ≅ 𝔰𝔩₂(ℤ/pⁿ)`. -/
 
 /-- **Cross-term vanishing.** For `x, y ∈ K_n` every entry of `(x−1)(y−1)` is
-divisible by `p^{n+1}`: each factor carries `pⁿ`, so the product carries
-`p^{2n} ⊇ p^{n+1}` for `n ≥ 1`.  This is exactly what makes the graded symbol a
-homomorphism. -/
-private theorem congruence_cross_dvd (n : ℕ) (hn : 1 ≤ n) {x y : SLZ p}
+divisible by `pᵐ` whenever `m ≤ 2n`: each factor carries `pⁿ`, so the product
+carries `p^{2n} ⊇ pᵐ`.  This is exactly what makes the symbol a homomorphism. -/
+private theorem congruence_cross_dvd (n m : ℕ) (hm : m ≤ 2 * n) {x y : SLZ p}
     (hx : x ∈ congruence p n) (hy : y ∈ congruence p n) (i j : Fin 2) :
-    (p : ℤ_[p]) ^ (n + 1) ∣ ((x.1 - 1) * (y.1 - 1)) i j := by
+    (p : ℤ_[p]) ^ m ∣ ((x.1 - 1) * (y.1 - 1)) i j := by
   have hX := (mem_congruence_iff' p n x).1 hx
   have hY := (mem_congruence_iff' p n y).1 hy
-  have hterm : ∀ k : Fin 2, (p : ℤ_[p]) ^ (n + 1) ∣ (x.1 - 1) i k * (y.1 - 1) k j := by
+  have hterm : ∀ k : Fin 2, (p : ℤ_[p]) ^ m ∣ (x.1 - 1) i k * (y.1 - 1) k j := by
     intro k
-    refine (pow_dvd_pow _ (by omega : n + 1 ≤ n + n)).trans ?_
+    refine (pow_dvd_pow _ (by omega : m ≤ n + n)).trans ?_
     rw [pow_add]; exact mul_dvd_mul (hX i k) (hY k j)
   rw [Matrix.mul_apply, Fin.sum_univ_two]
   exact dvd_add (hterm 0) (hterm 1)
 
-/-- **The graded Moy–Prasad symbol** at the congruence filtration:
-`K_n → M₂(ℤ/p^{n+1})`, `g ↦ (g − 1) mod p^{n+1}`.  It is a homomorphism out of the
+/-- **The Moy–Prasad symbol** at the congruence filtration, modulus `pᵐ`
+(`n ≤ m ≤ 2n`): `K_n → M₂(ℤ/pᵐ)`, `g ↦ (g − 1) mod pᵐ`.  A homomorphism out of the
 *additive* group `Additive K_n` because the cross term `(g₁−1)(g₂−1)` vanishes mod
-`p^{n+1}` (`congruence_cross_dvd`).  Its image lies in the `pⁿ`-torsion `≅ 𝔰𝔩₂(𝔽_p)`
-and its kernel is `K_{n+1}` (`congruenceSymbol_ker`): the Moy–Prasad isomorphism
-`K_n/K_{n+1} ≅ 𝔰𝔩₂(𝔽_p)`. -/
-noncomputable def congruenceSymbol (n : ℕ) (hn : 1 ≤ n) :
-    Additive ↥(congruence p n) →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ (n + 1))) :=
+`pᵐ` (`congruence_cross_dvd`).  Its image lies in the `pⁿ`-torsion of `M₂(ℤ/pᵐ)` and
+its kernel is `K_m` (`congruenceSymbol_ker`).  At `m = n+1` this is
+`K_n/K_{n+1} ≅ 𝔰𝔩₂(𝔽_p)`; at `m = 2n`, `K_n/K_{2n} ≅ 𝔰𝔩₂(ℤ/pⁿ)`. -/
+noncomputable def congruenceSymbol (n m : ℕ) (hm : m ≤ 2 * n) :
+    Additive ↥(congruence p n) →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) :=
   AddMonoidHom.mk'
-    (fun g => (PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul g).1.1) - 1)
+    (fun g => (PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1)
     (by
       intro g h
       have hx := (Additive.toMul g).2
       have hy := (Additive.toMul h).2
-      show (PadicInt.toZModPow (n + 1)).mapMatrix
+      show (PadicInt.toZModPow m).mapMatrix
             ((Additive.toMul g).1 * (Additive.toMul h).1).1 - 1
-          = ((PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul g).1.1) - 1)
-          + ((PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul h).1.1) - 1)
+          = ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1)
+          + ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul h).1.1) - 1)
       rw [Matrix.SpecialLinearGroup.coe_mul, map_mul]
-      have hzero : ((PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul g).1.1) - 1)
-            * ((PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul h).1.1) - 1) = 0 := by
-        rw [← map_one ((PadicInt.toZModPow (n + 1)).mapMatrix), ← map_sub, ← map_sub, ← map_mul]
+      have hzero : ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1)
+            * ((PadicInt.toZModPow m).mapMatrix ((Additive.toMul h).1.1) - 1) = 0 := by
+        rw [← map_one ((PadicInt.toZModPow m).mapMatrix), ← map_sub, ← map_sub, ← map_mul]
         ext i j
         rw [RingHom.mapMatrix_apply, Matrix.zero_apply]
-        exact (toZModPow_eq_zero_iff p (n + 1) _).2 (congruence_cross_dvd p n hn hx hy i j)
-      have expand : ∀ A B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ (n + 1))),
+        exact (toZModPow_eq_zero_iff p m _).2 (congruence_cross_dvd p n m hm hx hy i j)
+      have expand : ∀ A B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)),
           A * B - 1 = (A - 1) * (B - 1) + (A - 1) + (B - 1) := fun A B => by noncomm_ring
       rw [expand, hzero, zero_add])
 
-/-- **Moy–Prasad kernel**: the graded symbol kills exactly `K_{n+1}`.  Hence it
-factors through an injection `K_n/K_{n+1} ↪ M₂(ℤ/p^{n+1})` with image `𝔰𝔩₂(𝔽_p)`. -/
-theorem congruenceSymbol_ker (n : ℕ) (hn : 1 ≤ n) :
-    (congruenceSymbol p n hn).ker
-      = ((congruence p (n + 1)).subgroupOf (congruence p n)).toAddSubgroup := by
+/-- **Moy–Prasad kernel**: the symbol at modulus `pᵐ` kills exactly `K_m`.  Hence it
+factors through an injection `K_n/K_m ↪ M₂(ℤ/pᵐ)`.  At `m = 2n` this is the
+Moy–Prasad isomorphism `K_n/K_{2n} ≅ 𝔰𝔩₂(ℤ/pⁿ)`. -/
+theorem congruenceSymbol_ker (n m : ℕ) (hm : m ≤ 2 * n) :
+    (congruenceSymbol p n m hm).ker
+      = ((congruence p m).subgroupOf (congruence p n)).toAddSubgroup := by
   ext g
   simp only [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, Subgroup.mem_subgroupOf]
-  show (PadicInt.toZModPow (n + 1)).mapMatrix ((Additive.toMul g).1.1) - 1 = 0
-      ↔ reduceMod p (n + 1) (Additive.toMul g).1 = 1
+  show (PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1 = 0
+      ↔ reduceMod p m (Additive.toMul g).1 = 1
   rw [sub_eq_zero, reduceMod_eq_one_iff]
   constructor
   · intro h i j

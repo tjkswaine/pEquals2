@@ -1130,6 +1130,43 @@ theorem mpChar_scalar_eq_zero (n m : ℕ) (hm : m ≤ 2 * n) (c : ZMod (p ^ m)) 
   show (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) * congruenceSymbol p n m hm g).trace = 0
   rw [smul_mul_assoc, one_mul, Matrix.trace_smul, congruenceSymbol_trace_zero, smul_zero]
 
+/-- **The radical of the trace form is exactly the scalars** (reverse nondegeneracy):
+a matrix `ξ` pairs trivially with *every* trace-zero `Y` iff `ξ` is a scalar `c·I`.
+Testing against `!![0,1;0,0]`, `!![0,0;1,0]`, `!![1,0;0,-1]` forces
+`ξ₁₀ = ξ₀₁ = 0` and `ξ₀₀ = ξ₁₁`.  With `mpChar_scalar_eq_zero` this identifies the
+radical of the Moy–Prasad pairing with the scalars: `{0}` at odd `p`, but
+`{0, 2^{m-1}I}` at `p = 2` (the degeneracy — the different). -/
+theorem traceForm_trivial_iff_scalar {m : ℕ}
+    (ξ : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) :
+    (∀ Y : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)), Y.trace = 0 → (ξ * Y).trace = 0)
+      ↔ ∃ c : ZMod (p ^ m), ξ = c • 1 := by
+  constructor
+  · intro h
+    have h10 : ξ 1 0 = 0 := by
+      have ht : (ξ * !![0, 1; 0, 0]).trace = ξ 1 0 := by
+        simp [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+      have hz := h !![0, 1; 0, 0] (by simp [Matrix.trace_fin_two])
+      rwa [ht] at hz
+    have h01 : ξ 0 1 = 0 := by
+      have ht : (ξ * !![0, 0; 1, 0]).trace = ξ 0 1 := by
+        simp [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+      have hz := h !![0, 0; 1, 0] (by simp [Matrix.trace_fin_two])
+      rwa [ht] at hz
+    have h11 : ξ 0 0 = ξ 1 1 := by
+      have ht : (ξ * !![1, 0; 0, -1]).trace = ξ 0 0 - ξ 1 1 := by
+        simp [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]; ring
+      have hz := h !![1, 0; 0, -1] (by simp [Matrix.trace_fin_two])
+      rw [ht, sub_eq_zero] at hz; exact hz
+    refine ⟨ξ 0 0, ?_⟩
+    ext i j
+    fin_cases i <;> fin_cases j
+    · simp [Matrix.one_apply]
+    · simpa [Matrix.one_apply, Matrix.smul_apply, smul_eq_mul] using h01
+    · simpa [Matrix.one_apply, Matrix.smul_apply, smul_eq_mul] using h10
+    · simpa [Matrix.one_apply, Matrix.smul_apply, smul_eq_mul] using h11.symm
+  · rintro ⟨c, rfl⟩ Y hY
+    rw [smul_mul_assoc, one_mul, Matrix.trace_smul, hY, smul_zero]
+
 /-- Inside `K_n`, membership in the edge group `J^r_n` is exactly one extra bit of
 divisibility on the lower-left entry: `g ∈ J^r_n ↔ 2^{n+1} ∣ g₁₀`. -/
 private theorem mem_sphereJr_iff_of_congruence (n : ℕ) (hn : 1 ≤ n) {g : SLZ 2}

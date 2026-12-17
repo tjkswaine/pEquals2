@@ -1134,6 +1134,38 @@ noncomputable def moyPrasadEquiv (n m : ℕ) (hm : m ≤ 2 * n) :
       (congruenceSymbol p n m hm).range :=
   QuotientAddGroup.quotientKerEquivRange (congruenceSymbol p n m hm)
 
+/-- **The wide Moy–Prasad isomorphism** `K_n/K_{2n} ≅ image` (dissertation
+Lemma 2.3.2.14), the `m = 2n` instance of `moyPrasadEquiv`.  Its kernel is `K_{2n}`
+(`wideMoyPrasad_ker`), its image is trace-zero (`wideMoyPrasad_trace_zero`) and is the
+full `{det(1+·)=1, ≡0 mod pⁿ}` lattice (`congruenceSymbol_surjective`), so this is the
+isomorphism `K_n/K_{2n} ≅ 𝔰𝔩₂`-lattice.  At odd `p` (where `J_n = K_n`) it is exactly
+`MoyPrasad.moyPrasadSymbol`; the `p = 2` sphere version has an index subtlety. -/
+noncomputable def wideMoyPrasadEquiv (n : ℕ) :=
+  moyPrasadEquiv p n (2 * n) (le_refl (2 * n))
+
+/-- The wide Moy–Prasad symbol (modulus `2n`) has kernel exactly `K_{2n}`.  (Its image
+is trace-zero by `congruenceSymbol_trace_zero` at `m = 2n`.) -/
+theorem wideMoyPrasad_ker (n : ℕ) :
+    (congruenceSymbol p n (2 * n) (le_refl (2 * n))).ker
+      = ((congruence p (2 * n)).subgroupOf (congruence p n)).toAddSubgroup :=
+  congruenceSymbol_ker p n (2 * n) (le_refl (2 * n))
+
+/-- **Formal degree of the ordinary (vertex) supercuspidals** (paper eq. ord-formal-deg):
+`[K : K_m] = 2^{2m-1} · (3·2^{m-1})`, exhibiting the formal degree
+`d(π) = 2^{2m-1}` as the ratio `[K:K_m] / [J_ξ:K_m]` with
+`[J_ξ:K_m] = |T_ξ(ℤ/2^m)| = 3·2^{m-1}`.  This is the discrete-series Plancherel mass,
+read off from `congruence_index`. -/
+theorem formal_degree_ordinary (m : ℕ) (hm : 1 ≤ m) :
+    (congruence 2 m).index = 2 ^ (2 * m - 1) * (3 * 2 ^ (m - 1)) := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  rw [congruence_index 2 (k + 1) (by omega),
+    show 3 * ((k + 1) - 1) = k * 3 from by omega,
+    show 2 * (k + 1) - 1 = k * 2 + 1 from by omega,
+    show (k + 1) - 1 = k from by omega,
+    pow_mul, pow_add, pow_mul, pow_one,
+    show (2 : ℕ) ^ 2 - 1 = 3 from by norm_num]
+  ring
+
 /-- **The full trace form on `M₂` is non-degenerate** (unimodular): if `tr(B·Y) = 0`
 for *every* `B` (not just trace-zero `B`), then `Y = 0`.  This is the capstone's
 engine: pairing against the *full* matrix algebra — which the dual/sphere lattice

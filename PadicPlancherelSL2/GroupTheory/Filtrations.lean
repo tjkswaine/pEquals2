@@ -858,12 +858,125 @@ private theorem sphereDiagHom_range_le (n : ℕ) (hn : 1 ≤ n) :
   rw [sub_eq_zero] at hz
   exact hz
 
-/-- Indices at `p = 2` (paper eq. (2.7)): `[K : J_n] = 3·2^{3n-3}` and
-`[K : J^r_n] = 3·2^{3n-1}` for `n ≥ 2`, with `[J_n : J^r_n] = 4`. -/
-theorem sphereJ_index_two (n : ℕ) (hn : 2 ≤ n) :
-    (sphereJ 2 n).index = 3 * 2 ^ (3 * n - 3) ∧
+/-- `2ⁿ ∤ 2^{n-1}` in `ℤ₂` for `n ≥ 1`: cancelling `2^{n-1}` would make `2` a
+unit, but `‖2‖ < 1`.  (Used to show the diagonal witness is nontrivial mod `2ⁿ`.) -/
+private theorem not_two_pow_dvd (n : ℕ) (hn : 1 ≤ n) :
+    ¬ (((2 : ℕ) : ℤ_[2]) ^ n ∣ ((2 : ℕ) : ℤ_[2]) ^ (n - 1)) := by
+  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  intro h
+  have hsucc : ((2 : ℕ) : ℤ_[2]) ^ n
+      = ((2 : ℕ) : ℤ_[2]) ^ (n - 1) * ((2 : ℕ) : ℤ_[2]) := by
+    rw [← pow_succ]; congr 1; omega
+  rw [hsucc] at h
+  obtain ⟨c, hc⟩ := h
+  rw [mul_assoc] at hc
+  have hne : ((2 : ℕ) : ℤ_[2]) ^ (n - 1) ≠ 0 := by
+    apply pow_ne_zero; exact_mod_cast (two_ne_zero : (2 : ℕ) ≠ 0)
+  have h1 : (1 : ℤ_[2]) = ((2 : ℕ) : ℤ_[2]) * c :=
+    mul_left_cancel₀ hne (by rw [mul_one]; exact hc)
+  have hnu : ¬ IsUnit (((2 : ℕ) : ℤ_[2])) := by
+    rw [PadicInt.isUnit_iff]
+    exact ne_of_lt ((PadicInt.norm_lt_one_iff_dvd _).mpr dvd_rfl)
+  exact hnu (isUnit_of_dvd_one ⟨c, h1⟩)
+
+/-- The diagonal reduction hom has image of size exactly `2` at `p = 2` (`n ≥ 2`):
+it lands in the order-`2` kernel of `(ℤ/2ⁿ)ˣ → (ℤ/2^{n-1})ˣ`
+(`sphereDiagHom_range_le`, `card_ker_unitsMap_two`) and is nontrivial, witnessed by
+`diag(1+2^{n-1}, (1+2^{n-1})⁻¹) ∈ J_n`, whose top-left reduces to `1+2^{n-1} ≢ 1`. -/
+private theorem sphereDiagHom_range_card_two (n : ℕ) (hn : 2 ≤ n) :
+    Nat.card (sphereDiagHom 2 n (one_le_two.trans hn)).range = 2 := by
+  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hn1 : 1 ≤ n := one_le_two.trans hn
+  have hn1' : 1 ≤ n - 1 := by omega
+  -- the diagonal unit `u = 1 + 2^{n-1}`
+  have hu : IsUnit ((1 : ℤ_[2]) + ((2 : ℕ) : ℤ_[2]) ^ (n - 1)) :=
+    isUnit_one_add_pow 2 (n - 1) hn1'
+  obtain ⟨u, hu_eq⟩ : ∃ u : ℤ_[2]ˣ, (↑u : ℤ_[2]) = 1 + ((2 : ℕ) : ℤ_[2]) ^ (n - 1) :=
+    ⟨hu.unit, hu.unit_spec⟩
+  have hu1 : (↑u : ℤ_[2]) - 1 = ((2 : ℕ) : ℤ_[2]) ^ (n - 1) := by rw [hu_eq]; ring
+  have hinv_id : (↑u⁻¹ : ℤ_[2]) - 1 = -((↑u - 1) * ↑u⁻¹) := by
+    have hmi : (↑u : ℤ_[2]) * ↑u⁻¹ = 1 := Units.mul_inv u
+    linear_combination hmi
+  -- as an element of `SL₂(ℤ₂)`
+  have hdet : (!![(↑u : ℤ_[2]), 0; 0, (↑u⁻¹ : ℤ_[2])]).det = 1 := by
+    simp [Matrix.det_fin_two_of, Units.mul_inv]
+  let g₀ : SLZ 2 := ⟨!![(↑u : ℤ_[2]), 0; 0, (↑u⁻¹ : ℤ_[2])], hdet⟩
+  have hse : sphereExp 2 = 1 := by simp [sphereExp]
+  have hmem : g₀ ∈ sphereJ 2 n := by
+    change g₀ ∈ blockK 2 (sphereExp 2) (n - sphereExp 2)
+    rw [hse]
+    refine ⟨fun i => ?_, fun i j hij => ?_⟩
+    · fin_cases i
+      · change ((2 : ℕ) : ℤ_[2]) ^ (n - 1) ∣ (↑u : ℤ_[2]) - 1
+        exact ⟨1, by rw [hu1, mul_one]⟩
+      · change ((2 : ℕ) : ℤ_[2]) ^ (n - 1) ∣ (↑u⁻¹ : ℤ_[2]) - 1
+        rw [hinv_id]
+        exact dvd_neg.mpr
+          ((show ((2 : ℕ) : ℤ_[2]) ^ (n - 1) ∣ (↑u : ℤ_[2]) - 1 from
+            ⟨1, by rw [hu1, mul_one]⟩).mul_right _)
+    · fin_cases i <;> fin_cases j <;>
+        first
+          | exact absurd rfl hij
+          | exact dvd_zero _
+  -- the witness reduces to `1 + 2^{n-1} ≠ 1` mod `2ⁿ`
+  have hw : sphereDiagHom 2 n hn1 ⟨g₀, hmem⟩ ≠ 1 := by
+    rw [ne_eq, Units.ext_iff, Units.val_one]
+    change (reduceMod 2 n g₀).1 0 0 ≠ 1
+    rw [reduceMod_coe_apply]
+    intro hc
+    rw [show (g₀.1 0 0 : ℤ_[2]) = 1 + ((2 : ℕ) : ℤ_[2]) ^ (n - 1) from hu_eq,
+      map_add, map_one] at hc
+    apply not_two_pow_dvd n hn1
+    exact (toZModPow_eq_zero_iff 2 n _).mp (by linear_combination hc)
+  -- `|range| ∣ 2` and `range ≠ ⊥`, so `|range| = 2`
+  have hdvd : Nat.card (sphereDiagHom 2 n hn1).range ∣ 2 := by
+    have h := Subgroup.card_dvd_of_le (sphereDiagHom_range_le n hn1)
+    rwa [card_ker_unitsMap_two n hn] at h
+  have hbot : (sphereDiagHom 2 n hn1).range ≠ ⊥ := by
+    intro hb
+    refine hw ?_
+    have hmemr : sphereDiagHom 2 n hn1 ⟨g₀, hmem⟩ ∈ (sphereDiagHom 2 n hn1).range :=
+      ⟨⟨g₀, hmem⟩, rfl⟩
+    rwa [hb, Subgroup.mem_bot] at hmemr
+  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
+  · exact absurd (Subgroup.card_eq_one.mp h1) hbot
+  · exact h2
+
+/-- **Vertex index at `p = 2`** (paper eq. (2.7)): `[K : J_n] = 3·2^{3n-3}` for
+`n ≥ 2`.  Proof: `[J_n : K_n] = 2` via the diagonal reduction hom
+(`sphereDiagHom`, kernel `K_n`, image of order `2`), then
+`[K : J_n] = [K : K_n] / [J_n : K_n]` through `relIndex_mul_index` with
+`[K : K_n] = |SL₂(ℤ/2ⁿ)| = 3·2^{3n-2}` (`congruence_index`). -/
+theorem sphereJ_index_two_vertex (n : ℕ) (hn : 2 ≤ n) :
+    (sphereJ 2 n).index = 3 * 2 ^ (3 * n - 3) := by
+  have hn1 : 1 ≤ n := one_le_two.trans hn
+  have hrel : (congruence 2 n).relIndex (sphereJ 2 n) = 2 := by
+    change ((congruence 2 n).subgroupOf (sphereJ 2 n)).index = 2
+    rw [← sphereDiagHom_ker 2 n hn1, Subgroup.index_ker]
+    exact sphereDiagHom_range_card_two n hn
+  have hmul := Subgroup.relIndex_mul_index (congruence_le_sphereJ 2 n hn1).1
+  rw [hrel, congruence_index 2 n hn1, show 3 * (n - 1) = 3 * n - 3 from by omega] at hmul
+  have h6 : (2 : ℕ) * (2 ^ 2 - 1) = 6 := by norm_num
+  have hfin : 2 * (sphereJ 2 n).index = 2 * (3 * 2 ^ (3 * n - 3)) := by
+    rw [hmul, h6]; ring
+  exact Nat.eq_of_mul_eq_mul_left (by norm_num) hfin
+
+/-- **Edge index at `p = 2`** (paper eq. (2.7)): `[K : J^r_n] = 3·2^{3n-1}` for
+`n ≥ 2`.  The inducing map `↥K_n →+ ZMod 2` extracts the `2ⁿ`-coefficient of the
+lower-left entry (the "10-bit"); it is additive but requires the same symbol
+extraction as `MoyPrasad.moyPrasadSymbol`.  TODO. -/
+theorem sphereJr_index_two_edge (n : ℕ) (hn : 2 ≤ n) :
     (sphereJr 2 n).index = 3 * 2 ^ (3 * n - 1) := by
   sorry
+
+/-- Indices at `p = 2` (paper eq. (2.7)): `[K : J_n] = 3·2^{3n-3}` and
+`[K : J^r_n] = 3·2^{3n-1}` for `n ≥ 2`.  Assembled from the vertex half
+(`sphereJ_index_two_vertex`, proven) and the edge half
+(`sphereJr_index_two_edge`). -/
+theorem sphereJ_index_two (n : ℕ) (hn : 2 ≤ n) :
+    (sphereJ 2 n).index = 3 * 2 ^ (3 * n - 3) ∧
+    (sphereJr 2 n).index = 3 * 2 ^ (3 * n - 1) :=
+  ⟨sphereJ_index_two_vertex n hn, sphereJr_index_two_edge n hn⟩
 
 /-! ### Commutator estimates and abelian quotients
 

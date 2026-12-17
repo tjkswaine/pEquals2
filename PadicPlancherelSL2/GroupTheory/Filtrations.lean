@@ -1076,6 +1076,60 @@ theorem mpChar_ker_ge (n m : ℕ) (hm : m ≤ 2 * n)
   show traceWith p ξ (congruenceSymbol p n m hm g) = 0
   rw [hg, map_zero]
 
+/-- **Trace-valuation** (the Lie-algebra constraint): for `g ∈ K_n`, `det g = 1`
+forces `p^{2n} ∣ (g₀₀ + g₁₁ − 2)`.  (Same content as
+`MoyPrasad.moyPrasad_symbol_traceZero`, reproved here for the graded symbol.) -/
+theorem congruence_trace_dvd (n : ℕ) (g : SLZ p) (hg : g ∈ congruence p n) :
+    (p : ℤ_[p]) ^ (2 * n) ∣ (g.1 0 0 + g.1 1 1 - 2) := by
+  rw [mem_congruence_iff] at hg
+  obtain ⟨hd, ho⟩ := hg
+  obtain ⟨a, ha⟩ := hd 0
+  obtain ⟨d, hdd⟩ := hd 1
+  obtain ⟨b, hb⟩ := ho 0 1 (by decide)
+  obtain ⟨c, hc⟩ := ho 1 0 (by decide)
+  have hdet : g.1 0 0 * g.1 1 1 - g.1 0 1 * g.1 1 0 = 1 := by
+    have h := g.2; rwa [Matrix.det_fin_two] at h
+  have e00 : g.1 0 0 = 1 + (p : ℤ_[p]) ^ n * a := by rw [← ha]; ring
+  have e11 : g.1 1 1 = 1 + (p : ℤ_[p]) ^ n * d := by rw [← hdd]; ring
+  refine ⟨-(a * d - b * c), ?_⟩
+  rw [two_mul, pow_add, e00, e11]
+  rw [e00, e11, hb, hc] at hdet
+  linear_combination hdet
+
+/-- **The trace form is symmetric**: `tr(ξ·X) = tr(X·ξ)`. -/
+theorem traceWith_comm {m : ℕ} (ξ X : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) :
+    traceWith p ξ X = traceWith p X ξ := Matrix.trace_mul_comm ξ X
+
+/-- **The graded symbol is trace-zero**: `tr(congruenceSymbol g) = 0`, so
+`congruenceSymbol` lands in `𝔰𝔩₂(ℤ/pᵐ)`.  This is the "`𝔰𝔩₂`" in
+`K_n/K_m ≅ 𝔰𝔩₂(ℤ/pᵐ)` (`m ≤ 2n`), from `congruence_trace_dvd`. -/
+theorem congruenceSymbol_trace_zero (n m : ℕ) (hm : m ≤ 2 * n)
+    (g : Additive ↥(congruence p n)) : (congruenceSymbol p n m hm g).trace = 0 := by
+  have hdvd : (p : ℤ_[p]) ^ m ∣ ((Additive.toMul g).1.1 0 0 + (Additive.toMul g).1.1 1 1 - 2) :=
+    (pow_dvd_pow _ hm).trans
+      (congruence_trace_dvd p n (Additive.toMul g).1 (Additive.toMul g).2)
+  have hf2 : PadicInt.toZModPow m (2 : ℤ_[p]) = 2 := map_ofNat (PadicInt.toZModPow m) 2
+  have h0 : PadicInt.toZModPow m ((Additive.toMul g).1.1 0 0 + (Additive.toMul g).1.1 1 1) - 2
+      = 0 := by
+    have hz := (toZModPow_eq_zero_iff p m _).2 hdvd
+    rwa [map_sub, hf2] at hz
+  show ((Additive.toMul g).1.1.map (PadicInt.toZModPow m) - 1).trace = 0
+  rw [Matrix.trace_sub, Matrix.trace_one,
+    ← AddMonoidHom.map_trace (PadicInt.toZModPow m) ((Additive.toMul g).1.1),
+    Matrix.trace_fin_two, Fintype.card_fin, Nat.cast_ofNat]
+  exact h0
+
+/-- **The p = 2 degeneracy (radical of the trace form)**: a *scalar* parameter
+`ξ = c·I` gives the trivial character, `ψ_{cI} = 0`, since it pairs as
+`c·tr(symbol) = c·0`.  At `p = 2` the scalar `2^{m-1}·I` is a nonzero element of
+`𝔰𝔩₂(ℤ/2ᵐ)` (it is trace-zero: `tr = 2ᵐ ≡ 0`), so `ξ ↦ ψ_ξ` has nontrivial kernel
+— the trace form is degenerate, with the scalars in its radical. -/
+theorem mpChar_scalar_eq_zero (n m : ℕ) (hm : m ≤ 2 * n) (c : ZMod (p ^ m)) :
+    mpChar p n m hm (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)))) = 0 := by
+  ext g
+  show (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) * congruenceSymbol p n m hm g).trace = 0
+  rw [smul_mul_assoc, one_mul, Matrix.trace_smul, congruenceSymbol_trace_zero, smul_zero]
+
 /-- Inside `K_n`, membership in the edge group `J^r_n` is exactly one extra bit of
 divisibility on the lower-left entry: `g ∈ J^r_n ↔ 2^{n+1} ∣ g₁₀`. -/
 private theorem mem_sphereJr_iff_of_congruence (n : ℕ) (hn : 1 ≤ n) {g : SLZ 2}

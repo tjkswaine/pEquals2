@@ -1035,13 +1035,167 @@ theorem congruenceSymbol_ker (n m : ℕ) (hm : m ≤ 2 * n) :
     rw [RingHom.mapMatrix_apply]
     exact h i j
 
+/-- Inside `K_n`, membership in the edge group `J^r_n` is exactly one extra bit of
+divisibility on the lower-left entry: `g ∈ J^r_n ↔ 2^{n+1} ∣ g₁₀`. -/
+private theorem mem_sphereJr_iff_of_congruence (n : ℕ) (hn : 1 ≤ n) {g : SLZ 2}
+    (hg : g ∈ congruence 2 n) :
+    g ∈ sphereJr 2 n ↔ ((2 : ℕ) : ℤ_[2]) ^ (n + 1) ∣ g.1 1 0 := by
+  rw [mem_congruence_iff] at hg
+  obtain ⟨hdiag, hoff⟩ := hg
+  have he : sphereExp 2 = 1 := by simp [sphereExp]
+  have harith : n - sphereExp 2 + sphereExp 2 = n := by
+    have := sphereExp_le_one 2; omega
+  constructor
+  · intro hgr
+    obtain ⟨_, _, hlow⟩ := hgr
+    rwa [show n - sphereExp 2 + sphereExp 2 + 1 = n + 1 from by omega] at hlow
+  · intro hlow
+    refine ⟨fun i => ?_, ?_, ?_⟩
+    · rw [he, Bool.toNat_true, show n - 1 + 1 = n from by omega]; exact hdiag i
+    · rw [show n - sphereExp 2 + sphereExp 2 = n from harith]; exact hoff 0 1 (by decide)
+    · rw [show n - sphereExp 2 + sphereExp 2 + 1 = n + 1 from by omega]; exact hlow
+
+/-- `J^r_n ≤ K_n`: the edge group refines the congruence group. -/
+private theorem sphereJr_le_congruence (n : ℕ) (hn : 1 ≤ n) :
+    sphereJr 2 n ≤ congruence 2 n := by
+  intro g hg
+  obtain ⟨hd, hu, hl⟩ := hg
+  have he : sphereExp 2 = 1 := by simp [sphereExp]
+  rw [mem_congruence_iff]
+  refine ⟨fun i => ?_, fun i j hij => ?_⟩
+  · have hdi := hd i
+    rwa [he, Bool.toNat_true, show n - 1 + 1 = n from by omega] at hdi
+  · fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · rwa [show n - sphereExp 2 + sphereExp 2 = n from by have := sphereExp_le_one 2; omega] at hu
+    · rw [show n - sphereExp 2 + sphereExp 2 + 1 = n + 1 from by omega] at hl
+      exact (pow_dvd_pow _ (by omega : n ≤ n + 1)).trans hl
+    · exact absurd rfl hij
+
+/-- **The edge character** `K_n →* Multiplicative(ℤ/2^{n+1})`: the lower-left
+coordinate `g ↦ 2ⁿ-digit of g₁₀` of the graded Moy–Prasad symbol.  Multiplicativity
+is inherited from `congruenceSymbol`'s additivity (it is one matrix entry of it). -/
+noncomputable def edgeHom (n : ℕ) (hn : 1 ≤ n) :
+    ↥(congruence 2 n) →* Multiplicative (ZMod (2 ^ (n + 1))) where
+  toFun g := Multiplicative.ofAdd
+    ((congruenceSymbol 2 n (n + 1) (by omega) (Additive.ofMul g)) 1 0)
+  map_one' := by
+    show Multiplicative.ofAdd
+        ((congruenceSymbol 2 n (n + 1) (by omega) (Additive.ofMul 1)) 1 0) = 1
+    rw [ofMul_one, map_zero]; rfl
+  map_mul' g h := by
+    show Multiplicative.ofAdd
+        ((congruenceSymbol 2 n (n + 1) (by omega) (Additive.ofMul (g * h))) 1 0) = _
+    rw [ofMul_mul, map_add]; rfl
+
+/-- The edge character in closed form: `g ↦ ofAdd(g₁₀ mod 2^{n+1})`. -/
+theorem edgeHom_apply (n : ℕ) (hn : 1 ≤ n) (g : ↥(congruence 2 n)) :
+    edgeHom n hn g = Multiplicative.ofAdd (PadicInt.toZModPow (n + 1) (g.1.1 1 0)) := by
+  have h : ((PadicInt.toZModPow (n + 1)).mapMatrix (g.1.1) - 1) 1 0
+      = PadicInt.toZModPow (n + 1) (g.1.1 1 0) := by
+    simp [Matrix.sub_apply, RingHom.mapMatrix_apply, Matrix.one_apply]
+  exact congrArg Multiplicative.ofAdd h
+
+/-- The kernel of the edge character is exactly `J^r_n` (inside `K_n`). -/
+theorem edgeHom_ker (n : ℕ) (hn : 1 ≤ n) :
+    (edgeHom n hn).ker = (sphereJr 2 n).subgroupOf (congruence 2 n) := by
+  ext g
+  rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, edgeHom_apply, ofAdd_eq_one,
+    toZModPow_eq_zero_iff]
+  exact (mem_sphereJr_iff_of_congruence n hn g.2).symm
+
+/-- The units-free reduction `Multiplicative(ℤ/2^{n+1}) →* Multiplicative(ℤ/2ⁿ)`. -/
+private noncomputable def castMul (n : ℕ) :
+    Multiplicative (ZMod (2 ^ (n + 1))) →* Multiplicative (ZMod (2 ^ n)) :=
+  AddMonoidHom.toMultiplicative
+    (ZMod.castHom (pow_dvd_pow 2 (Nat.le_succ n)) (ZMod (2 ^ n))).toAddMonoidHom
+
+private theorem card_ker_castMul_two (n : ℕ) : Nat.card (castMul n).ker = 2 := by
+  haveI : NeZero ((2 : ℕ) ^ (n + 1)) := ⟨pow_ne_zero _ (by norm_num)⟩
+  haveI : NeZero ((2 : ℕ) ^ n) := ⟨pow_ne_zero _ (by norm_num)⟩
+  have hsurj : Function.Surjective (castMul n) := by
+    intro y
+    obtain ⟨a, ha⟩ := ZMod.castHom_surjective (pow_dvd_pow 2 (Nat.le_succ n))
+      (Multiplicative.toAdd y)
+    refine ⟨Multiplicative.ofAdd a, ?_⟩
+    show Multiplicative.ofAdd (ZMod.castHom (pow_dvd_pow 2 (Nat.le_succ n)) (ZMod (2 ^ n)) a) = y
+    rw [ha]; rfl
+  have hm := Subgroup.card_mul_index (castMul n).ker
+  rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr hsurj, Subgroup.card_top] at hm
+  have e1 : Nat.card (Multiplicative (ZMod (2 ^ (n + 1)))) = 2 ^ (n + 1) := by
+    rw [← Nat.card_congr (Multiplicative.ofAdd (α := ZMod (2 ^ (n + 1)))),
+      Nat.card_eq_fintype_card, ZMod.card]
+  have e2 : Nat.card (Multiplicative (ZMod (2 ^ n))) = 2 ^ n := by
+    rw [← Nat.card_congr (Multiplicative.ofAdd (α := ZMod (2 ^ n))),
+      Nat.card_eq_fintype_card, ZMod.card]
+  rw [e1, e2] at hm
+  have hpow : (2 : ℕ) ^ (n + 1) = 2 * 2 ^ n := by rw [pow_succ]; ring
+  exact Nat.eq_of_mul_eq_mul_right (pow_pos (by norm_num) _) (hm.trans hpow)
+
+/-- The image of the edge character lands in the order-2 kernel of the reduction
+to `ℤ/2ⁿ` (its value is a multiple of `2ⁿ`). -/
+private theorem edgeHom_range_le (n : ℕ) (hn : 1 ≤ n) :
+    (edgeHom n hn).range ≤ (castMul n).ker := by
+  rintro _ ⟨g, rfl⟩
+  rw [MonoidHom.mem_ker, edgeHom_apply]
+  show Multiplicative.ofAdd (ZMod.castHom (pow_dvd_pow 2 (Nat.le_succ n)) (ZMod (2 ^ n))
+      (PadicInt.toZModPow (n + 1) (g.1.1 1 0))) = 1
+  have htower : (ZMod.castHom (pow_dvd_pow 2 (Nat.le_succ n)) (ZMod (2 ^ n)))
+      (PadicInt.toZModPow (n + 1) (g.1.1 1 0)) = PadicInt.toZModPow n (g.1.1 1 0) :=
+    DFunLike.congr_fun (PadicInt.zmod_cast_comp_toZModPow n (n + 1) (Nat.le_succ n)) (g.1.1 1 0)
+  have hz : PadicInt.toZModPow n (g.1.1 1 0) = 0 := by
+    have hg := (reduceMod_eq_one_iff 2 n g.1).mp g.2
+    have := hg 1 0
+    rwa [Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0)] at this
+  rw [htower, hz]; rfl
+
+private theorem edgeHom_range_card_two (n : ℕ) (hn : 2 ≤ n) :
+    Nat.card (edgeHom n (by omega)).range = 2 := by
+  have hn1 : 1 ≤ n := by omega
+  -- witness `[[1,0],[2ⁿ,1]] ∈ K_n` with edge value `2ⁿ ≠ 0`
+  have hdet : (!![(1 : ℤ_[2]), 0; ((2 : ℕ) : ℤ_[2]) ^ n, 1]).det = 1 := by
+    simp [Matrix.det_fin_two_of]
+  have hmem : (⟨!![(1 : ℤ_[2]), 0; ((2 : ℕ) : ℤ_[2]) ^ n, 1], hdet⟩ : SLZ 2) ∈ congruence 2 n := by
+    refine (mem_congruence_iff' 2 n _).mpr ?_
+    intro i j
+    rw [Matrix.sub_apply]
+    fin_cases i <;> fin_cases j <;> simp [Matrix.one_apply]
+  set w : ↥(congruence 2 n) := ⟨_, hmem⟩ with hw
+  have hwval : edgeHom n hn1 w ≠ 1 := by
+    rw [edgeHom_apply, ne_eq, ofAdd_eq_one, toZModPow_eq_zero_iff]
+    show ¬ ((2 : ℕ) : ℤ_[2]) ^ (n + 1) ∣ (w.1.1 1 0)
+    have hentry : w.1.1 1 0 = ((2 : ℕ) : ℤ_[2]) ^ n := by simp [hw]
+    rw [hentry]
+    simpa using not_two_pow_dvd (n + 1) (by omega)
+  have hdvd : Nat.card (edgeHom n hn1).range ∣ 2 := by
+    have h := Subgroup.card_dvd_of_le (edgeHom_range_le n hn1)
+    rwa [card_ker_castMul_two n] at h
+  have hbot : (edgeHom n hn1).range ≠ ⊥ := by
+    intro hb
+    refine hwval ?_
+    have hmemr : edgeHom n hn1 w ∈ (edgeHom n hn1).range := ⟨w, rfl⟩
+    rwa [hb, Subgroup.mem_bot] at hmemr
+  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h1 | h2
+  · exact absurd (Subgroup.card_eq_one.mp h1) hbot
+  · exact h2
+
 /-- **Edge index at `p = 2`** (paper eq. (2.7)): `[K : J^r_n] = 3·2^{3n-1}` for
-`n ≥ 2`.  The inducing map `↥K_n →+ ZMod 2` extracts the `2ⁿ`-coefficient of the
-lower-left entry (the "10-bit"); it is additive but requires the same symbol
-extraction as `MoyPrasad.moyPrasadSymbol`.  TODO. -/
+`n ≥ 2`.  Proof: `[K_n : J^r_n] = 2` via the edge character `edgeHom` (kernel `J^r_n`,
+image of order 2 — the lower-left coordinate of the graded Moy–Prasad symbol), then
+`[K : J^r_n] = [K : K_n] · [K_n : J^r_n]` through `relIndex_mul_index` and
+`congruence_index`. -/
 theorem sphereJr_index_two_edge (n : ℕ) (hn : 2 ≤ n) :
     (sphereJr 2 n).index = 3 * 2 ^ (3 * n - 1) := by
-  sorry
+  have hn1 : 1 ≤ n := by omega
+  have hrel : (sphereJr 2 n).relIndex (congruence 2 n) = 2 := by
+    change ((sphereJr 2 n).subgroupOf (congruence 2 n)).index = 2
+    rw [← edgeHom_ker n hn1, Subgroup.index_ker]
+    exact edgeHom_range_card_two n hn
+  have hmul := Subgroup.relIndex_mul_index (sphereJr_le_congruence n hn1)
+  rw [hrel, congruence_index 2 n hn1, show 3 * (n - 1) = 3 * n - 3 from by omega] at hmul
+  have h6 : (2 : ℕ) * (2 ^ 2 - 1) = 6 := by norm_num
+  rw [h6] at hmul
+  rw [← hmul, show 3 * n - 1 = (3 * n - 3) + 2 from by omega, pow_add]; ring
 
 /-- Indices at `p = 2` (paper eq. (2.7)): `[K : J_n] = 3·2^{3n-3}` and
 `[K : J^r_n] = 3·2^{3n-1}` for `n ≥ 2`.  Assembled from the vertex half

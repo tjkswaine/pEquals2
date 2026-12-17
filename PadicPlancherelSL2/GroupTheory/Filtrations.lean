@@ -1166,6 +1166,28 @@ theorem formal_degree_ordinary (m : ℕ) (hm : 1 ≤ m) :
     show (2 : ℕ) ^ 2 - 1 = 3 from by norm_num]
   ring
 
+/-- **The unramified elliptic torus** `T = {x·I + y·C : x² − xy + y² = 1}` in `SL₂(R)`,
+with `C = !![0,-1;1,-1]` the companion matrix of `X² + X + 1` (regular representation
+of `ℤ[ω]`, `ω` a primitive cube root of unity).  Since `det(xI + yC) = x² − xy + y²`
+is the norm form of the unramified quadratic extension, `T` is the norm-one torus `E¹`;
+closure is multiplicativity of the norm.  Its reduction `T(ℤ/2ᵐ)` has order
+`3·2^{m-1} = [J_ξ : K_m]` (paper eq. stab-equals) — the unramified elliptic case. -/
+def ellipticTorus (R : Type*) [CommRing R] :
+    Subgroup (Matrix.SpecialLinearGroup (Fin 2) R) where
+  carrier := {g | ∃ x y : R, g.1 = !![x, -y; y, x - y]}
+  one_mem' := ⟨1, 0, by
+    rw [Matrix.SpecialLinearGroup.coe_one]; ext i j; fin_cases i <;> fin_cases j <;> simp⟩
+  mul_mem' := by
+    rintro a b ⟨x, y, ha⟩ ⟨x', y', hb⟩
+    refine ⟨x * x' - y * y', x * y' + y * x' - y * y', ?_⟩
+    rw [Matrix.SpecialLinearGroup.coe_mul, ha, hb, Matrix.mul_fin_two]
+    ext i j; fin_cases i <;> fin_cases j <;> simp <;> ring
+  inv_mem' := by
+    rintro a ⟨x, y, ha⟩
+    refine ⟨x - y, -y, ?_⟩
+    rw [Matrix.SpecialLinearGroup.coe_inv, ha, Matrix.adjugate_fin_two]
+    ext i j; fin_cases i <;> fin_cases j <;> simp <;> ring
+
 /-- **The full trace form on `M₂` is non-degenerate** (unimodular): if `tr(B·Y) = 0`
 for *every* `B` (not just trace-zero `B`), then `Y = 0`.  This is the capstone's
 engine: pairing against the *full* matrix algebra — which the dual/sphere lattice

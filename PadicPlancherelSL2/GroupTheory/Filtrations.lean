@@ -1185,23 +1185,29 @@ theorem blockK_sub_one_dvd (s a : ℕ) {g : SLZ p} (hg : g ∈ blockK p s a) (i 
   · rw [Matrix.sub_apply, Matrix.one_apply_ne hij, sub_zero]
     exact (pow_dvd_pow _ (Nat.le_add_right a s)).trans (hoff i j hij)
 
-/-- Cross-term vanishing on `K^s_a`: `p^m ∣ ((x−1)(y−1))ᵢⱼ` for `m ≤ 2a`. -/
-theorem blockK_cross_dvd (s a m : ℕ) (hm : m ≤ 2 * a) {x y : SLZ p}
-    (hx : x ∈ blockK p s a) (hy : y ∈ blockK p s a) (i j : Fin 2) :
-    (p : ℤ_[p]) ^ m ∣ ((x.1 - 1) * (y.1 - 1)) i j := by
-  have hterm : ∀ k : Fin 2, (p : ℤ_[p]) ^ m ∣ (x.1 - 1) i k * (y.1 - 1) k j := by
-    intro k
-    refine (pow_dvd_pow _ (by omega : m ≤ a + a)).trans ?_
-    rw [pow_add]
-    exact mul_dvd_mul (blockK_sub_one_dvd p s a hx i k) (blockK_sub_one_dvd p s a hy k j)
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
-  exact dvd_add (hterm 0) (hterm 1)
+/-- Every entry of `g − 1` is divisible by `pⁿ` for `g ∈ I^s_{2n+ε}` (the edge /
+ramified filtration): all three bounds `p^{n+ε}`, `p^{n+s}`, `p^{n+s+1}` exceed `pⁿ`. -/
+theorem blockI_sub_one_dvd (s n : ℕ) (ε : Bool) {g : SLZ p} (hg : g ∈ blockI p s n ε)
+    (i j : Fin 2) : (p : ℤ_[p]) ^ n ∣ (g.1 - 1) i j := by
+  obtain ⟨hdiag, hu, hl⟩ := hg
+  fin_cases i <;> fin_cases j
+  · rw [Matrix.sub_apply, Matrix.one_apply_eq]
+    exact (pow_dvd_pow _ (Nat.le_add_right n _)).trans (hdiag 0)
+  · rw [Matrix.sub_apply, Matrix.one_apply_ne (by decide), sub_zero]
+    exact (pow_dvd_pow _ (Nat.le_add_right n s)).trans hu
+  · rw [Matrix.sub_apply, Matrix.one_apply_ne (by decide), sub_zero]
+    exact (pow_dvd_pow _ (by omega)).trans hl
+  · rw [Matrix.sub_apply, Matrix.one_apply_eq]
+    exact (pow_dvd_pow _ (Nat.le_add_right n _)).trans (hdiag 1)
 
-/-- **The block Moy–Prasad symbol** `K^s_a → M₂(ℤ/pᵐ)` (`m ≤ 2a`), `g ↦ (g−1) mod pᵐ`.
-Generalises `congruenceSymbol` (the `s = 0` case) to the whole block/sphere
-filtration; additivity holds by the same cross-term vanishing. -/
-noncomputable def blockKSymbol (s a m : ℕ) (hm : m ≤ 2 * a) :
-    Additive ↥(blockK p s a) →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) :=
+/-- **The Moy–Prasad symbol for any congruence-type filtration** — one construction
+for all cases.  Given a subgroup `H` on which `pᵃ ∣ (g−1)ᵢⱼ` entrywise, the symbol
+`g ↦ (g−1) mod pᵐ` (`m ≤ 2a`) is an additive hom `Additive H →+ M₂(ℤ/pᵐ)`: additivity
+is the cross-term vanishing `pᵃ·pᵃ = p^{2a} ⊇ pᵐ`, needing only the entrywise bound.
+Both the vertex (`blockK`) and edge (`blockI`) sphere symbols are instances. -/
+noncomputable def latticeSymbol (H : Subgroup (SLZ p)) (a m : ℕ) (hm : m ≤ 2 * a)
+    (hH : ∀ g : SLZ p, g ∈ H → ∀ i j, (p : ℤ_[p]) ^ a ∣ (g.1 - 1) i j) :
+    Additive ↥H →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) :=
   AddMonoidHom.mk'
     (fun g => (PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1)
     (by
@@ -1218,15 +1224,24 @@ noncomputable def blockKSymbol (s a m : ℕ) (hm : m ≤ 2 * a) :
         rw [← map_one ((PadicInt.toZModPow m).mapMatrix), ← map_sub, ← map_sub, ← map_mul]
         ext i j
         rw [RingHom.mapMatrix_apply, Matrix.zero_apply]
-        exact (toZModPow_eq_zero_iff p m _).2 (blockK_cross_dvd p s a m hm hx hy i j)
+        refine (toZModPow_eq_zero_iff p m _).2 ?_
+        have hterm : ∀ k : Fin 2, (p : ℤ_[p]) ^ m ∣
+            ((Additive.toMul g).1.1 - 1) i k * ((Additive.toMul h).1.1 - 1) k j := by
+          intro k
+          refine (pow_dvd_pow _ (by omega : m ≤ a + a)).trans ?_
+          rw [pow_add]
+          exact mul_dvd_mul (hH _ hx i k) (hH _ hy k j)
+        rw [Matrix.mul_apply, Fin.sum_univ_two]
+        exact dvd_add (hterm 0) (hterm 1)
       have expand : ∀ A B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)),
           A * B - 1 = (A - 1) * (B - 1) + (A - 1) + (B - 1) := fun A B => by noncomm_ring
       rw [expand, hzero, zero_add])
 
-/-- The block symbol kills exactly `K_m` (inside `K^s_a`): kernel is `K^s_a ∩ K_m`. -/
-theorem blockKSymbol_ker (s a m : ℕ) (hm : m ≤ 2 * a) :
-    (blockKSymbol p s a m hm).ker
-      = ((congruence p m).subgroupOf (blockK p s a)).toAddSubgroup := by
+/-- The lattice symbol kills exactly `K_m` (inside `H`): kernel is `H ∩ K_m`. -/
+theorem latticeSymbol_ker (H : Subgroup (SLZ p)) (a m : ℕ) (hm : m ≤ 2 * a)
+    (hH : ∀ g : SLZ p, g ∈ H → ∀ i j, (p : ℤ_[p]) ^ a ∣ (g.1 - 1) i j) :
+    (latticeSymbol p H a m hm hH).ker
+      = ((congruence p m).subgroupOf H).toAddSubgroup := by
   ext g
   simp only [AddMonoidHom.mem_ker, Additive.mem_toAddSubgroup, Subgroup.mem_subgroupOf]
   show (PadicInt.toZModPow m).mapMatrix ((Additive.toMul g).1.1) - 1 = 0
@@ -1241,15 +1256,21 @@ theorem blockKSymbol_ker (s a m : ℕ) (hm : m ≤ 2 * a) :
     rw [RingHom.mapMatrix_apply]
     exact h i j
 
-/-- **The sphere Moy–Prasad symbol**, uniform across primes: on the sphere
-stabilizer `J_n = K^e_{n-e}` (`e = v_p(2) = sphereExp`), `g ↦ (g−1) mod pᵐ` for
-`m ≤ 2(n−e)`.  At odd `p` (`e = 0`) this is the congruence symbol; at `p = 2` it is
-the genuine sphere symbol — the single definition carrying the Moy–Prasad theory
-across all residue characteristics.  (`sphereJ p n` is `blockK p e (n−e)` by
-definition, so this is literally a block symbol.) -/
+/-- **The vertex (unramified) sphere Moy–Prasad symbol** on `J_n = K^e_{n-e}`,
+`e = v_p(2)`.  Uniform across primes: congruence symbol at odd `p`, sphere symbol at
+`p = 2`.  Kernel `K_m ∩ J_n` by `latticeSymbol_ker`. -/
 noncomputable def sphereSymbol (n m : ℕ) (hm : m ≤ 2 * (n - sphereExp p)) :
     Additive ↥(sphereJ p n) →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) :=
-  blockKSymbol p (sphereExp p) (n - sphereExp p) m hm
+  latticeSymbol p (sphereJ p n) (n - sphereExp p) m hm
+    (fun _ hg => blockK_sub_one_dvd p (sphereExp p) (n - sphereExp p) hg)
+
+/-- **The edge (ramified) sphere Moy–Prasad symbol** on `J^r_n = I^e_{2(n-e)+1}`.
+The *same* construction as `sphereSymbol`, on the edge filtration — so vertex and
+edge, unramified and ramified, are one Moy–Prasad theory. -/
+noncomputable def sphereJrSymbol (n m : ℕ) (hm : m ≤ 2 * (n - sphereExp p)) :
+    Additive ↥(sphereJr p n) →+ Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)) :=
+  latticeSymbol p (sphereJr p n) (n - sphereExp p) m hm
+    (fun _ hg => blockI_sub_one_dvd p (sphereExp p) (n - sphereExp p) true hg)
 
 /-- Inside `K_n`, membership in the edge group `J^r_n` is exactly one extra bit of
 divisibility on the lower-left entry: `g ∈ J^r_n ↔ 2^{n+1} ∣ g₁₀`. -/

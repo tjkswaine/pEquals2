@@ -3,7 +3,7 @@ Copyright (c) 2026 Terence Swaine. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
-import PadicPlancherelSL2.Representation.PrincipalSeries
+import PadicPlancherelSL2.HarmonicAnalysis.HeckeAction
 
 /-!
 # The tempered dual and discrete series of `SL₂(ℚ_p)`
@@ -56,10 +56,11 @@ def steinberg : SmoothRep p := sorry
 /-- `St` is discrete series. -/
 theorem steinberg_isDiscreteSeries : True := by trivial
 
-/-- **Harish–Chandra character** `Θ_π`: the distribution `f ↦ tr π(f)` on
-`H(G)`, where `π(f) = ∫ f(g) π(g) dg` is trace-class (finite rank on each
-`V^{K'}`).  This is the integrand of the Plancherel formula. -/
-def character : True := by trivial  -- Target: `temperedDual p → (HeckeAlgebra p → ℂ)`
+/-- Distribution character on an admissible smooth representation.
+The descent to equivalence classes in the tempered dual is a separate step. -/
+noncomputable abbrev character (ρ : SmoothRep p) (ha : SmoothRep.Admissible p ρ) :
+    HeckeAlgebra p →ₗ[ℂ] ℂ :=
+  SmoothRep.distributionCharacter p ρ ha
 
 end G
 

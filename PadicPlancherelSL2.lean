@@ -4,6 +4,7 @@ import PadicPlancherelSL2.GroupTheory.Subgroups
 import PadicPlancherelSL2.GroupTheory.Filtrations
 import PadicPlancherelSL2.GroupTheory.CongruenceTopology
 import PadicPlancherelSL2.HarmonicAnalysis.Hecke
+import PadicPlancherelSL2.HarmonicAnalysis.HeckeAction
 import PadicPlancherelSL2.Representation.PrincipalSeries
 import PadicPlancherelSL2.Representation.CompactInduction
 import PadicPlancherelSL2.Representation.Tempered

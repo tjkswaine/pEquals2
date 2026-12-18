@@ -271,6 +271,157 @@ noncomputable def convolution :
 theorem convolution_apply (f g : HeckeAlgebra p) :
     convolution p f g = conv p f g := rfl
 
+section LocalUnits
+
+variable (U : Subgroup (G p)) (ho : IsOpen (U : Set (G p)))
+  (hc : IsCompact (U : Set (G p)))
+
+open Filter Topology in
+/-- Normalized indicator of a compact open subgroup. -/
+noncomputable def averagingIdempotent (ho : IsOpen (U : Set (G p)))
+    (hc : IsCompact (U : Set (G p))) : HeckeAlgebra p := by
+  let c := (((haar p).real U : ℂ))⁻¹
+  refine ⟨(U : Set (G p)).indicator (fun _ => c), ?_, ?_⟩
+  · apply (IsLocallyConstant.iff_eventually_eq _).mpr
+    intro x
+    by_cases hx : x ∈ U
+    · filter_upwards [ho.mem_nhds hx] with y hy
+      rw [indicator_of_mem hy, indicator_of_mem hx]
+    · filter_upwards [(U.isClosed_of_isOpen ho).isOpen_compl.mem_nhds hx] with y hy
+      rw [indicator_of_notMem hy, indicator_of_notMem hx]
+  · apply HasCompactSupport.intro hc
+    exact fun _ hx => indicator_of_notMem hx _
+
+theorem averagingIdempotent_apply (x : G p) :
+    (averagingIdempotent p U ho hc).val x =
+      (U : Set (G p)).indicator (fun _ => ((haar p).real U : ℂ)⁻¹) x := rfl
+
+theorem integral_averagingIdempotent :
+    ∫ x, (averagingIdempotent p U ho hc).val x ∂haar p = 1 := by
+  have hpos : 0 < (haar p).real U :=
+    ENNReal.toReal_pos (ho.measure_pos (haar p) ⟨1, U.one_mem⟩).ne' hc.measure_lt_top.ne
+  simp only [averagingIdempotent_apply, integral_indicator ho.measurableSet,
+    setIntegral_const, Complex.real_smul]
+  exact mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hpos.ne')
+
+theorem conv_averagingIdempotent_left (f : HeckeAlgebra p)
+    (hf : ∀ u ∈ U, ∀ x, f.val (u * x) = f.val x) :
+    conv p (averagingIdempotent p U ho hc) f = f := by
+  apply Subtype.ext
+  funext x
+  rw [conv_apply]
+  let e := averagingIdempotent p U ho hc
+  calc
+    _ = ∫ y, e.val y * f.val x ∂haar p := by
+      apply integral_congr_ae
+      filter_upwards with y
+      by_cases hy : y ∈ U
+      · rw [hf _ (U.inv_mem hy)]
+      · simp [e, averagingIdempotent_apply, hy]
+    _ = _ := by rw [integral_mul_const, integral_averagingIdempotent, one_mul]
+
+theorem conv_averagingIdempotent_right (f : HeckeAlgebra p)
+    (hf : ∀ u ∈ U, ∀ x, f.val (x * u) = f.val x) :
+    conv p f (averagingIdempotent p U ho hc) = f := by
+  apply Subtype.ext
+  funext x
+  let e := averagingIdempotent p U ho hc
+  rw [conv_apply, ← integral_mul_left_eq_self (fun y => f.val y * e.val (y⁻¹ * x)) x]
+  calc
+    _ = ∫ u, f.val x * e.val u ∂haar p := by
+      apply integral_congr_ae
+      filter_upwards with u
+      simp only [mul_inv_rev, mul_assoc, inv_mul_cancel, mul_one]
+      by_cases hu : u ∈ U
+      · rw [hf _ hu]
+        simp [e, averagingIdempotent_apply, hu]
+      · simp [e, averagingIdempotent_apply, hu]
+    _ = _ := by rw [integral_const_mul, integral_averagingIdempotent, mul_one]
+
+theorem averagingIdempotent_left_invariant (u : G p) (hu : u ∈ U) (x : G p) :
+    (averagingIdempotent p U ho hc).val (u * x) =
+      (averagingIdempotent p U ho hc).val x := by
+  by_cases hx : x ∈ U
+  · simp [averagingIdempotent_apply, hx, (U.mul_mem_cancel_left hu).mpr hx]
+  · simp [averagingIdempotent_apply, hx, mt (U.mul_mem_cancel_left hu).mp hx]
+
+theorem averagingIdempotent_right_invariant (u : G p) (hu : u ∈ U) (x : G p) :
+    (averagingIdempotent p U ho hc).val (x * u) =
+      (averagingIdempotent p U ho hc).val x := by
+  by_cases hx : x ∈ U
+  · simp [averagingIdempotent_apply, hx, (U.mul_mem_cancel_right hu).mpr hx]
+  · simp [averagingIdempotent_apply, hx, mt (U.mul_mem_cancel_right hu).mp hx]
+
+@[simp] theorem averagingIdempotent_idem :
+    conv p (averagingIdempotent p U ho hc) (averagingIdempotent p U ho hc) =
+      averagingIdempotent p U ho hc :=
+  conv_averagingIdempotent_left p U ho hc _ (averagingIdempotent_left_invariant p U ho hc)
+
+theorem evalOne_averagingIdempotent :
+    evalOne p (averagingIdempotent p U ho hc) = ((haar p).real U : ℂ)⁻¹ :=
+  indicator_of_mem U.one_mem (fun _ => ((haar p).real U : ℂ)⁻¹)
+
+end LocalUnits
+
+/-- The mass at the identity equals the subgroup index when vol(K) = 1. -/
+theorem evalOne_averagingIdempotent_map (J : Subgroup (SLZ p)) [J.FiniteIndex]
+    {n : ℕ} (hJ : SLZ.congruence p n ≤ J) :
+    evalOne p (averagingIdempotent p (J.map (SLZ.toG p))
+      (SLZ.isOpen_map_of_congruence_le p hJ) (SLZ.isCompact_map_of_congruence_le p hJ)) =
+        (J.index : ℂ) := by
+  rw [evalOne_averagingIdempotent, measureReal_def, haar_map_eq_inv_index p J hJ]
+  simp
+
+/-- Normalized congruence subgroup indicator at level n. -/
+noncomputable def levelUnit (n : ℕ) : HeckeAlgebra p :=
+  averagingIdempotent p ((SLZ.congruence p n).map (SLZ.toG p))
+    (SLZ.isOpen_map_of_congruence_le p (n := n) le_rfl)
+    (SLZ.isCompact_map_of_congruence_le p (n := n) le_rfl)
+
+theorem exists_levelUnit (f : HeckeAlgebra p) :
+    ∃ n : ℕ, conv p (levelUnit p n) f = f ∧ conv p f (levelUnit p n) = f := by
+  obtain ⟨n, hn⟩ := exists_biinvariant p f
+  exact ⟨n, conv_averagingIdempotent_left p _ _ _ f (fun u hu x => (hn u hu x).1),
+    conv_averagingIdempotent_right p _ _ _ f (fun u hu x => (hn u hu x).2)⟩
+
+theorem levelUnit_compat {m n : ℕ} (hmn : m ≤ n) :
+    conv p (levelUnit p n) (levelUnit p m) = levelUnit p m ∧
+    conv p (levelUnit p m) (levelUnit p n) = levelUnit p m := by
+  have h : (SLZ.congruence p n).map (SLZ.toG p) ≤ (SLZ.congruence p m).map (SLZ.toG p) :=
+    Subgroup.map_mono (SLZ.congruence_antitone (p := p) hmn)
+  unfold levelUnit
+  exact ⟨conv_averagingIdempotent_left p _ _ _ _
+      (fun u hu => averagingIdempotent_left_invariant p _ _ _ u (h hu)),
+    conv_averagingIdempotent_right p _ _ _ _
+      (fun u hu => averagingIdempotent_right_invariant p _ _ _ u (h hu))⟩
+
+theorem evalOne_levelUnit (n : ℕ) (hn : 1 ≤ n) :
+    evalOne p (levelUnit p n) = ((p ^ (3 * (n - 1)) * (p * (p ^ 2 - 1)) : ℕ) : ℂ) := by
+  haveI : (SLZ.congruence p n).FiniteIndex :=
+    ⟨by rw [SLZ.congruence_index p n hn]
+        have hp := (Fact.out : p.Prime).two_le
+        have h : 0 < p ^ 2 - 1 := Nat.sub_pos_of_lt (by nlinarith)
+        positivity⟩
+  rw [← SLZ.congruence_index p n hn]
+  exact evalOne_averagingIdempotent_map p _ (n := n) le_rfl
+
+@[simp] theorem evalOne_levelUnit_zero : evalOne p (levelUnit p 0) = 1 := by
+  unfold levelUnit
+  rw [evalOne_averagingIdempotent, measureReal_def, SLZ.congruence_zero,
+    ← MonoidHom.range_eq_map]
+  change (((haar p (K p : Set (G p))).toReal : ℂ))⁻¹ = 1
+  simp
+
+/-- Every sufficiently deep level acts as a two-sided unit on a given test. -/
+theorem eventually_levelUnit (f : HeckeAlgebra p) :
+    ∀ᶠ n in Filter.atTop, conv p (levelUnit p n) f = f ∧ conv p f (levelUnit p n) = f := by
+  obtain ⟨m, hm⟩ := exists_biinvariant p f
+  filter_upwards [Filter.eventually_ge_atTop m] with n hn
+  have h : (SLZ.congruence p n).map (SLZ.toG p) ≤ (SLZ.congruence p m).map (SLZ.toG p) :=
+    Subgroup.map_mono (SLZ.congruence_antitone (p := p) hn)
+  exact ⟨conv_averagingIdempotent_left p _ _ _ f (fun u hu x => (hm u (h hu) x).1),
+    conv_averagingIdempotent_right p _ _ _ f (fun u hu x => (hm u (h hu) x).2)⟩
+
 end G
 
 end PadicPlancherelSL2

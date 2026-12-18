@@ -177,7 +177,7 @@ theorem det_mapMatrix (m : ℕ) (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) :
   rw [RingHom.mapMatrix_apply]; exact (RingHom.map_det _ _).symm
 
 /-- `(reduceMod m t).val = reduction of `t.val` entrywise. -/
-private theorem reduceMod_val (m : ℕ) (t : SLZ 2) :
+theorem reduceMod_val (m : ℕ) (t : SLZ 2) :
     (reduceMod 2 m t).val = (PadicInt.toZModPow m).mapMatrix t.val := by
   ext i j; rw [reduceMod_coe_apply, RingHom.mapMatrix_apply, Matrix.map_apply]
 

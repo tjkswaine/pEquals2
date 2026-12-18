@@ -42,32 +42,30 @@ variable (p : ℕ) [Fact p.Prime]
 
 namespace G
 
-/-- The **Plancherel measure** `μ_Pl` on the tempered dual `Ĝ_temp`. -/
-def plancherelMeasure : True := by trivial  -- Target: `Measure (temperedDual p)`
+/-- A measure `μ` on the tempered dual **is a Plancherel measure** when the Plancherel
+identity holds for it: every Hecke function `f ∈ H(G)` satisfies
+`f(1) = ∫_{Ĝ_temp} Θ_π(f) dμ(π)`, where `Θ_π = temperedCharacter π` is the distribution
+character and `f(1) = evalOne f`.
 
-/-- The **Plancherel density** `μ(χ) = γ |c(χ)|⁻²` on the unitary characters of
-`T`, giving the continuous part of `μ_Pl`.  Explicitly a ratio of the local zeta
-factors `1 - p⁻¹ χ(p)^{±2}`. -/
-def plancherelDensity : True := by trivial
+This is a genuine proposition about the *real* objects `evalOne`, `temperedCharacter`,
+and `temperedDual` (no placeholders): a Plancherel measure is precisely a measure for
+which this identity holds. -/
+def IsPlancherelMeasure (μ : Measure (temperedDual p)) : Prop :=
+  ∀ f : HeckeAlgebra p, evalOne p f = ∫ π, temperedCharacter p π f ∂μ
 
 /--
-**The Plancherel formula for `SL₂(ℚ_p)`.**
+**The Plancherel formula for `SL₂(ℚ_p)`** (statement).
 
-For every `f` in the Hecke algebra `H(G) = C_c^∞(G)`, the value `f(1)` equals the
-integral of the character distributions `Θ_π(f)` against the Plancherel measure
-`μ_Pl` over the tempered dual.
+There exists a Plancherel measure on the tempered dual: a measure `μ_Pl` for which
+`f(1) = ∫_{Ĝ_temp} Θ_π(f) dμ_Pl` for all `f ∈ H(G)`.
 
-This is the main result the project builds towards; the statement will be filled
-in as the supporting definitions (`temperedDual`, `character`, `plancherelMeasure`)
-are made concrete, and the proof assembled from the continuous (principal series)
-and discrete (formal degree) contributions.
--/
-theorem plancherel_formula : True := by
-  -- Target statement (schematic):
-  --   ∀ f : HeckeAlgebra p,
-  --     evalOne p f
-  --       = ∫ π, character p π f ∂(plancherelMeasure p)
-  trivial
+This is now a well-formed proposition built from the real objects of the project
+(`evalOne`, `temperedCharacter`, `temperedDual`), rather than a placeholder.  It is
+**not proved here**: constructing the measure — the discrete formal-degree masses
+(`d(π) = 2^{2m-1}`, verified for the companion supercuspidals) together with the
+continuous principal-series density `γ|c(χ)|⁻²` — and proving the identity is the
+project's open capstone (the continuous/measure layer, Codex's final-assembly lane). -/
+def PlancherelFormula : Prop := ∃ μ : Measure (temperedDual p), IsPlancherelMeasure p μ
 
 end G
 

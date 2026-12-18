@@ -293,4 +293,64 @@ theorem distributionCharacter_levelUnit (ha : Admissible p ρ) (n : ℕ) :
     exact Subtype.ext (heckeAction_levelUnit_fixed p ρ n v.val v.property)
   rw [distributionCharacter_eq p ρ ha _ _ hf, fixedTrace, he, LinearMap.trace_id]
 
+section Equivalence
+
+variable (σ : SmoothRep p) (e : ρ.π.Equiv σ.π)
+
+include e in
+theorem heckeAction_equiv (f : HeckeAlgebra p) (v : ρ.V) :
+    e.toLinearEquiv (heckeAction p ρ f v) = heckeAction p σ f (e.toLinearEquiv v) := by
+  apply dual_ext p σ
+  intro l
+  change (l.comp e.toLinearEquiv.toLinearMap) (heckeAction p ρ f v) = _
+  rw [heckeAction_pair, heckeAction_pair]
+  apply integral_congr_ae
+  filter_upwards with x
+  have he : e.toLinearEquiv (ρ.π x v) = σ.π x (e.toLinearEquiv v) :=
+    e.toIntertwiningMap.isIntertwining _ _ x v
+  exact congrArg (fun w => f.val x * l w) he
+
+/-- Equivalent representations have equivalent fixed spaces at each level. -/
+noncomputable def fixedEquiv (e : ρ.π.Equiv σ.π) (n : ℕ) :
+    fixedSubmodule p ρ n ≃ₗ[ℂ] fixedSubmodule p σ n := by
+  apply e.toLinearEquiv.ofSubmodules
+  ext w
+  obtain ⟨v, rfl⟩ := e.toLinearEquiv.surjective w
+  have hv : e.toLinearEquiv v ∈ (fixedSubmodule p ρ n).map e.toLinearEquiv.toLinearMap ↔
+      v ∈ fixedSubmodule p ρ n := by
+    constructor
+    · rintro ⟨z, hz, he⟩
+      exact e.toLinearEquiv.injective he ▸ hz
+    · exact fun h => ⟨v, h, rfl⟩
+  rw [hv]
+  have he (x : G p) : e.toLinearEquiv (ρ.π x v) = σ.π x (e.toLinearEquiv v) :=
+    e.toIntertwiningMap.isIntertwining _ _ x v
+  constructor
+  · intro hv x hx
+    rw [← he, hv x hx]
+  · intro hv x hx
+    exact e.toLinearEquiv.injective ((he x).trans (hv x hx))
+
+include e in
+theorem distributionCharacter_equiv (ha : Admissible p ρ) (hb : Admissible p σ) :
+    distributionCharacter p ρ ha = distributionCharacter p σ hb := by
+  apply LinearMap.ext
+  intro f
+  obtain ⟨n, hn⟩ := exists_biinvariant p f
+  have hρ : ActsAt p ρ f n := heckeAction_mem_fixed p ρ f n (fun u hu x => (hn u hu x).1)
+  have hσ : ActsAt p σ f n := heckeAction_mem_fixed p σ f n (fun u hu x => (hn u hu x).1)
+  rw [distributionCharacter_eq p ρ ha _ n hρ, distributionCharacter_eq p σ hb _ n hσ]
+  let E := fixedEquiv p ρ σ e n
+  have he : E.conj (fixedAction p ρ f n hρ) = fixedAction p σ f n hσ := by
+    apply LinearMap.ext
+    intro w
+    obtain ⟨v, rfl⟩ := E.surjective w
+    change E (fixedAction p ρ f n hρ (E.symm (E v))) = _
+    rw [E.symm_apply_apply]
+    exact Subtype.ext (heckeAction_equiv p ρ σ e f v.val)
+  unfold fixedTrace
+  rw [← he, LinearMap.trace_conj']
+
+end Equivalence
+
 end PadicPlancherelSL2.G.SmoothRep

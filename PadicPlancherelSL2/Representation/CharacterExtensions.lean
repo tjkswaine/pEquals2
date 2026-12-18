@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Representation.DyadicIndices
+import PadicPlancherelSL2.Representation.CharacterExtensionTheory
 
 /-!
 # Extensions of the dyadic unramified companion character
@@ -100,15 +101,11 @@ noncomputable def ψ (m : ℕ) : N m →* ℂˣ :=
 
 /-- The image of the character kernel inside Hₘ. -/
 noncomputable def traceKernel (m : ℕ) : Subgroup (H m) :=
-  (ψ m).ker.map (N m).subtype
+  CharacterExtension.kernel (ψ m)
 
 theorem mem_traceKernel_iff (m : ℕ) (k : N m) :
-    k.val ∈ traceKernel m ↔ ψ m k = 1 := by
-  constructor
-  · rintro ⟨y, hy, he⟩
-    have h : y = k := Subtype.ext he
-    exact h ▸ (show ψ m y = 1 from hy)
-  · exact fun hk => ⟨k, hk, rfl⟩
+    k.val ∈ traceKernel m ↔ ψ m k = 1 :=
+  CharacterExtension.mem_kernel_iff (ψ m) k
 
 theorem deep_le_traceKernel (m : ℕ) :
     (congruence 2 (2 * m)).subgroupOf (H m) ≤ traceKernel m := by
@@ -133,87 +130,42 @@ theorem ψ_conj (m : ℕ) (hm : 2 ≤ m) (g : H m) (k : N m) :
   obtain ⟨_, h⟩ := (stabilizes_iff_mem_H m hm g.val).mpr g.property
   exact h ⟨k.val.val, k.property⟩
 
-theorem traceKernel_normal (m : ℕ) (hm : 2 ≤ m) : (traceKernel m).Normal := by
-  constructor
-  rintro _ ⟨k, hk, rfl⟩ g
-  exact ⟨⟨g * k.val * g⁻¹, (normal_N m).conj_mem _ k.property g⟩,
-    (ψ_conj m hm g k).trans hk, rfl⟩
+theorem traceKernel_normal (m : ℕ) (hm : 2 ≤ m) : (traceKernel m).Normal :=
+  CharacterExtension.normal (ψ m) (ψ_conj m hm)
+
+private noncomputable abbrev torusIn (m : ℕ) := (ellipticTorus ℤ_[2]).subgroupOf (H m)
 
 private theorem decompose (m : ℕ) (hm : 2 ≤ m) (g : H m) :
-    ∃ t : H m, t.val ∈ ellipticTorus ℤ_[2] ∧ ∃ k : N m, g = t * k.val := by
+    ∃ t : torusIn m, ∃ k : N m, g = t.val * k.val := by
   obtain ⟨t, ht, k, hk, he⟩ := (mem_H_iff m hm g.val).mp g.property
   have ht' := (mem_H_iff m hm t).mpr ⟨t, ht, 1, (congruence 2 m).one_mem, (mul_one t).symm⟩
-  exact ⟨⟨t, ht'⟩, ht, ⟨⟨k, congruence_le_H m hk⟩, hk⟩, Subtype.ext he⟩
+  exact ⟨⟨⟨t, ht'⟩, ht⟩, ⟨⟨k, congruence_le_H m hk⟩, hk⟩, Subtype.ext he⟩
 
 /-- Modulo the character kernel, Kₘ is central by invariance of ψ.
 The other factor of Hₘ is abelian, so the entire quotient is abelian. -/
 theorem traceQuotient_isMulCommutative (m : ℕ) (hm : 2 ≤ m) :
     letI := traceKernel_normal m hm
-    IsMulCommutative (H m ⧸ traceKernel m) := by
-  letI := traceKernel_normal m hm
-  let q := QuotientGroup.mk' (traceKernel m)
-  have hc (g : H m) (k : N m) : Commute (q g) (q k.val) := by
-    let y : N m := ⟨g * k.val * g⁻¹, (normal_N m).conj_mem _ k.property g⟩
-    have hy : q y.val = q k.val := by
-      apply QuotientGroup.eq_iff_div_mem.mpr
-      apply (mem_traceKernel_iff m (y / k)).mpr
-      rw [map_div, div_eq_one]
-      exact ψ_conj m hm g k
-    have he : g * k.val = y.val * g := by simp [y, mul_assoc]
-    change q g * q k.val = q k.val * q g
-    rw [← map_mul, he, map_mul, hy]
-  apply isMulCommutative_iff.mpr
-  intro a b
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (traceKernel m) a
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (traceKernel m) b
-  obtain ⟨t, ht, k, rfl⟩ := decompose m hm g
-  obtain ⟨u, hu, l, rfl⟩ := decompose m hm h
-  have htu : Commute t u := Subtype.ext (setLike_mul_comm ht hu)
-  change Commute (q (t * k.val)) (q (u * l.val))
-  rw [map_mul, map_mul]
-  exact ((htu.map q).mul_right (hc t l)).mul_left
-    ((hc u k).symm.mul_right (hc k.val l))
-
-open scoped IsMulCommutative
+    IsMulCommutative (H m ⧸ traceKernel m) :=
+  CharacterExtension.quotient_kernel_comm (ψ m) (torusIn m) (decompose m hm) (ψ_conj m hm)
 
 /-- All characters of Hₘ restricting to the companion trace character on Kₘ. -/
-abbrev Extension (m : ℕ) := {χ : H m →* ℂˣ // χ.restrict (N m) = ψ m}
+abbrev Extension (m : ℕ) := CharacterExtension.Extensions (ψ m)
 
-/-- Descend ψ to the image of Kₘ in the finite abelian quotient,
-extend it there and pull back to Hₘ. -/
+/-- Descend ψ to the image of Kₘ in the finite abelian quotient and extend it there. -/
 theorem extension_nonempty (m : ℕ) (hm : 2 ≤ m) : Nonempty (Extension m) := by
-  letI := traceKernel_normal m hm
-  letI := traceQuotient_isMulCommutative m hm
-  let q := QuotientGroup.mk' (traceKernel m)
-  let f := q.restrict (N m)
-  have hk : f.rangeRestrict.ker ≤ (ψ m).ker := by
-    rw [MonoidHom.ker_rangeRestrict]
-    intro k h
-    exact (mem_traceKernel_iff m k).mp ((QuotientGroup.eq_one_iff k.val).mp h)
-  let χ := f.rangeRestrict.liftOfSurjective f.rangeRestrict_surjective ⟨ψ m, hk⟩
-  obtain ⟨θ, hθ⟩ := MonoidHom.restrict_surjective ℂ f.range χ
-  refine ⟨θ.comp q, ?_⟩
-  apply MonoidHom.ext
-  intro k
-  have h : θ (f k) = χ (f.rangeRestrict k) := DFunLike.congr_fun hθ (f.rangeRestrict k)
-  have hχ : χ (f.rangeRestrict k) = ψ m k := by simp [χ]
-  exact h.trans hχ
+  letI : (CharacterExtension.kernel (ψ m)).FiniteIndex := traceKernel_finiteIndex m
+  exact CharacterExtension.exists_extension (ψ m) (torusIn m) (decompose m hm) (ψ_conj m hm)
 
-/-- Choosing one extension identifies the others with the character group
-of Hₘ/Kₘ. The equivalence sends an extension to its ratio with the choice. -/
+/-- Choosing an extension identifies the others with the character group of Hₘ/Kₘ. -/
 noncomputable def extensionEquiv (m : ℕ) (χ : Extension m) :
-    Extension m ≃ (H m ⧸ N m →* ℂˣ) := by
-  let r := MonoidHom.restrictHom (N m) ℂˣ
-  change {θ : H m →* ℂˣ // r θ = ψ m} ≃ _
-  have hχ : ψ m = r χ.val := χ.property.symm
-  rw [hχ]
-  exact (r.fiberEquivKer χ.val).trans (MonoidHom.restrictHomKerEquiv ℂˣ (N m)).toEquiv
+    Extension m ≃ (H m ⧸ N m →* ℂˣ) :=
+  CharacterExtension.equiv (ψ m) χ
 
 /-- The exact number of extensions for the unramified companion at m ≥ 2. -/
 theorem card_extension (m : ℕ) (hm : 2 ≤ m) : Nat.card (Extension m) = 3 * 2 ^ (m - 1) := by
-  obtain ⟨χ⟩ := extension_nonempty m hm
-  rw [Nat.card_congr (extensionEquiv m χ),
-    CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity, card_quotient m (by omega)]
+  letI : (CharacterExtension.kernel (ψ m)).FiniteIndex := traceKernel_finiteIndex m
+  exact (CharacterExtension.card_extensions (ψ m) (torusIn m) (decompose m hm) (ψ_conj m hm)).trans
+    ((N m).index_eq_card.trans (card_quotient m (by omega)))
 
 /-- Agreement on the original copy of Kₘ, expressed without subgroupOf. -/
 theorem extension_apply (m : ℕ) (χ : Extension m) (k : congruence 2 m) :
@@ -227,11 +179,9 @@ theorem deep_le_H (m : ℕ) : congruence 2 (2 * m) ≤ H m :=
 /-- Every extension is smooth with a common kernel bound K₂ₘ. -/
 theorem extension_trivial_deep (m : ℕ) (χ : Extension m) (k : congruence 2 (2 * m)) :
     χ.val (Subgroup.inclusion (deep_le_H m) k) = 1 := by
-  obtain ⟨y, hy, he⟩ := deep_le_traceKernel m
+  exact CharacterExtension.kernel_le (ψ m) χ (deep_le_traceKernel m
     (show Subgroup.inclusion (deep_le_H m) k ∈
-      (congruence 2 (2 * m)).subgroupOf (H m) from k.property)
-  rw [← he]
-  exact (DFunLike.congr_fun χ.property y).trans hy
+      (congruence 2 (2 * m)).subgroupOf (H m) from k.property))
 
 /-- The one-dimensional inducing data attached to an extension. -/
 noncomputable def inducingData (m : ℕ) (χ : Extension m) : IndData 2 (H m) :=

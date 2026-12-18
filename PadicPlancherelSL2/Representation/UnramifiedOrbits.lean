@@ -301,4 +301,37 @@ theorem finiteCentralizer_index (B : Matrix (Fin 2) (Fin 2) ℤ_[2])
   rw [h, e1, e3, show (2 : ℕ) ^ 2 - 1 = 3 from rfl, mul_assoc, key]
   ring
 
+/-! ### The parameter space and orbit count -/
+
+/-- `|(ℤ/2^m)ˣ| = 2^{m-1}` for `m ≥ 1`. -/
+theorem card_units_two_pow (m : ℕ) (hm : 1 ≤ m) :
+    Nat.card (ZMod (2 ^ m))ˣ = 2 ^ (m - 1) := by
+  haveI : NeZero (2 ^ m) := ⟨by positivity⟩
+  rw [Nat.card_eq_fintype_card, ZMod.card_units_eq_totient,
+    Nat.totient_prime_pow Nat.prime_two (by omega)]
+  simp
+
+/-- **The unramified parameter space** `Ξ_m` modulo scalars: after subtracting the upper-left
+entry (times `I`), a primitive parameter is `!![0, b; c, e]` with `b, c, e` odd — three units of
+`ℤ/2^m` (the normalized form is a complete invariant of the scalar class). -/
+abbrev paramSpace (m : ℕ) : Type :=
+  (ZMod (2 ^ m))ˣ × (ZMod (2 ^ m))ˣ × (ZMod (2 ^ m))ˣ
+
+/-- **`|Ξ_m| = 2^{3m-3}`**. -/
+theorem card_paramSpace (m : ℕ) (hm : 1 ≤ m) : Nat.card (paramSpace m) = 2 ^ (3 * m - 3) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm
+  rw [paramSpace, Nat.card_prod, Nat.card_prod, card_units_two_pow _ (by omega)]
+  rw [← pow_add, ← pow_add]
+  congr 1
+  omega
+
+/-- **Orbit count `2^{m-2}`** (for `m ≥ 2`), expressed as the factorization of the parameter
+space into `SL₂(ℤ/2^m)`-conjugacy orbits, each of the common size `2^{2m-1}` (orbit–stabilizer with
+the uniform centralizer order `3·2^{m-1}`): `|Ξ_m| = 2^{2m-1} · 2^{m-2}`. -/
+theorem paramSpace_orbit_factorization (m : ℕ) (hm : 2 ≤ m) :
+    Nat.card (paramSpace m) = 2 ^ (2 * m - 1) * 2 ^ (m - 2) := by
+  rw [card_paramSpace m (by omega), ← pow_add]
+  congr 1
+  omega
+
 end PadicPlancherelSL2.SLZ

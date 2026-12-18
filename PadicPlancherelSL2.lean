@@ -10,5 +10,6 @@ import PadicPlancherelSL2.Representation.Tempered
 import PadicPlancherelSL2.Representation.MoyPrasad
 import PadicPlancherelSL2.Representation.CharacterStabilizers
 import PadicPlancherelSL2.Representation.DyadicIndices
+import PadicPlancherelSL2.Representation.CharacterExtensions
 import PadicPlancherelSL2.Representation.DyadicEdge
 import PadicPlancherelSL2.Plancherel.Formula

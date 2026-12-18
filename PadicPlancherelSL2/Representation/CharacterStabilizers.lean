@@ -231,6 +231,25 @@ theorem vertexTraceCharacter_apply (n m : ℕ) (hm : m ≤ n)
     (vertexTraceCharacter p n m hm B x : ℂ) =
       ZMod.stdAddChar (B * dividedCongruenceSymbol p n m hm (Additive.ofMul x)).trace := rfl
 
+/-- The divided symbol on Kₙ forgets exactly the congruence subgroup Kₙ₊ₘ. -/
+theorem dividedCongruenceSymbol_eq_zero_iff (n m : ℕ) (hm : m ≤ n) (x : congruence p n) :
+    dividedCongruenceSymbol p n m hm (Additive.ofMul x) = 0 ↔
+      x.val ∈ congruence p (n + m) := by
+  have hp : (p : ℤ_[p]) ≠ 0 := by exact_mod_cast (Fact.out (p := p.Prime)).ne_zero
+  rw [mem_congruence_iff', ← Matrix.ext_iff]
+  refine forall_congr' fun i => forall_congr' fun j => ?_
+  change PadicInt.toZModPow m (congruenceDeviation p n x i j) = 0 ↔ _
+  rw [toZModPow_eq_zero_iff, congruenceDeviation_spec p n x, add_sub_cancel_left,
+    Matrix.smul_apply, smul_eq_mul, pow_add, mul_dvd_mul_iff_left (pow_ne_zero _ hp)]
+
+/-- The vertex character of precision m on Kₙ is trivial on Kₙ₊ₘ. -/
+theorem vertexTraceCharacter_eq_one_of_mem (n m : ℕ) (hm : m ≤ n)
+    (B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) (x : congruence p n)
+    (hx : x.val ∈ congruence p (n + m)) : vertexTraceCharacter p n m hm B x = 1 := by
+  rw [← Units.val_inj, vertexTraceCharacter_apply,
+    (dividedCongruenceSymbol_eq_zero_iff p n m hm x).mpr hx]
+  simp
+
 /-- The stabilizer is the coadjoint stabilizer of the parameter modulo scalars. -/
 theorem vertexTrace_stabilizer_iff (n m : ℕ) (hm : m ≤ n)
     (B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m))) (g : SLZ p) :

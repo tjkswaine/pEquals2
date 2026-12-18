@@ -283,4 +283,22 @@ theorem card_finiteCentralizer (B : Matrix (Fin 2) (Fin 2) ℤ_[2])
     change 2 * Nat.card (finiteCentralizer B m) = _ at h
     rw [← h, ih, Nat.add_sub_cancel, mul_left_comm, ← pow_succ', Nat.sub_add_cancel hm]
 
+/-- **Orbit size** (index of the stabilizer): `[SL₂(ℤ/2^m) : C_K(B)] = 2^{2m-1}`, the size of the
+conjugacy orbit of `Bₘ` modulo `2^m`.  Immediate from `|SL₂| = 3·2^{3m-2}` and `|C_K(B)| =
+3·2^{m-1}` by orbit–stabilizer. -/
+theorem finiteCentralizer_index (B : Matrix (Fin 2) (Fin 2) ℤ_[2])
+    (hB : CharPolyIrredModTwo B) (hb : ¬ (2 : ℤ_[2]) ∣ B 0 1) (m : ℕ) (hm : 1 ≤ m) :
+    (finiteCentralizer B m).index = 2 ^ (2 * m - 1) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm
+  have h := (finiteCentralizer B (1 + k)).card_mul_index
+  rw [card_finiteCentralizer B hB hb (1 + k) (by omega),
+    card_SL2_zmod_pow 2 (1 + k) (by omega)] at h
+  have e1 : (1 + k) - 1 = k := by omega
+  have e3 : 2 * (1 + k) - 1 = 2 * k + 1 := by omega
+  have key : (2 : ℕ) ^ k * 2 ^ (2 * k + 1) = 2 ^ (3 * k) * 2 := by
+    rw [← pow_add, show k + (2 * k + 1) = 3 * k + 1 from by omega, pow_succ]
+  refine Nat.eq_of_mul_eq_mul_left (show 0 < 3 * 2 ^ ((1 + k) - 1) by positivity) ?_
+  rw [h, e1, e3, show (2 : ℕ) ^ 2 - 1 = 3 from rfl, mul_assoc, key]
+  ring
+
 end PadicPlancherelSL2.SLZ

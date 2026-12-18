@@ -205,4 +205,57 @@ theorem detecting_shear (m n : ℕ) (hm : 1 ≤ m) (g : G 2)
     have h' := congrArg (fun x => g * x * g) h
     simpa only [← mul_assoc, mul_inv_cancel, one_mul, inv_mul_cancel_right] using h'.symm
 
+
+/-- A shear at depth 2m−1 still detects every primitive direction. If the
+image column is divisible by 2^r the conjugate gains two factors of 2^r. -/
+theorem last_detecting_shear (m r : ℕ) (hm : 1 ≤ m) (g : G 2)
+    (v w : Fin 2 → ℤ_[2]) (hv : ∃ i, v i = 1) (hw : ∀ k, (2 : ℤ_[2]) ^ r ∣ w k)
+    (he : ∀ k, (g⁻¹).val k 0 * v 0 + (g⁻¹).val k 1 * v 1 = (w k : ℚ_[2])) :
+    ∃ a : congruence 2 m, baseChar m a ≠ 1 ∧
+      ∃ b ∈ (congruence 2 (2 * m - 1 + 2 * r)).map (toG 2),
+        toG 2 a.val * g = g * b := by
+  let d := m - 1
+  let a := Subgroup.inclusion (congruence_antitone 2 (Nat.le_add_right m d)) (shear (m+d) v)
+  refine ⟨a, ?_, toG 2 (shear (m+d) w).val, ?_, ?_⟩
+  · have ha : a.val.val = 1 + ((2 : ℕ) : ℤ_[2]) ^ m •
+        ((2 : ℤ_[2]) ^ d • direction (v 0) (v 1)) := by
+      change 1 + (2 : ℤ_[2]) ^ (m + d) • direction (v 0) (v 1) = _
+      rw [pow_add, mul_smul, Nat.cast_ofNat]
+    have hc : (baseChar m a : ℂ) = ZMod.stdAddChar
+        (PadicInt.toZModPow m ((2 : ℤ_[2]) ^ d * normForm (v 0) (v 1))) := by
+      rw [baseChar, vertexTraceCharacter_apply, dividedCongruenceSymbol_of_eq 2 m m le_rfl a _ ha]
+      congr 1
+      simp only [Matrix.trace_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
+      simp [ellipticCompanion, RingHom.mapMatrix_apply, direction, normForm]
+      ring
+    intro h
+    have hz : PadicInt.toZModPow m ((2 : ℤ_[2]) ^ d * normForm (v 0) (v 1)) = 0 := by
+      apply ZMod.injective_stdAddChar (N := 2 ^ m)
+      rw [← hc, h]
+      simp
+    have hd := (toZModPow_eq_zero_iff 2 m _).mp hz
+    have hp : (2 : ℤ_[2]) ^ m = 2 ^ d * 2 := by
+      rw [← pow_succ, show d + 1 = m by unfold d; omega]
+    rw [Nat.cast_ofNat, hp] at hd
+    have hn := (mul_dvd_mul_iff_left (by norm_num : (2 : ℤ_[2]) ^ d ≠ 0)).mp hd
+    apply parity_obstruction v (fun _ => 0) hv (fun _ => dvd_zero _)
+    rw [show normForm (0 : ℤ_[2]) 0 = 0 by simp [normForm], zero_sub, dvd_neg]
+    exact hn
+  · refine ⟨(shear (m+d) w).val, (mem_congruence_iff' 2 _ _).mpr ?_, rfl⟩
+    intro i j
+    change (2 : ℤ_[2]) ^ (2*m-1+2*r) ∣
+      ((1 + (2 : ℤ_[2]) ^ (m+d) • direction (w 0) (w 1)) - 1) i j
+    rw [add_sub_cancel_left, Matrix.smul_apply, smul_eq_mul,
+      show 2*m-1+2*r = m+d+(r+r) by unfold d; omega, pow_add _ (m+d), pow_add _ r]
+    apply mul_dvd_mul dvd_rfl
+    fin_cases i <;> fin_cases j
+    · exact mul_dvd_mul (dvd_neg.mpr (hw 0)) (hw 1)
+    · exact mul_dvd_mul (hw 0) (hw 0)
+    · exact mul_dvd_mul (dvd_neg.mpr (hw 1)) (hw 1)
+    · exact mul_dvd_mul (hw 0) (hw 1)
+  · have h := shear_relation (m+d) g⁻¹ v w he
+    have h' := congrArg (fun x => g * x * g) h
+    change toG 2 (shear (m+d) v).val * g = _
+    simpa only [← mul_assoc, mul_inv_cancel, one_mul, inv_mul_cancel_right] using h'.symm
+
 end PadicPlancherelSL2.SLZ.Ordinary

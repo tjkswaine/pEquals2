@@ -319,4 +319,147 @@ theorem commute_iff_smul_add {R : Type*} [CommRing R] (B : Matrix (Fin 2) (Fin 2
   · rintro ⟨x, y, rfl⟩
     simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
 
+/-- `det(x·1 + y·B) = x² + (tr B)·xy + (det B)·y²` for `2×2` `B`. -/
+theorem det_smul_add {R : Type*} [CommRing R] (B : Matrix (Fin 2) (Fin 2) R) (x y : R) :
+    (x • (1 : Matrix (Fin 2) (Fin 2) R) + y • B).det
+      = x ^ 2 + B.trace * (x * y) + B.det * y ^ 2 := by
+  have o00 : (1 : Matrix (Fin 2) (Fin 2) R) 0 0 = 1 := Matrix.one_apply_eq 0
+  have o11 : (1 : Matrix (Fin 2) (Fin 2) R) 1 1 = 1 := Matrix.one_apply_eq 1
+  have o01 : (1 : Matrix (Fin 2) (Fin 2) R) 0 1 = 0 := Matrix.one_apply_ne (by decide)
+  have o10 : (1 : Matrix (Fin 2) (Fin 2) R) 1 0 = 0 := Matrix.one_apply_ne (by decide)
+  simp only [Matrix.det_fin_two, Matrix.trace_fin_two, Matrix.add_apply, Matrix.smul_apply,
+    o00, o11, o01, o10, smul_eq_mul]
+  ring
+
+open Polynomial in
+/-- Mirror of `lift_quadratic_adjust` fixing `x` (odd) and the residue of `y`. -/
+private theorem lift_quadratic_adjust_y (t d : ℤ_[2]) (m : ℕ) (hm : 1 ≤ m) (x y : ℤ_[2])
+    (ht : ¬ (2 : ℤ_[2]) ∣ t) (hx : ¬ (2 : ℤ_[2]) ∣ x)
+    (hxy : (2 : ℤ_[2]) ^ m ∣ x ^ 2 + t * x * y + d * y ^ 2 - 1) :
+    ∃ z : ℤ_[2], x ^ 2 + t * x * z + d * z ^ 2 = 1 ∧
+      PadicInt.toZModPow m z = PadicInt.toZModPow m y := by
+  let F : Polynomial ℤ_[2] := C d * X ^ 2 + C (t * x) * X + C (x ^ 2 - 1)
+  have hf (z : ℤ_[2]) : F.aeval z = x ^ 2 + t * x * z + d * z ^ 2 - 1 := by simp [F]; ring
+  have hder : F.derivative.aeval y = 2 * d * y + t * x := by
+    simp [F, derivative_mul, derivative_pow]; ring
+  have htx : IsUnit (t * x) := (isUnit_of_not_two_dvd t ht).mul (isUnit_of_not_two_dvd x hx)
+  have hu : IsUnit (2 * d * y + t * x) := by
+    by_contra h
+    have hd2 := (PadicInt.norm_lt_one_iff_dvd _).mp (PadicInt.not_isUnit_iff.mp h)
+    have hdtx : (2 : ℤ_[2]) ∣ t * x := by
+      have := dvd_sub hd2 (⟨d * y, by ring⟩ : (2 : ℤ_[2]) ∣ 2 * d * y); simpa using this
+    exact (PadicInt.not_isUnit_iff.mpr ((PadicInt.norm_lt_one_iff_dvd _).mpr hdtx)) htx
+  have hv : ‖F.derivative.aeval y‖ = 1 := hder ▸ PadicInt.isUnit_iff.mp hu
+  have hsmall : ‖F.aeval y‖ < ‖F.derivative.aeval y‖ ^ 2 := by
+    rw [hv, one_pow, hf, PadicInt.norm_lt_one_iff_dvd]
+    exact (pow_one (2 : ℤ_[2]) ▸ pow_dvd_pow (2 : ℤ_[2]) hm).trans hxy
+  obtain ⟨z, hz, hclose, _⟩ := hensels_lemma hsmall
+  have hn : x ^ 2 + t * x * z + d * z ^ 2 = 1 := by rw [hf, sub_eq_zero] at hz; exact hz
+  have hzd : (2 : ℤ_[2]) ∣ z - y := by
+    rw [hv] at hclose; exact (PadicInt.norm_lt_one_iff_dvd _).mp hclose
+  have hunit : IsUnit (d * (z + y) + t * x) := by
+    by_contra h
+    have hd2 := (PadicInt.norm_lt_one_iff_dvd _).mp (PadicInt.not_isUnit_iff.mp h)
+    have hzy : (2 : ℤ_[2]) ∣ z + y := by
+      have he : z + y = (z - y) + 2 * y := by ring
+      rw [he]; exact dvd_add hzd (dvd_mul_right _ _)
+    have hdtx : (2 : ℤ_[2]) ∣ t * x := by
+      have := dvd_sub hd2 (Dvd.dvd.mul_left hzy d); simpa using this
+    exact (PadicInt.not_isUnit_iff.mpr ((PadicInt.norm_lt_one_iff_dvd _).mpr hdtx)) htx
+  refine ⟨z, hn, ?_⟩
+  rw [← sub_eq_zero, ← map_sub, toZModPow_eq_zero_iff]
+  have hprod : (2 : ℤ_[2]) ^ m ∣ (z - y) * (d * (z + y) + t * x) := by
+    convert dvd_neg.mpr hxy using 1; linear_combination hn
+  exact (hunit.dvd_mul_right).mp hprod
+
+/-- **Finite-centralizer surjectivity.** Every element of `SL₂(ℤ/2^m)` centralizing the
+reduction `Bₘ` lifts to an element of the integral centralizer `C_K(B)` with the same
+reduction.  (`B 0 1` a unit makes `B` cyclic; the lift is Hensel on `x²+tr·xy+det·y²=1`.) -/
+theorem reduceMod_centralizer_surjective (m : ℕ) (hm : 1 ≤ m)
+    (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) (hB : CharPolyIrredModTwo B) (hb : ¬ (2 : ℤ_[2]) ∣ B 0 1)
+    (g₀ : Matrix.SpecialLinearGroup (Fin 2) (ZMod (2 ^ m)))
+    (hg₀ : g₀.val * (PadicInt.toZModPow m).mapMatrix B
+           = (PadicInt.toZModPow m).mapMatrix B * g₀.val) :
+    ∃ t ∈ centralizer B, reduceMod 2 m t = g₀ := by
+  set Bm := (PadicInt.toZModPow m).mapMatrix B with hBmdef
+  have hbm : IsUnit (Bm 0 1) := by
+    rw [hBmdef, RingHom.mapMatrix_apply, Matrix.map_apply]
+    exact (isUnit_of_not_two_dvd _ hb).map (PadicInt.toZModPow m)
+  obtain ⟨x₀, y₀, hxy₀⟩ := (commute_iff_smul_add Bm hbm g₀.val).mp hg₀
+  have hdet : x₀ ^ 2 + Bm.trace * (x₀ * y₀) + Bm.det * y₀ ^ 2 = 1 := by
+    have hp := g₀.property; rw [hxy₀, det_smul_add] at hp; exact hp
+  have htrBm : Bm.trace = PadicInt.toZModPow m B.trace := trace_mapMatrix m B
+  have hdetBm : Bm.det = PadicInt.toZModPow m B.det := det_mapMatrix m B
+  obtain ⟨x, hx⟩ := toZModPow_surjective 2 m x₀
+  obtain ⟨y, hy⟩ := toZModPow_surjective 2 m y₀
+  have htodd : ¬ (2 : ℤ_[2]) ∣ B.trace := hB.1
+  have hdvd : (2 : ℤ_[2]) ^ m ∣ x ^ 2 + B.trace * x * y + B.det * y ^ 2 - 1 := by
+    apply (toZModPow_eq_zero_iff 2 m _).mp
+    simp only [map_sub, map_add, map_mul, map_pow, map_one, hx, hy]
+    rw [← htrBm, ← hdetBm]
+    linear_combination hdet
+  have hxy_odd : ¬ (2 : ℤ_[2]) ∣ x ∨ ¬ (2 : ℤ_[2]) ∣ y := by
+    by_contra hcon
+    push_neg at hcon
+    obtain ⟨hdx, hdy⟩ := hcon
+    have h2a : (2 : ℤ_[2]) ∣ x ^ 2 + B.trace * x * y + B.det * y ^ 2 := by
+      refine dvd_add (dvd_add ?_ ?_) ?_
+      · rw [pow_two]; exact hdx.mul_right x
+      · exact (hdx.mul_left B.trace).mul_right y
+      · rw [pow_two]; exact (hdy.mul_right y).mul_left B.det
+    have h2b : (2 : ℤ_[2]) ∣ x ^ 2 + B.trace * x * y + B.det * y ^ 2 - 1 :=
+      (pow_one (2 : ℤ_[2]) ▸ pow_dvd_pow (2 : ℤ_[2]) hm).trans hdvd
+    have h1 : (2 : ℤ_[2]) ∣ 1 := by simpa using dvd_sub h2a h2b
+    have := (PadicInt.norm_lt_one_iff_dvd (1 : ℤ_[2])).mpr h1
+    rw [norm_one] at this
+    exact lt_irrefl _ this
+  obtain ⟨x', y', hxy', hx', hy'⟩ :
+      ∃ x' y' : ℤ_[2], x' ^ 2 + B.trace * x' * y' + B.det * y' ^ 2 = 1 ∧
+        PadicInt.toZModPow m x' = x₀ ∧ PadicInt.toZModPow m y' = y₀ := by
+    rcases hxy_odd with hxo | hyo
+    · obtain ⟨z, hz, hzm⟩ := lift_quadratic_adjust_y B.trace B.det m hm x y htodd hxo hdvd
+      exact ⟨x, z, hz, hx, hzm.trans hy⟩
+    · obtain ⟨z, hz, hzm⟩ := lift_quadratic_adjust B.trace B.det m hm x y htodd hyo hdvd
+      exact ⟨z, y, hz, hzm.trans hx, hy⟩
+  have hdett : (x' • (1 : Matrix (Fin 2) (Fin 2) ℤ_[2]) + y' • B).det = 1 := by
+    rw [det_smul_add]; linear_combination hxy'
+  have hsmul : ∀ (c : ℤ_[2]) (M : Matrix (Fin 2) (Fin 2) ℤ_[2]),
+      (PadicInt.toZModPow m).mapMatrix (c • M)
+        = (PadicInt.toZModPow m c) • (PadicInt.toZModPow m).mapMatrix M := by
+    intro c M; ext i j
+    simp only [RingHom.mapMatrix_apply, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul]
+  refine ⟨⟨x' • 1 + y' • B, hdett⟩, ?_, ?_⟩
+  · show (x' • (1 : Matrix (Fin 2) (Fin 2) ℤ_[2]) + y' • B) * B
+        = B * (x' • 1 + y' • B)
+    exact (commute_iff_smul_add B (isUnit_of_not_two_dvd _ hb) _).mpr ⟨x', y', rfl⟩
+  · apply Subtype.ext
+    rw [hxy₀, reduceMod_val, map_add, hsmul, hsmul, map_one, hx', hy']
+
+/-- **The general unramified vertex stabilizer.** For an integral parameter `B` with char poly
+irreducible mod `2` and `B 0 1` a unit (e.g. the companion), at precision `m ≥ 2` the stabilizer
+of the vertex trace character is exactly `C_K(B) · K_m`. -/
+theorem unramifiedVertex_stabilizer (n m : ℕ) (hm : m ≤ n) (h2 : 2 ≤ m)
+    (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) (hB : CharPolyIrredModTwo B) (hb : ¬ (2 : ℤ_[2]) ∣ B 0 1)
+    (g : SLZ 2) :
+    stabilizesCharacter 2 (vertexTraceCharacter 2 n m hm ((PadicInt.toZModPow m).mapMatrix B)) g ↔
+      ∃ t ∈ centralizer B, ∃ k ∈ congruence 2 m, g = t * k := by
+  constructor
+  · intro hstab
+    rw [unramifiedVertex_stab_commute n m hm h2 B hB] at hstab
+    set Bm := (PadicInt.toZModPow m).mapMatrix B
+    have hc : (reduceMod 2 m g).val * Bm = Bm * (reduceMod 2 m g).val := by
+      have h1 : (reduceMod 2 m g).val
+            * ((reduceMod 2 m g)⁻¹.val * Bm * (reduceMod 2 m g).val)
+          = Bm * (reduceMod 2 m g).val := by
+        rw [← mul_assoc, ← mul_assoc, ← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel,
+          Matrix.SpecialLinearGroup.coe_one, one_mul]
+      rwa [hstab] at h1
+    obtain ⟨t, ht, he⟩ :=
+      reduceMod_centralizer_surjective m (by omega) B hB hb (reduceMod 2 m g) hc
+    refine ⟨t, ht, t⁻¹ * g, ?_, by group⟩
+    change reduceMod 2 m (t⁻¹ * g) = 1
+    rw [map_mul, map_inv, he, inv_mul_cancel]
+  · rintro ⟨t, ht, k, hk, rfl⟩
+    exact torus_mul_congruence_le_stab n m hm h2 B hB t ht k hk
+
 end PadicPlancherelSL2.SLZ

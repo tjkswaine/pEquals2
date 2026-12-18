@@ -232,4 +232,91 @@ theorem unramifiedVertex_stab_at_one (n : ℕ) (hn : 1 ≤ n)
     Matrix.eta_fin_two Bm]
   exact hs
 
+/-- An element of `ℤ₂` not divisible by `2` is a unit. -/
+private theorem isUnit_of_not_two_dvd (x : ℤ_[2]) (hx : ¬ (2 : ℤ_[2]) ∣ x) : IsUnit x := by
+  rw [PadicInt.isUnit_iff]
+  by_contra hne
+  exact hx ((PadicInt.norm_lt_one_iff_dvd _).mp (lt_of_le_of_ne (PadicInt.norm_le_one _) hne))
+
+open Polynomial in
+/-- **General dyadic Hensel lift** for the quadratic form `x² + t·xy + d·y²`, fixing `y` and the
+residue of `x`: if `t` and `y` are odd and `2^m ∣ x² + txy + dy² - 1`, then `x` can be adjusted
+within its residue mod `2^m` to an exact solution `z² + tzy + dy² = 1`. -/
+private theorem lift_quadratic_adjust (t d : ℤ_[2]) (m : ℕ) (hm : 1 ≤ m) (x y : ℤ_[2])
+    (ht : ¬ (2 : ℤ_[2]) ∣ t) (hy : ¬ (2 : ℤ_[2]) ∣ y)
+    (hxy : (2 : ℤ_[2]) ^ m ∣ x ^ 2 + t * x * y + d * y ^ 2 - 1) :
+    ∃ z : ℤ_[2], z ^ 2 + t * z * y + d * y ^ 2 = 1 ∧
+      PadicInt.toZModPow m z = PadicInt.toZModPow m x := by
+  let F : Polynomial ℤ_[2] := X ^ 2 + C (t * y) * X + C (d * y ^ 2 - 1)
+  have hf (z : ℤ_[2]) : F.aeval z = z ^ 2 + t * z * y + d * y ^ 2 - 1 := by simp [F]; ring
+  have hder : F.derivative.aeval x = 2 * x + t * y := by
+    simp [F, derivative_mul, derivative_pow]
+  have hty : IsUnit (t * y) := (isUnit_of_not_two_dvd t ht).mul (isUnit_of_not_two_dvd y hy)
+  have hu : IsUnit (2 * x + t * y) := by
+    by_contra h
+    have hd2 := (PadicInt.norm_lt_one_iff_dvd _).mp (PadicInt.not_isUnit_iff.mp h)
+    have hdty : (2 : ℤ_[2]) ∣ t * y := by
+      have := dvd_sub hd2 (dvd_mul_right (2 : ℤ_[2]) x); simpa using this
+    exact (PadicInt.not_isUnit_iff.mpr ((PadicInt.norm_lt_one_iff_dvd _).mpr hdty)) hty
+  have hv : ‖F.derivative.aeval x‖ = 1 := hder ▸ PadicInt.isUnit_iff.mp hu
+  have hsmall : ‖F.aeval x‖ < ‖F.derivative.aeval x‖ ^ 2 := by
+    rw [hv, one_pow, hf, PadicInt.norm_lt_one_iff_dvd]
+    exact (pow_one (2 : ℤ_[2]) ▸ pow_dvd_pow (2 : ℤ_[2]) hm).trans hxy
+  obtain ⟨z, hz, hclose, _⟩ := hensels_lemma hsmall
+  have hn : z ^ 2 + t * z * y + d * y ^ 2 = 1 := by rw [hf, sub_eq_zero] at hz; exact hz
+  have hzd : (2 : ℤ_[2]) ∣ z - x := by
+    rw [hv] at hclose; exact (PadicInt.norm_lt_one_iff_dvd _).mp hclose
+  have hunit : IsUnit (z + x + t * y) := by
+    by_contra h
+    have hd2 := (PadicInt.norm_lt_one_iff_dvd _).mp (PadicInt.not_isUnit_iff.mp h)
+    have hzx : (2 : ℤ_[2]) ∣ z + x := by
+      have he : z + x = (z - x) + 2 * x := by ring
+      rw [he]; exact dvd_add hzd (dvd_mul_right _ _)
+    have hdty : (2 : ℤ_[2]) ∣ t * y := by
+      have := dvd_sub hd2 hzx; simpa using this
+    exact (PadicInt.not_isUnit_iff.mpr ((PadicInt.norm_lt_one_iff_dvd _).mpr hdty)) hty
+  refine ⟨z, hn, ?_⟩
+  rw [← sub_eq_zero, ← map_sub, toZModPow_eq_zero_iff]
+  have hprod : (2 : ℤ_[2]) ^ m ∣ (z - x) * (z + x + t * y) := by
+    convert dvd_neg.mpr hxy using 1; linear_combination hn
+  exact (hunit.dvd_mul_right).mp hprod
+
+/-- **Commutant description.** If `B 0 1` is a unit, the matrices commuting with `B` are exactly
+the polynomials `x·1 + y·B` (so `B` is cyclic): the finite/integral centralizer in coordinates. -/
+theorem commute_iff_smul_add {R : Type*} [CommRing R] (B : Matrix (Fin 2) (Fin 2) R)
+    (hb : IsUnit (B 0 1)) (g : Matrix (Fin 2) (Fin 2) R) :
+    g * B = B * g ↔ ∃ x y : R, g = x • (1 : Matrix (Fin 2) (Fin 2) R) + y • B := by
+  have o00 : (1 : Matrix (Fin 2) (Fin 2) R) 0 0 = 1 := Matrix.one_apply_eq 0
+  have o11 : (1 : Matrix (Fin 2) (Fin 2) R) 1 1 = 1 := Matrix.one_apply_eq 1
+  have o01 : (1 : Matrix (Fin 2) (Fin 2) R) 0 1 = 0 := Matrix.one_apply_ne (by decide)
+  have o10 : (1 : Matrix (Fin 2) (Fin 2) R) 1 0 = 0 := Matrix.one_apply_ne (by decide)
+  constructor
+  · intro h
+    obtain ⟨u, hu⟩ := hb
+    have key : ∀ i j, (g * B) i j = (B * g) i j := fun i j => by rw [h]
+    have e00 := key 0 0
+    have e01 := key 0 1
+    simp only [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01
+    have r00 : g 0 1 * B 1 0 = B 0 1 * g 1 0 := by linear_combination e00
+    have r11 : B 0 1 * (g 0 0 - g 1 1) = g 0 1 * (B 0 0 - B 1 1) := by linear_combination e01
+    refine ⟨g 0 0 - g 0 1 * (↑u⁻¹ : R) * B 0 0, g 0 1 * (↑u⁻¹ : R), ?_⟩
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, o00, o11, o01, o10,
+        Fin.zero_eta, Fin.mk_one, Fin.isValue, mul_zero, mul_one, add_zero, zero_add]
+    · ring
+    · rw [← hu, mul_assoc, u.inv_mul, mul_one]
+    · rw [show g 0 1 * (↑u⁻¹ : R) * B 1 0 = (↑u⁻¹ : R) * (g 0 1 * B 1 0) from by ring, r00,
+        ← hu, ← mul_assoc, u.inv_mul, one_mul]
+    · have h2 : (↑u : R) * (g 1 1 - g 0 0) = g 0 1 * (B 1 1 - B 0 0) := by
+        rw [hu]; linear_combination -r11
+      have hg11 : g 1 1 - g 0 0 = g 0 1 * (↑u⁻¹ : R) * (B 1 1 - B 0 0) := by
+        calc g 1 1 - g 0 0 = (↑u⁻¹ : R) * ((↑u : R) * (g 1 1 - g 0 0)) := by
+              rw [← mul_assoc, u.inv_mul, one_mul]
+          _ = (↑u⁻¹ : R) * (g 0 1 * (B 1 1 - B 0 0)) := by rw [h2]
+          _ = g 0 1 * (↑u⁻¹ : R) * (B 1 1 - B 0 0) := by ring
+      linear_combination hg11
+  · rintro ⟨x, y, rfl⟩
+    simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
+
 end PadicPlancherelSL2.SLZ

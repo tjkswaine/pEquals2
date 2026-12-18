@@ -233,7 +233,7 @@ theorem unramifiedVertex_stab_at_one (n : ℕ) (hn : 1 ≤ n)
   exact hs
 
 /-- An element of `ℤ₂` not divisible by `2` is a unit. -/
-private theorem isUnit_of_not_two_dvd (x : ℤ_[2]) (hx : ¬ (2 : ℤ_[2]) ∣ x) : IsUnit x := by
+theorem isUnit_of_not_two_dvd (x : ℤ_[2]) (hx : ¬ (2 : ℤ_[2]) ∣ x) : IsUnit x := by
   rw [PadicInt.isUnit_iff]
   by_contra hne
   exact hx ((PadicInt.norm_lt_one_iff_dvd _).mp (lt_of_le_of_ne (PadicInt.norm_le_one _) hne))

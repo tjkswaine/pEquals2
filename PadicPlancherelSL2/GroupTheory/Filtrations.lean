@@ -1942,9 +1942,9 @@ computes stabilizers of the characters `ψ_ξ` in terms of the norm-one Cartan
 * unramified elliptic case: `Stab_K(ψ_ξ) = T_ξ · J_m` (vertex-centered);
 * ramified elliptic case: `Stab_K(ψ_ξ) = T_ξ · J^r_m` (edge-centered).
 
-The supercuspidals are then `cInd` from extensions of `ψ_ξ` to its stabilizer.
-These statements need the Bruhat–Tits tree (sphere stabilizers, Lemma 2.1)
-and the elliptic tori, so they are recorded as named targets. -/
+This section proves the entrywise pole-fixing conditions for the two sphere
+filtrations. The algebraic character computations are in
+`Representation.CharacterStabilizers`. -/
 
 /-- **Sphere-stabilizer lemma** (paper Lemma 2.1), pole-fixing content: every
 element of `J_n` fixes both standard poles `[1:0]_n` and `[0:1]_n` at level `n`,
@@ -1981,13 +1981,6 @@ theorem path_stabilizer_classification (n : ℕ) (hn : 1 ≤ n) (g : SLZ p)
   refine ⟨by rwa [hsum] at h01, ?_⟩
   have hshift : n - sphereExp p + sphereExp p + 1 = n + 1 := by rw [hsum]
   rwa [hshift] at h10
-
-/-- **Character stabilizers** (paper Corollary 2.5 / §3): for a primitive
-trace-zero parameter `ξ` with unramified elliptic (resp. ramified elliptic)
-attached torus, `Stab_K(ψ_ξ) = T_ξ · J_m` (resp. `T_ξ · J^r_m`) — the inducing
-subgroup of the Mackey–Kutzko construction. -/
-theorem character_stabilizer : True := by
-  trivial
 
 end SLZ
 

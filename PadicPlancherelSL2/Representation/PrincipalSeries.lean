@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.HarmonicAnalysis.Hecke
-import PadicPlancherelSL2.GroupTheory.Filtrations
+import PadicPlancherelSL2.GroupTheory.CongruenceTopology
 
 /-!
 # Smooth representations and the principal series of `SL₂(ℚ_p)`
@@ -37,10 +37,8 @@ namespace G
 `π : G →* (V →ₗ[ℂ] V)` (a `Representation`) such that every vector has open stabiliser.
 
 The smoothness condition is stated concretely with the **congruence filtration**: every
-`v` is fixed by the image in `G` of some `congruence p n ≤ SL₂(ℤ_p)`.  These congruence
-subgroups form a neighbourhood basis of `1` among the open compact subgroups of `G`, so
-"fixed by some `congruence p n`" is exactly "open stabiliser" — and this phrasing does not
-depend on the (still unbuilt) bundled topology `G.topology`. -/
+`v` is fixed by the image in `G` of some `congruence p n ≤ SL₂(ℤ_p)`.
+By `SLZ.congruence_basis` these images form a neighbourhood basis at `1`. -/
 structure SmoothRep (p : ℕ) [Fact p.Prime] where
   /-- underlying vector space -/
   V : Type

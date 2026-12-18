@@ -5,7 +5,7 @@ Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.GroupTheory.Filtrations
 import PadicPlancherelSL2.Representation.Tempered
-import PadicPlancherelSL2.Representation.PrincipalSeries
+import PadicPlancherelSL2.Representation.CompactInduction
 
 /-!
 # Moy–Prasad theory and the Kutzko–Mackey construction
@@ -42,10 +42,11 @@ supercuspidals are then obtained as
   π = cInd_{Stab_K(ψ_ξ)}^G  σ,
 ```
 compact induction of an irreducible extension `σ` of `ψ_ξ` to its stabilizer
-`Stab_K(ψ_ξ)`.  That stabilizer is computed by the path-stabilizer results of
-`GroupTheory.Filtrations` (`sphere_stabilizer`, `path_stabilizer_classification`,
-`character_stabilizer`): `T_ξ · J_m` in the unramified/vertex case, `T_ξ · J^r_m`
-in the ramified/edge case.  The **enumeration theorem** states that every
+`Stab_K(ψ_ξ)`.  The expected stabilizers are `T_ξ · J_m` in the unramified/vertex
+case and `T_ξ · J^r_m` in the ramified/edge case. Here we induce smooth
+characters of the edge subgroup, including the finite trace characters.
+The stabilizer calculations for these finite characters are developed in
+`Representation.CharacterStabilizers`. The **enumeration theorem** states that every
 supercuspidal arises this way, bijectively with `G`-conjugacy classes of the
 inducing data — this is the target `supercuspidal_enumeration`.
 -/
@@ -127,7 +128,7 @@ theorem moyPrasadSymbol_ker (n : ℕ) :
   -- By symbolOf construction: symbol entries are 0 (mod p^n) iff the witnesses are 0 (mod p^n)
   -- Witnesses are 0 iff the divisibilities hold at the deeper level 2n
   ext ⟨g, hg⟩
-  simp only [AddMonoidHom.mem_ker, Subgroup.mem_subgroupOf]
+  simp only [AddMonoidHom.mem_ker]
   -- g ∈ ker(symbol) ↔ symbol(g) = 0 ↔ g ∈ J_{2n}
   sorry
 
@@ -144,36 +145,122 @@ structure CharDatum where
   /-- the trace-zero linear parameter in 𝔠𝔯𝔦𝔱(J_depth/J_{2·depth}) -/
   param : slTwo p depth
 
-/-- The **inducing subgroup** `Stab_K(ψ_ξ)` attached to a character datum `ξ` at depth `n`:
-the stabilizer of the character `ψ_ξ: J_n/J_{2n} → ℂˣ` in `K = SL₂(ℤ_p)`.
-
-By path-stabilizer classification (Theorem 2.2), this stabilizer has the form:
-- **Edge-centered** (`J^r_n`, ramified): stabilizer determined by the pole-fixing divisibilities
-  `p^n ∣ g₀₁` and `p^{n+1} ∣ g₁₀` (lower-left is deeper)
-- **Vertex-centered** (`J_n`, unramified): stabilizer from pole-fixing `p^n ∣ g₀₁, g₁₀`
-
-The full stabilizer is `T_ξ · J^r_n` or `T_ξ · J_n` where `T_ξ` is the elliptic
-(norm-one) torus of `ξ`. For now, we return the base sphere-stabilizer subgroup;
-once elliptic tori are implemented, extend this by their centralizer actions. -/
+/-- The edge subgroup used as the first inducing subgroup at depth ξ.depth.
+Identifying the full stabilizer of a character, including its torus, is a
+separate step. -/
 noncomputable def inducingSubgroup (ξ : CharDatum p) : Subgroup (SLZ p) :=
-  -- The inducing subgroup is the edge-centered sphere at depth ξ.depth
-  -- which is the stabilizer of ψ_ξ on J_n/J_{2n} by path-stabilizer classification
   sphereJr p ξ.depth
 
-/-- **Compact induction** `cInd_J^G σ` of a smooth representation `σ` of an open
-compact-mod-centre subgroup `J`, producing a smooth representation of `G`.
+/-- Every edge subgroup contains a principal congruence subgroup. The
+bound includes depth zero, where subtraction in the definition truncates. -/
+theorem congruence_le_sphereJr (n : ℕ) :
+    congruence p (n - sphereExp p + sphereExp p + 1) ≤ sphereJr p n := by
+  intro g hg
+  obtain ⟨hd, ho⟩ := (mem_congruence_iff p _ g).mp hg
+  refine ⟨fun i => (pow_dvd_pow _ ?_).trans (hd i),
+    (pow_dvd_pow _ (Nat.le_succ _)).trans (ho 0 1 (by decide)), ho 1 0 (by decide)⟩
+  simp only [Bool.toNat_true]
+  omega
 
-The compact induction is a standard construction in harmonic analysis: given an open
-compact subgroup `J ⊆ K ⊆ G` and a smooth representation σ of J, we form the induced
-representation via locally constant functions `G → σ` that are right-J-invariant.
+/-- The edge subgroup attached to the datum is compact open in G. -/
+theorem inducingSubgroup_compact_open (ξ : CharDatum p) :
+    IsCompact (↑((inducingSubgroup p ξ).map (toG p)) : Set (G p)) ∧
+    IsOpen (↑((inducingSubgroup p ξ).map (toG p)) : Set (G p)) :=
+  ⟨isCompact_map_of_congruence_le p (congruence_le_sphereJr p ξ.depth),
+    isOpen_map_of_congruence_le p (congruence_le_sphereJr p ξ.depth)⟩
 
-For supercuspidal enumeration, we apply this with J = inducing subgroup (edge sphere
-or vertex sphere + elliptic torus) and σ = extension of the Moy–Prasad character. -/
-def compactInduction (_J : Subgroup (SLZ p)) (_σ : G.SmoothRep p) : G.SmoothRep p :=
-  -- Target: define the induced representation via locally constant functions
-  -- cInd_J^G σ := {f : G → σ | f(jg) = σ(j)⁻¹(f(g)), f locally constant}
-  -- with the G-action (g·f)(x) = f(g⁻¹x)
-  sorry
+/-- Compact induction of a supplied smooth character of the edge subgroup.
+The kernel bound can be deeper than the level used to prove openness. -/
+noncomputable def induceEdgeCharacter (ξ : CharDatum p) (χ : inducingSubgroup p ξ →* ℂˣ)
+    {n : ℕ} (h : congruence p n ≤ inducingSubgroup p ξ)
+    (hχ : ∀ k : congruence p n, χ (Subgroup.inclusion h k) = 1) : G.SmoothRep p :=
+  compactInduction p _ (IndData.ofCharacter p _ χ h hχ)
+
+/-- Inducing a smooth character gives a nonzero representation. -/
+theorem induceEdgeCharacter_nontrivial (ξ : CharDatum p) (χ : inducingSubgroup p ξ →* ℂˣ)
+    {n : ℕ} (h : congruence p n ≤ inducingSubgroup p ξ)
+    (hχ : ∀ k : congruence p n, χ (Subgroup.inclusion h k) = 1) :
+    Nontrivial (induceEdgeCharacter p ξ χ h hχ).V := by
+  let σ := IndData.ofCharacter p (inducingSubgroup p ξ) χ h hχ
+  letI : Nontrivial σ.W := inferInstanceAs (Nontrivial ℂ)
+  exact compactInduction_nontrivial p _ σ
+
+/-! ## Compact induction from finite trace characters
+
+The precision m of the finite pairing is independent of the edge depth n.
+The matrix B ranges over the full dual matrix space. This uses the unscaled
+symbol g − 1, without dividing the entries by a power of p.
+-/
+
+section EdgeTrace
+
+variable (n m : ℕ) (hm : m ≤ 2 * (n - sphereExp p))
+  (B : Matrix (Fin 2) (Fin 2) (ZMod (p ^ m)))
+
+/-- The standard additive character of ℤ/pᵐ applied to tr(B(g − 1)). -/
+noncomputable def edgeTraceCharacter : sphereJr p n →* ℂˣ :=
+  (ZMod.stdAddChar.toMonoidHom.comp
+    (AddMonoidHom.toMultiplicative ((traceWith p B).comp (sphereJrSymbol p n m hm)))).toHomUnits
+
+theorem edgeTraceCharacter_apply (g : sphereJr p n) :
+    (edgeTraceCharacter p n m hm B g : ℂ) =
+      ZMod.stdAddChar (B * sphereJrSymbol p n m hm (Additive.ofMul g)).trace := rfl
+
+/-- The finite trace characters separate the edge group modulo its
+intersection with Kₘ. -/
+theorem edgeTraceCharacter_forall_eq_one_iff (g : sphereJr p n) :
+    (∀ A, edgeTraceCharacter p n m hm A g = 1) ↔ g.val ∈ congruence p m := by
+  have hH : ∀ x ∈ sphereJr p n, ∀ i j, (p : ℤ_[p]) ^ (n - sphereExp p) ∣ (x.1 - 1) i j :=
+    fun _ hx => blockI_sub_one_dvd p (sphereExp p) (n - sphereExp p) true hx
+  have h := latticeSymbol_pairing_ker p (sphereJr p n) _ m hm hH (Additive.ofMul g)
+  rw [latticeSymbol_ker] at h
+  refine Iff.trans (forall_congr' fun A => ?_) h
+  rw [← Units.val_inj, edgeTraceCharacter_apply, Units.val_one,
+    ← (ZMod.stdAddChar (N := p ^ m)).map_zero_eq_one,
+    (ZMod.injective_stdAddChar (N := p ^ m)).eq_iff]
+  rfl
+
+/-- Smooth inducing data for every matrix B and every allowed precision.
+Intersect the bound giving openness of J with the kernel bound Kₘ. -/
+noncomputable def edgeTraceIndData : IndData p (sphereJr p n) :=
+  let d := n - sphereExp p + sphereExp p + 1
+  let h := (congruence_antitone p (le_max_left d m)).trans (congruence_le_sphereJr p n)
+  IndData.ofCharacter p _ (edgeTraceCharacter p n m hm B) h (fun k =>
+    (edgeTraceCharacter_forall_eq_one_iff p n m hm (Subgroup.inclusion h k)).mpr
+      (congruence_antitone p (le_max_right d m) k.property) B)
+
+/-- The induced representation is nonzero for every such trace character. -/
+theorem compactInduction_edgeTrace_nontrivial :
+    Nontrivial (compactInduction p _ (edgeTraceIndData p n m hm B)).V := by
+  letI : Nontrivial (edgeTraceIndData p n m hm B).W := inferInstanceAs (Nontrivial ℂ)
+  exact compactInduction_nontrivial p _ _
+
+/-- Already at precision n+1, some trace character is nontrivial on the
+edge subgroup. The upper unipotent with entry pⁿ witnesses this for every
+admissible depth, in particular for p = 2 and n ≥ 3. -/
+theorem exists_edgeTraceCharacter_ne_one (hn : n + 1 ≤ 2 * (n - sphereExp p)) :
+    ∃ B, edgeTraceCharacter p n (n + 1) hn B ≠ 1 := by
+  let u : SLZ p := ⟨!![1, (p : ℤ_[p]) ^ n; 0, 1], by simp [Matrix.det_fin_two_of]⟩
+  have hu : u ∈ sphereJr p n := by
+    have he : n - sphereExp p + sphereExp p = n := by omega
+    refine ⟨fun i => ?_, ?_, ?_⟩
+    · fin_cases i <;> simp [u]
+    · rw [he]
+      exact dvd_rfl
+    · exact dvd_zero _
+  have hne : u ∉ congruence p (n + 1) := by
+    intro h
+    have hd : (p : ℤ_[p]) ^ (n + 1) ∣ (p : ℤ_[p]) ^ n :=
+      ((mem_congruence_iff p _ u).mp h).2 0 1 (by decide)
+    have hp : (p : ℤ_[p]) ≠ 0 := by exact_mod_cast (Fact.out (p := p.Prime)).ne_zero
+    have hnu : ¬ IsUnit (p : ℤ_[p]) :=
+      PadicInt.not_isUnit_iff.mpr ((PadicInt.norm_lt_one_iff_dvd _).mpr dvd_rfl)
+    exact Nat.not_succ_le_self n ((pow_dvd_pow_iff hp hnu).mp hd)
+  by_contra! h
+  exact hne ((edgeTraceCharacter_forall_eq_one_iff p n (n + 1) hn ⟨u, hu⟩).mp
+    fun A => by rw [h A]; rfl)
+
+end EdgeTrace
 
 /-- `π` is **supercuspidal** (cuspidal): irreducible with all Jacquet modules
 zero — equivalently, matrix coefficients compactly supported mod centre.  The

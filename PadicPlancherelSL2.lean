@@ -2,8 +2,13 @@ import PadicPlancherelSL2.Basic
 import PadicPlancherelSL2.GroupTheory.SL2
 import PadicPlancherelSL2.GroupTheory.Subgroups
 import PadicPlancherelSL2.GroupTheory.Filtrations
+import PadicPlancherelSL2.GroupTheory.CongruenceTopology
 import PadicPlancherelSL2.HarmonicAnalysis.Hecke
 import PadicPlancherelSL2.Representation.PrincipalSeries
+import PadicPlancherelSL2.Representation.CompactInduction
 import PadicPlancherelSL2.Representation.Tempered
 import PadicPlancherelSL2.Representation.MoyPrasad
+import PadicPlancherelSL2.Representation.CharacterStabilizers
+import PadicPlancherelSL2.Representation.DyadicIndices
+import PadicPlancherelSL2.Representation.DyadicEdge
 import PadicPlancherelSL2.Plancherel.Formula

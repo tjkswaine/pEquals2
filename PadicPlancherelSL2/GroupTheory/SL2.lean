@@ -41,28 +41,24 @@ namespace G
 -- `G` is a group, inherited from `SpecialLinearGroup`:
 -- `(inferInstance : Group (G p))`.
 
-/-- The topology on `G`, induced from the `p`-adic topology on entries.
+/-- Mathlib's subspace topology from the matrix entries. -/
+@[reducible] noncomputable def topology : TopologicalSpace (G p) := inferInstance
 
-`SpecialLinearGroup` does not carry a bundled topology in Mathlib yet, so this is
-the first construction to supply: the subspace topology from
-`Matrix (Fin 2) (Fin 2) ℚ_[p]` making matrix multiplication and inversion
-continuous. -/
-@[reducible] noncomputable def topology : TopologicalSpace (G p) := sorry
+/-- Multiplication and inversion are continuous for the entrywise topology. -/
+theorem topologicalGroup : IsTopologicalGroup (G p) := inferInstance
 
-/-- With `topology`, `G` is a topological group. -/
-theorem topologicalGroup : True := by
-  -- Target: `@TopologicalGroup (G p) (topology p) _`
-  trivial
+/-- The determinant-one locus is closed in a locally compact matrix space. -/
+theorem locallyCompact : LocallyCompactSpace (G p) := by
+  letI : LocallyCompactSpace (Matrix (Fin 2) (Fin 2) ℚ_[p]) :=
+    inferInstanceAs (LocallyCompactSpace (Fin 2 → Fin 2 → ℚ_[p]))
+  exact SpecialLinearGroup.isClosedEmbedding_val.locallyCompactSpace
 
-/-- `G` is locally compact. -/
-theorem locallyCompact : True := by
-  -- Target: `@LocallyCompactSpace (G p) (topology p)`
-  trivial
-
-/-- `G` is totally disconnected. -/
-theorem totallyDisconnected : True := by
-  -- Target: `@TotallyDisconnectedSpace (G p) (topology p)`
-  trivial
+/-- Total disconnectedness passes to the subspace of determinant-one matrices. -/
+theorem totallyDisconnected : TotallyDisconnectedSpace (G p) := by
+  letI : TotallyDisconnectedSpace (Matrix (Fin 2) (Fin 2) ℚ_[p]) :=
+    inferInstanceAs (TotallyDisconnectedSpace (Fin 2 → Fin 2 → ℚ_[p]))
+  exact inferInstanceAs (TotallyDisconnectedSpace
+    {A : Matrix (Fin 2) (Fin 2) ℚ_[p] // A.det = 1})
 
 /-- `G` is unimodular: its left Haar measure is also right-invariant.
 (`SL₂` is unimodular because it equals its own commutator/derived group and has

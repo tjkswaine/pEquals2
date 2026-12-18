@@ -3,6 +3,7 @@ import PadicPlancherelSL2.GroupTheory.SL2
 import PadicPlancherelSL2.GroupTheory.Subgroups
 import PadicPlancherelSL2.GroupTheory.Filtrations
 import PadicPlancherelSL2.GroupTheory.CongruenceTopology
+import PadicPlancherelSL2.GroupTheory.DyadicBox
 import PadicPlancherelSL2.HarmonicAnalysis.Hecke
 import PadicPlancherelSL2.HarmonicAnalysis.HeckeAction
 import PadicPlancherelSL2.Representation.PrincipalSeries
@@ -19,7 +20,9 @@ import PadicPlancherelSL2.Representation.Intertwining
 import PadicPlancherelSL2.Representation.OrdinaryIntertwining
 import PadicPlancherelSL2.Representation.CompanionIrreducibility
 import PadicPlancherelSL2.Representation.CompanionAdmissibility
+import PadicPlancherelSL2.Representation.CompanionFixedLevels
 import PadicPlancherelSL2.HarmonicAnalysis.Unimodular
 import PadicPlancherelSL2.HarmonicAnalysis.CharacterOrthogonality
 import PadicPlancherelSL2.Representation.DyadicEdge
+import PadicPlancherelSL2.Plancherel.CompanionDistribution
 import PadicPlancherelSL2.Plancherel.Formula

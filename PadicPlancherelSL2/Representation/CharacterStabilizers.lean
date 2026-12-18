@@ -231,6 +231,13 @@ theorem vertexTraceCharacter_apply (n m : ℕ) (hm : m ≤ n)
     (vertexTraceCharacter p n m hm B x : ℂ) =
       ZMod.stdAddChar (B * dividedCongruenceSymbol p n m hm (Additive.ofMul x)).trace := rfl
 
+/-- Evaluate the divided symbol from an integral expression for the input. -/
+theorem dividedCongruenceSymbol_of_eq (n m : ℕ) (hm : m ≤ n) (x : congruence p n)
+    (A : Matrix (Fin 2) (Fin 2) ℤ_[p]) (hx : x.val.val = 1 + ((p : ℤ_[p]) ^ n) • A) :
+    dividedCongruenceSymbol p n m hm (Additive.ofMul x) =
+      (PadicInt.toZModPow m).mapMatrix A :=
+  congrArg (PadicInt.toZModPow m).mapMatrix (congruenceDeviation_unique p n x A hx)
+
 /-- The divided symbol on Kₙ forgets exactly the congruence subgroup Kₙ₊ₘ. -/
 theorem dividedCongruenceSymbol_eq_zero_iff (n m : ℕ) (hm : m ≤ n) (x : congruence p n) :
     dividedCongruenceSymbol p n m hm (Additive.ofMul x) = 0 ↔

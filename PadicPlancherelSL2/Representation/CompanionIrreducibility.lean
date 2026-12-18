@@ -30,19 +30,18 @@ private theorem large_column (g : G 2) (hg : g ∉ (toG 2).range) :
     Finset.univ_nonempty
   exact ⟨i, j, ha.trans_le (hi a (Finset.mem_univ _)), fun k => hi k (Finset.mem_univ _)⟩
 
-/-- Scale a nonintegral column of g⁻¹ by its largest entry. The resulting
-integral vector has a coordinate equal to 1 but g sends it into 2ℤ₂². -/
-theorem contracts_primitive (g : G 2) (hg : g ∉ (toG 2).range) :
-    ∃ v w : Fin 2 → ℤ_[2], (∃ i, v i = 1) ∧ (∀ i, 2 ∣ w i) ∧
-      ∀ i, g.val i 0 * v 0 + g.val i 1 * v 1 = (w i : ℚ_[2]) := by
-  obtain ⟨i, j, hi, hmax⟩ := large_column g⁻¹ (fun h => hg
-    (by simpa using (toG 2).range.inv_mem h))
+/-- Normalizing a column gives a primitive integral vector and a bound on
+its image that retains the size of the original column. -/
+theorem contracts_column (g : G 2) (i j : Fin 2)
+    (hi : 1 ≤ ‖(g⁻¹).val i j‖)
+    (hmax : ∀ k, ‖(g⁻¹).val k j‖ ≤ ‖(g⁻¹).val i j‖) :
+    ∃ v w : Fin 2 → ℤ_[2], (∃ r, v r = 1) ∧ (∀ k, ‖w k‖ ≤ ‖(g⁻¹).val i j‖⁻¹) ∧
+      ∀ k, g.val k 0 * v 0 + g.val k 1 * v 1 = (w k : ℚ_[2]) := by
   let a := (g⁻¹).val i j
-  have hp : 0 < ‖a‖ := zero_lt_one.trans hi
+  have hp : 0 < ‖a‖ := zero_lt_one.trans_le hi
   have hn : a ≠ 0 := norm_pos_iff.mp hp
-  have ht : ‖a⁻¹‖ < 1 := by rw [norm_inv]; exact inv_lt_one_of_one_lt₀ hi
-  let z : ℤ_[2] := ⟨a⁻¹, ht.le⟩
-  have hz : (2 : ℤ_[2]) ∣ z := (PadicInt.norm_lt_one_iff_dvd z).mp ht
+  have ht : ‖a⁻¹‖ ≤ 1 := by rw [norm_inv]; exact inv_le_one_of_one_le₀ hi
+  let z : ℤ_[2] := ⟨a⁻¹, ht⟩
   have hv (k : Fin 2) : ‖(g⁻¹).val k j / a‖ ≤ 1 := by
     rw [norm_div, div_le_one hp]
     exact hmax k
@@ -52,8 +51,8 @@ theorem contracts_primitive (g : G 2) (hg : g ∉ (toG 2).range) :
   · intro k
     simp only [w]
     split
-    · exact hz
-    · exact dvd_zero _
+    · exact le_of_eq (PadicInt.norm_def.trans (norm_inv a))
+    · simp
   · intro k
     have hm : (g.val * (g⁻¹).val) k j = (1 : Matrix (Fin 2) (Fin 2) ℚ_[2]) k j := by
       rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
@@ -61,6 +60,17 @@ theorem contracts_primitive (g : G 2) (hg : g ∉ (toG 2).range) :
     change g.val k 0 * ((g⁻¹).val 0 j / a) + g.val k 1 * ((g⁻¹).val 1 j / a) = _
     rw [← mul_div_assoc, ← mul_div_assoc, ← add_div, hm, Matrix.one_apply]
     by_cases h : k = j <;> simp [w, h, z, one_div]
+
+/-- Scale a nonintegral column of g⁻¹ by its largest entry. The resulting
+integral vector has a coordinate equal to 1 but g sends it into 2ℤ₂². -/
+theorem contracts_primitive (g : G 2) (hg : g ∉ (toG 2).range) :
+    ∃ v w : Fin 2 → ℤ_[2], (∃ i, v i = 1) ∧ (∀ i, 2 ∣ w i) ∧
+      ∀ i, g.val i 0 * v 0 + g.val i 1 * v 1 = (w i : ℚ_[2]) := by
+  obtain ⟨i, j, hi, hmax⟩ := large_column g⁻¹ (fun h => hg
+    (by simpa using (toG 2).range.inv_mem h))
+  obtain ⟨v, w, hv, hw, he⟩ := contracts_column g i j hi.le hmax
+  exact ⟨v, w, hv, fun k => (PadicInt.norm_lt_one_iff_dvd _).mp
+    ((hw k).trans_lt (inv_lt_one_of_one_lt₀ hi)), he⟩
 
 private noncomputable def direction {R : Type*} [CommRing R] (x y : R) :
     Matrix (Fin 2) (Fin 2) R := !![-x * y, x * x; -y * y, x * y]
@@ -164,5 +174,35 @@ theorem induced_equiv_iff (m : ℕ) (hm : 2 ≤ m) (χ θ : Extension m) :
     exact extension_eq_of_equiv hm (noOuterIntertwining m (by omega)) e
   · rintro rfl
     exact ⟨Representation.Equiv.refl _⟩
+
+
+/-- A primitive vector contracted into the level-n lattice gives a
+nontrivial character value on the left and a level-n element on the right. -/
+theorem detecting_shear (m n : ℕ) (hm : 1 ≤ m) (g : G 2)
+    (v w : Fin 2 → ℤ_[2]) (hv : ∃ i, v i = 1) (hw : ∀ k, (2 : ℤ_[2]) ^ n ∣ w k)
+    (he : ∀ k, (g⁻¹).val k 0 * v 0 + (g⁻¹).val k 1 * v 1 = (w k : ℚ_[2])) :
+    ∃ a : congruence 2 m, baseChar m a ≠ 1 ∧
+      ∃ b ∈ (congruence 2 n).map (toG 2), toG 2 a.val * g = g * b := by
+  refine ⟨shear m v, ?_, toG 2 (shear m w).val, ?_, ?_⟩
+  · intro hc
+    have hz : baseChar m (shear m (fun _ => 0)) = 1 := by
+      rw [← Units.val_inj, shear_character]
+      simp [normForm]
+    have hh := hz.trans hc.symm
+    rw [← Units.val_inj, shear_character, shear_character,
+      (ZMod.injective_stdAddChar (N := 2 ^ m)).eq_iff, ← sub_eq_zero,
+      ← map_sub, toZModPow_eq_zero_iff] at hh
+    exact parity_obstruction v _ hv (fun _ => dvd_zero _) ((show (2 : ℤ_[2]) ∣ 2 ^ m by
+      simpa using pow_dvd_pow (2 : ℤ_[2]) hm).trans hh)
+  · refine ⟨(shear m w).val, (mem_congruence_iff' 2 n _).mpr ?_, rfl⟩
+    intro i j
+    change (2 : ℤ_[2]) ^ n ∣ ((1 + (2 : ℤ_[2]) ^ m • direction (w 0) (w 1)) - 1) i j
+    rw [add_sub_cancel_left, Matrix.smul_apply, smul_eq_mul]
+    apply dvd_mul_of_dvd_right
+    fin_cases i <;> fin_cases j <;>
+      exact dvd_mul_of_dvd_right (hw _) _
+  · have h := shear_relation m g⁻¹ v w he
+    have h' := congrArg (fun x => g * x * g) h
+    simpa only [← mul_assoc, mul_inv_cancel, one_mul, inv_mul_cancel_right] using h'.symm
 
 end PadicPlancherelSL2.SLZ.Ordinary

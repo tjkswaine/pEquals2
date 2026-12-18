@@ -13,5 +13,7 @@ import PadicPlancherelSL2.Representation.UnramifiedVertex
 import PadicPlancherelSL2.Representation.DyadicIndices
 import PadicPlancherelSL2.Representation.CharacterExtensionTheory
 import PadicPlancherelSL2.Representation.CharacterExtensions
+import PadicPlancherelSL2.Representation.Intertwining
+import PadicPlancherelSL2.Representation.OrdinaryIntertwining
 import PadicPlancherelSL2.Representation.DyadicEdge
 import PadicPlancherelSL2.Plancherel.Formula

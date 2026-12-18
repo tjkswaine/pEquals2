@@ -40,7 +40,7 @@ private theorem mod_two_scalar_conj :
   decide
 
 /-- In `𝔽₂` the only nonzero element is `1`. -/
-private theorem zmod2_eq_one_of_ne_zero : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
+theorem zmod2_eq_one_of_ne_zero : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
 
 variable [Fact (Nat.Prime 2)]
 
@@ -121,7 +121,7 @@ theorem coadjoint_commute_iff (m : ℕ) (hm : 2 ≤ m)
   · intro hc; exact ⟨0, by rw [hc, zero_smul, add_zero]⟩
 
 /-- The trace of a reduced integral matrix is the reduction of the trace. -/
-private theorem trace_mapMatrix (m : ℕ) (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) :
+theorem trace_mapMatrix (m : ℕ) (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) :
     ((PadicInt.toZModPow m).mapMatrix B).trace = PadicInt.toZModPow m B.trace := by
   rw [AddMonoidHom.map_trace]
   rfl
@@ -172,7 +172,7 @@ def centralizer (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) : Subgroup (SLZ 2) where
       _ = B * a⁻¹.val := by rw [← mul_assoc, ← mul_assoc, ia, one_mul]
 
 /-- The determinant of a reduced integral matrix is the reduction of the determinant. -/
-private theorem det_mapMatrix (m : ℕ) (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) :
+theorem det_mapMatrix (m : ℕ) (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) :
     ((PadicInt.toZModPow m).mapMatrix B).det = PadicInt.toZModPow m B.det := by
   rw [RingHom.mapMatrix_apply]; exact (RingHom.map_det _ _).symm
 

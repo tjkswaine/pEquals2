@@ -27,6 +27,11 @@ namespace PadicPlancherelSL2.SLZ
 
 open Matrix
 
+/-- The `𝔽₂` norm form `x² + xy + y² = 1` has exactly `3` solutions. -/
+private theorem card_normForm_two :
+    Nat.card {v : ZMod (2 ^ 1) × ZMod (2 ^ 1) // v.1 ^ 2 + 1 * (v.1 * v.2) + 1 * v.2 ^ 2 = 1} = 3 := by
+  rw [Nat.card_eq_fintype_card]; decide
+
 variable [Fact (Nat.Prime 2)]
 
 /-- The **finite centralizer** of the reduction `Bₘ` inside `SL₂(ℤ/2^m)`. -/
@@ -92,5 +97,21 @@ theorem card_finiteCentralizer_eq (B : Matrix (Fin 2) (Fin 2) ℤ_[2]) (m : ℕ)
     have hv : x ^ 2 + Bm.trace * (x * y) + Bm.det * y ^ 2 = 1 := by
       have hp := g.property; rw [hxy, det_smul_add] at hp; exact hp
     exact ⟨⟨(x, y), hv⟩, Subtype.ext (Subtype.ext hxy.symm)⟩
+
+/-- **Base case**: at precision one the finite centralizer has order `3`. -/
+theorem card_finiteCentralizer_one (B : Matrix (Fin 2) (Fin 2) ℤ_[2])
+    (hB : CharPolyIrredModTwo B) (hb : ¬ (2 : ℤ_[2]) ∣ B 0 1) :
+    Nat.card (finiteCentralizer B 1) = 3 := by
+  rw [card_finiteCentralizer_eq B 1 hb]
+  have ht1 : ((PadicInt.toZModPow 1).mapMatrix B).trace = 1 := by
+    rw [trace_mapMatrix]
+    exact zmod2_eq_one_of_ne_zero _
+      ((isUnit_of_not_two_dvd _ hB.1).map (PadicInt.toZModPow 1)).ne_zero
+  have hd1 : ((PadicInt.toZModPow 1).mapMatrix B).det = 1 := by
+    rw [det_mapMatrix]
+    exact zmod2_eq_one_of_ne_zero _
+      ((isUnit_of_not_two_dvd _ hB.2).map (PadicInt.toZModPow 1)).ne_zero
+  simp only [ht1, hd1]
+  exact card_normForm_two
 
 end PadicPlancherelSL2.SLZ

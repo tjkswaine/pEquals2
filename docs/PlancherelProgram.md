@@ -4,7 +4,17 @@
 
 **Starting point.** Commit `1f45168` gives smooth compact induction, stabilizers and the dyadic torus count. At `2d6e582`, `SLZ.Ordinary` proves that for the unramified companion at m ≥ 2 the character on Kₘ has 3·2^(m−1) extensions to Hₘ. Each induction has a nonzero eigenvector. Irreducibility, inequivalence, depth and formal degree are open. Several existing definitions in `Hecke.lean`, `Tempered.lean` and `Formula.lean` still have placeholder types or proofs. A successful project build alone cannot certify the final theorem.
 
-## Start in parallel
+## Verified progress through 5033524
+
+The clean build passed on 18 December 2026. The companion paper cites 242 declarations in six tables. Their axiom reports use only `propext`, `Classical.choice` and `Quot.sound`. The project still has placeholders elsewhere, including the tempered dual and spectral inversion.
+
+* **Finite characters and intertwining.** The extension criterion is in `6b22678`. The compact-induction criterion and the companion argument are in `4488658` and `b7fdb86`. For the companion at each fixed m ≥ 2, the inductions are irreducible and equivalent exactly when their extensions coincide. The primitive shear proof handles the outer intertwining question directly. For general unramified B with odd upper right entry, `2f2f61d` proves the integral centralizer product and `6c54bf7` gives the finite centralizer count at level one.
+* **Hecke algebra.** In `HarmonicAnalysis/Hecke.lean`, commits `051d130` and `597de80` give vol(K) = 1, associative complex bilinear convolution, two-sided local units and their identity values. Use `G.levelUnit p n` for eₙ and `G.evalOne_levelUnit` for n ≥ 1. For p = 2 the first four identity values starting at n = 0 are 1, 6, 48 and 384.
+* **Trace interface.** In `HarmonicAnalysis/HeckeAction.lean`, commits `1315866` and `5033524` give the action on any smooth representation and the level-independent distribution character for admissible representations. In the namespace `G.SmoothRep`, use `heckeAction_levelUnit_range`, `distributionCharacter_levelUnit` and `distributionCharacter_equiv`. For admissible ρ and any n, the trace of eₙ equals dim ρ^{Kₙ}. The abbreviation `G.character` takes ρ and a proof of admissibility.
+
+**Next integration point.** Codex should prove admissibility for the companion inductions by bounding the double cosets that can support Kₙ-fixed vectors. This will let us apply the trace identity to individual extensions. Matrix coefficient orthogonality and the formal degree still require proofs. Claude can use the same fixed-space interface for the discrete families. Keep counts for the two central signs separate.
+
+## Parallel work plan
 
 | Deliverable | Codex owns | Claude owns | How the two results meet |
 | --- | --- | --- | --- |

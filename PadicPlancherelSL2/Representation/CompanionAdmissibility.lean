@@ -10,7 +10,7 @@ import PadicPlancherelSL2.HarmonicAnalysis.HeckeAction
 # Admissibility of the dyadic companion inductions
 
 At a fixed congruence level a nonzero value is possible only on a bounded
-set of matrices. Finitely many right translates of the level subgroup
+set of matrices. Finitely many left translates of the level subgroup
 cover this compact set, so finitely many evaluations separate fixed vectors.
 -/
 
@@ -76,7 +76,7 @@ theorem induced_admissible (m : ℕ) (hm : 1 ≤ m) (χ : Extension m) :
   have hB (x : G 2) : IsOpen (B x) :=
     ho.preimage (show Continuous (fun g : G 2 => x⁻¹ * g) by fun_prop)
   obtain ⟨s, hs⟩ := (compact_box n).elim_finite_subcover B hB
-    (fun g _ => Set.mem_iUnion.mpr ⟨g, by show g⁻¹ * g ∈ U; rw [inv_mul_cancel]; exact U.one_mem⟩)
+    (fun g _ => Set.mem_iUnion.mpr ⟨g, by change g⁻¹ * g ∈ U; rw [inv_mul_cancel]; exact U.one_mem⟩)
   let V := G.SmoothRep.fixedSubmodule 2 (induced m χ) n
   let E : V →ₗ[ℂ] (↥s → ℂ) :=
     LinearMap.pi fun x : ↥s => ((datum m χ).ev x.val).comp V.subtype

@@ -48,4 +48,11 @@ theorem companion_mass_eq_index (m : ℕ) (hm : 2 ≤ m) :
   rw [card_extension m hm, formal_degree_ordinary m (by omega)]
   ring
 
+/-- **The companion discrete Plancherel mass equals the index** (real-valued form): the number
+of companion extensions times the common formal degree `2^{2m-1}` equals `[K : K_m]`.  This is the
+discrete-spectrum contribution `∑_{π} d(π) = [K:K_m]` at a fixed level `m ≥ 2`. -/
+theorem companion_total_mass (m : ℕ) (hm : 2 ≤ m) :
+    (Nat.card (Extension m) : ℝ) * (2 : ℝ) ^ (2 * m - 1) = ((congruence 2 m).index : ℝ) := by
+  exact_mod_cast companion_mass_eq_index m hm
+
 end PadicPlancherelSL2.SLZ.Ordinary

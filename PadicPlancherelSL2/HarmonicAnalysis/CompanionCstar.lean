@@ -42,4 +42,17 @@ noncomputable def innerCore : InnerProductSpace.Core ℂ D.V where
     rw [hx] at hp
     simp at hp
 
+/-- The norm on `D.V` induced by the positive-definite form `pair`. -/
+noncomputable def pairNormedAddCommGroup : NormedAddCommGroup D.V :=
+  @InnerProductSpace.Core.toNormedAddCommGroup ℂ D.V _ _ _ (innerCore D)
+
+/-- **Completion, brick 1.** Positivity of `pair` makes the induced seminorm a genuine
+norm, so the canonical map from the smooth induction `D.V` into its Hilbert-space
+completion is injective — no vectors are collapsed. -/
+theorem coe_injective :
+    letI := pairNormedAddCommGroup D
+    Function.Injective ((↑) : D.V → UniformSpace.Completion D.V) := by
+  letI := pairNormedAddCommGroup D
+  exact UniformSpace.Completion.coe_injective D.V
+
 end PadicPlancherelSL2.SLZ

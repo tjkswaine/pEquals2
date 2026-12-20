@@ -184,4 +184,29 @@ theorem card_centralSign (m : ℕ) (hm : 2 ≤ m) :
     Nat.eq_of_mul_eq_mul_left (two_pos) (by rw [← two_mul] at hpart; rw [hpart, harith])
   exact ⟨hval, heq ▸ hval⟩
 
+/-! ### The central sign splits the discrete mass evenly -/
+
+/-- **Each central sign carries mass `3·2^{3m-3}`.** The `3·2^{m-2}` extensions of a given
+central sign, each of formal degree `2^{2m-1}`, contribute total mass `3·2^{3m-3}`. -/
+theorem centralSign_mass (m : ℕ) (hm : 2 ≤ m) (s : ℂ) (hs : s = 1 ∨ s = -1) :
+    Nat.card {θ : Extension m // centralSign m θ = s} * 2 ^ (2 * m - 1) = 3 * 2 ^ (3 * m - 3) := by
+  have hc : Nat.card {θ : Extension m // centralSign m θ = s} = 3 * 2 ^ (m - 2) := by
+    rcases hs with rfl | rfl
+    · exact (card_centralSign m hm).1
+    · exact (card_centralSign m hm).2
+  rw [hc]
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
+  rw [show k + 2 - 2 = k from rfl, mul_assoc, ← pow_add,
+    show k + (2 * (k + 2) - 1) = 3 * (k + 2) - 3 from by omega]
+
+/-- **The central sign splits the companion discrete mass in half.** The two sign classes carry
+equal mass, together summing to the index `[K : K_m] = 3·2^{3m-2}`. -/
+theorem centralSign_mass_sum (m : ℕ) (hm : 2 ≤ m) :
+    2 * (3 * 2 ^ (3 * m - 3)) = (congruence 2 m).index := by
+  rw [formal_degree_ordinary m (by omega)]
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
+  rw [show 3 * (k + 2) - 3 = 3 * k + 3 from by omega,
+    show 2 * (k + 2) - 1 = 2 * k + 3 from by omega, show k + 2 - 1 = k + 1 from by omega]
+  ring
+
 end PadicPlancherelSL2.SLZ.Ordinary

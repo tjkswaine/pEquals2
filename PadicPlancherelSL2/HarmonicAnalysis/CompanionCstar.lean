@@ -6,6 +6,7 @@ Authors: Terence Swaine
 import PadicPlancherelSL2.HarmonicAnalysis.CharacterOrthogonality
 import Mathlib.Analysis.InnerProductSpace.Completion
 import Mathlib.Analysis.InnerProductSpace.LinearMap
+import Mathlib.MeasureTheory.Function.L2Space
 import Mathlib.Topology.Algebra.LinearMapCompletion
 
 /-!
@@ -17,7 +18,9 @@ The invariant Hermitian form `SmoothCharacter.pair` is positive definite
 induction space `D.V`, packaged here as an `InnerProductSpace.Core`.
 
 With `open scoped PairNorm`, the completion of `D.V` carries the strongly continuous
-unitary representation `D.completionRep`. Factoring this representation through the
+unitary representation `D.completionRep`. Under `D.SelfIntertwining`, the matrix
+coefficients of smooth vectors belong to L² for Haar measure (`coefficient_memLp`).
+Factoring this representation through the
 reduced group C\*-algebra would require a further reduced-norm or weak-containment proof.
 -/
 
@@ -144,6 +147,23 @@ theorem continuous_completionRep (x : Completion D.V) :
   rw [(D.completionRep a).isometry.dist_eq, he, (D.completionRep g).isometry.dist_eq,
     dist_comm (f : Completion D.V)]
   exact (add_lt_add hf hf).trans_eq (add_halves ε)
+
+/-- The diagonal case of Schur orthogonality gives integrability of the squared
+norm of each smooth matrix coefficient. -/
+theorem integrable_norm_sq_coefficient (hi : D.SelfIntertwining) (w f : D.V) :
+    Integrable (fun g => ‖D.pair w (D.ρ g f)‖ ^ 2) (G.haar p) := by
+  haveI : (congruence p D.level).FiniteIndex := Subgroup.finiteIndex_ker (reduceMod p D.level)
+  haveI : D.J.FiniteIndex := Subgroup.finiteIndex_of_le D.le
+  simpa only [norm_mul, Complex.norm_conj, sq] using
+    ((D.formalDegree_index hi).2 f w f w).1.norm
+
+/-- Each matrix coefficient of two smooth vectors is square-integrable for Haar measure. -/
+theorem coefficient_memLp (hi : D.SelfIntertwining) (w f : D.V) :
+    MemLp (fun g => D.pair w (D.ρ g f)) 2 (G.haar p) := by
+  have hl : IsLocallyConstant (fun g => D.ρ g f) :=
+    G.SmoothRep.orbit_locallyConstant p (compactInduction p D.J D.data) f
+  exact (memLp_two_iff_integrable_sq_norm (hl.comp (D.pair w)).continuous.aestronglyMeasurable).mpr
+    (D.integrable_norm_sq_coefficient hi w f)
 
 end SmoothCharacter
 

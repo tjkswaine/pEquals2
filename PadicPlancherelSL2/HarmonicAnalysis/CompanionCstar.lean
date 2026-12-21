@@ -527,3 +527,213 @@ theorem norm_integratedRep_le_regular (hi : D.SelfIntertwining) (f : Lp ℂ 1 (G
   exact (integratedRegular f).le_opNorm _
 
 end PadicPlancherelSL2.SLZ.SmoothCharacter
+
+/-!
+## Brick 6. Convolution and involution on test functions
+
+We use the existing Hecke product `G.conv`. Its kernel is supported on a compact
+subset of the product group, so Fubini applies to the vector integrals themselves.
+-/
+
+namespace PadicPlancherelSL2.G
+
+open MeasureTheory ComplexConjugate
+
+/-- Inversion preserves Haar measure. Right invariance gives left invariance of
+the image measure, and the subgroup K is fixed by inversion. -/
+theorem haar_inv_invariant (p : ℕ) [Fact p.Prime] : (haar p).IsInvInvariant := by
+  letI := locallyCompact p
+  constructor
+  have hK : (haar p).inv (maximalCompact p) = 1 := by
+    change (haar p).inv (K p : Set (G p)) = 1
+    rw [Measure.inv_apply, inv_coe_set, haar_K]
+  rw [Measure.haarMeasure_unique (haar p).inv (maximalCompact p), hK, one_smul]
+  rfl
+
+namespace HeckeAlgebra
+
+variable {p : ℕ} [Fact p.Prime]
+
+private theorem memL1 (f : HeckeAlgebra p) : MemLp f.val 1 (haar p) :=
+  (f.locallyConstant p).continuous.memLp_of_hasCompactSupport (f.compactSupport p)
+
+/-- Send a test function to its Haar L¹ class. -/
+noncomputable def toL1 : HeckeAlgebra p →ₗ[ℂ] Lp ℂ 1 (haar p) where
+  toFun f := (memL1 f).toLp _
+  map_add' f h := MemLp.toLp_add (memL1 f) (memL1 h)
+  map_smul' c f := MemLp.toLp_const_smul c (memL1 f)
+
+theorem toL1_ae (f : HeckeAlgebra p) : toL1 f =ᵐ[haar p] f.val :=
+  (memL1 f).coeFn_toLp
+
+/-- The unimodular Hecke involution. -/
+noncomputable def involution : HeckeAlgebra p →ₗ⋆[ℂ] HeckeAlgebra p where
+  toFun f := ⟨fun g => conj (f.val g⁻¹),
+    ((f.locallyConstant p).comp_continuous continuous_inv).comp conj,
+    ((f.compactSupport p).comp_homeomorph (Homeomorph.inv _)).comp_left (map_zero conj)⟩
+  map_add' f h := Subtype.ext (funext fun g => map_add conj (f.val g⁻¹) (h.val g⁻¹))
+  map_smul' c f := Subtype.ext (funext fun g => map_mul conj c (f.val g⁻¹))
+
+theorem involution_apply (f : HeckeAlgebra p) (g : G p) :
+    (involution f).val g = conj (f.val g⁻¹) := rfl
+
+theorem involution_involutive : Function.Involutive (involution (p := p)) := by
+  intro f
+  apply Subtype.ext
+  funext g
+  simp only [involution_apply, inv_inv, starRingEnd_self_apply]
+
+/-- Involution reverses the Hecke product. -/
+theorem involution_conv (f h : HeckeAlgebra p) :
+    involution (conv p f h) = conv p (involution h) (involution f) := by
+  apply Subtype.ext
+  funext x
+  rw [involution_apply, conv_apply, ← integral_conj, conv_apply,
+    ← integral_mul_left_eq_self
+      (fun y => (involution h).val y * (involution f).val (y⁻¹ * x)) x]
+  simp only [involution_apply, mul_inv_rev, inv_mul_cancel_left, inv_inv, map_mul, mul_comm]
+
+end HeckeAlgebra
+
+end PadicPlancherelSL2.G
+
+namespace PadicPlancherelSL2.SLZ.SmoothCharacter
+
+open MeasureTheory UniformSpace ComplexConjugate G.HeckeAlgebra
+open scoped PairNorm Pointwise
+
+variable {p : ℕ} [Fact p.Prime]
+
+private theorem leftTranslation_mul (a b : G p) (y : Lp ℂ 2 (G.haar p)) :
+    leftTranslation (a * b) y = leftTranslation a (leftTranslation b y) := by
+  apply Lp.ext
+  have ha := measurePreserving_mul_left (G.haar p) a⁻¹
+  have hb := measurePreserving_mul_left (G.haar p) b⁻¹
+  refine (Lp.coeFn_compMeasurePreserving y
+    (measurePreserving_mul_left (G.haar p) (a * b)⁻¹)).trans ?_
+  refine Filter.EventuallyEq.trans ?_ ((Lp.coeFn_compMeasurePreserving (leftTranslation b y)
+    ha).trans (ha.quasiMeasurePreserving.ae_eq (Lp.coeFn_compMeasurePreserving y hb))).symm
+  exact Filter.Eventually.of_forall fun g => by simp [mul_assoc]
+
+private theorem leftTranslation_one (y : Lp ℂ 2 (G.haar p)) :
+    leftTranslation 1 y = y := by
+  apply Lp.ext
+  refine (Lp.coeFn_compMeasurePreserving y
+    (measurePreserving_mul_left (G.haar p) (1 : G p)⁻¹)).trans ?_
+  exact Filter.Eventually.of_forall fun g => by simp
+
+section Compatibility
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+  (U : G p → E →ₗᵢ[ℂ] E) (hU : ∀ y, Continuous fun g => U g y)
+  (hmul : ∀ a b y, U (a * b) y = U a (U b y))
+
+include hU in
+private theorem integrable_conv_orbit (f h : G.HeckeAlgebra p) (y : E) :
+    Integrable (Function.uncurry (fun x g : G p =>
+      (f.val g * h.val (g⁻¹ * x)) • U x y)) ((G.haar p).prod (G.haar p)) := by
+  apply Continuous.integrable_of_hasCompactSupport
+  · exact (((f.locallyConstant p).continuous.comp continuous_snd).mul
+      ((h.locallyConstant p).continuous.comp (continuous_snd.inv.mul continuous_fst))).smul
+      ((hU y).comp continuous_fst)
+  have hf := (f.compactSupport p).isCompact
+  apply HasCompactSupport.of_support_subset_isCompact
+    ((hf.mul (h.compactSupport p).isCompact).prod hf)
+  rintro ⟨x, g⟩ hn
+  change (f.val g * h.val (g⁻¹ * x)) • U x y ≠ 0 at hn
+  have hne : f.val g * h.val (g⁻¹ * x) ≠ 0 := fun he => hn (by rw [he, zero_smul])
+  obtain ⟨hg, hx⟩ := mul_ne_zero_iff.mp hne
+  exact ⟨Set.mem_mul.mpr ⟨g, subset_tsupport _ hg, g⁻¹ * x, subset_tsupport _ hx,
+    mul_inv_cancel_left _ _⟩, subset_tsupport _ hg⟩
+
+variable [NormedSpace ℝ E] [SMulCommClass ℝ ℂ E]
+
+private theorem integratedIsometries_test_apply (f : G.HeckeAlgebra p) (y : E) :
+    integratedIsometries U hU (toL1 f) y = ∫ g, f.val g • U g y ∂G.haar p := by
+  apply integral_congr_ae
+  filter_upwards [toL1_ae f] with g hg
+  rw [hg]
+
+variable [CompleteSpace E]
+
+include hmul in
+private theorem integratedIsometries_conv (f h : G.HeckeAlgebra p) :
+    integratedIsometries U hU (toL1 (G.conv p f h)) =
+      (integratedIsometries U hU (toL1 f)).comp (integratedIsometries U hU (toL1 h)) := by
+  apply ContinuousLinearMap.ext
+  intro y
+  simp only [ContinuousLinearMap.comp_apply, integratedIsometries_test_apply, G.conv_apply]
+  simp_rw [← integral_smul_const]
+  rw [integral_integral_swap (integrable_conv_orbit U hU f h y)]
+  apply integral_congr_ae
+  filter_upwards with g
+  rw [← integral_mul_left_eq_self (fun x => (f.val g * h.val (g⁻¹ * x)) • U x y) g,
+    ← LinearIsometry.integral_comp_comm, ← integral_smul]
+  simp only [inv_mul_cancel_left, hmul, map_smul, mul_smul]
+
+include hmul in
+private theorem integratedIsometries_involution (hone : ∀ y, U 1 y = y)
+    (f : G.HeckeAlgebra p) :
+    integratedIsometries U hU (toL1 (involution f)) =
+      ContinuousLinearMap.adjoint (integratedIsometries U hU (toL1 f)) := by
+  letI := G.haar_inv_invariant p
+  have hint (k : G.HeckeAlgebra p) (z : E) :
+      Integrable (fun g => k.val g • U g z) (G.haar p) :=
+    ((k.locallyConstant p).continuous.smul (hU z)).integrable_of_hasCompactSupport
+      ((k.compactSupport p).smul_right (f' := fun g => U g z))
+  apply (ContinuousLinearMap.eq_adjoint_iff _ _).mpr
+  intro x y
+  rw [integratedIsometries_test_apply, integratedIsometries_test_apply,
+    ← inner_conj_symm, ← integral_inner (hint (involution f) x), ← integral_conj,
+    ← integral_inner (hint f y), ← integral_inv_eq_self
+      (fun g => inner ℂ x (f.val g • U g y)) (G.haar p)]
+  apply integral_congr_ae
+  filter_upwards with g
+  rw [inner_conj_symm, inner_smul_left, involution_apply, starRingEnd_self_apply,
+    inner_smul_right]
+  have he : U g (U g⁻¹ y) = y := by rw [← hmul, mul_inv_cancel, hone]
+  rw [← (U g).inner_map_map x (U g⁻¹ y), he]
+
+end Compatibility
+
+variable (D : SmoothCharacter p) (f h : G.HeckeAlgebra p)
+
+/-- Integrated left translation takes Hecke convolution to operator composition. -/
+theorem integratedRegular_conv :
+    integratedRegular (toL1 (G.conv p f h)) =
+      (integratedRegular (toL1 f)).comp (integratedRegular (toL1 h)) :=
+  integratedIsometries_conv leftTranslation continuous_leftTranslation leftTranslation_mul f h
+
+/-- The integrated compact induction takes Hecke convolution to operator composition. -/
+theorem integratedRep_conv :
+    D.integratedRep (toL1 (G.conv p f h)) =
+      (D.integratedRep (toL1 f)).comp (D.integratedRep (toL1 h)) :=
+  integratedIsometries_conv (fun g => (D.completionRep g).toLinearIsometry)
+    D.continuous_completionRep (fun a b y => by rw [map_mul]; rfl) f h
+
+/-- The Hecke involution acts by the Hilbert space adjoint on Haar L². -/
+theorem integratedRegular_involution :
+    integratedRegular (toL1 (involution f)) =
+      ContinuousLinearMap.adjoint (integratedRegular (toL1 f)) :=
+  integratedIsometries_involution leftTranslation continuous_leftTranslation
+    leftTranslation_mul leftTranslation_one f
+
+/-- The Hecke involution acts by the Hilbert space adjoint on the completion. -/
+theorem integratedRep_involution :
+    D.integratedRep (toL1 (involution f)) =
+      ContinuousLinearMap.adjoint (D.integratedRep (toL1 f)) :=
+  integratedIsometries_involution (fun g => (D.completionRep g).toLinearIsometry)
+    D.continuous_completionRep (fun a b y => by rw [map_mul]; rfl)
+    (fun y => by rw [map_one]; rfl) f
+
+end PadicPlancherelSL2.SLZ.SmoothCharacter
+
+/-!
+Composing the linear map `G.HeckeAlgebra.toL1` with either integrated action now
+gives a *-homomorphism on test functions, with multiplication `G.conv` and star
+`G.HeckeAlgebra.involution`. For `hi : D.SelfIntertwining`, the estimate
+`D.norm_integratedRep_le_regular hi` bounds this action by the reduced norm.
+Thus it descends to the regular image and extends by continuity to its norm closure.
+The construction of that extension and the identification of the closure with
+the reduced group C*-algebra (including the required density) remain unformalized.
+-/

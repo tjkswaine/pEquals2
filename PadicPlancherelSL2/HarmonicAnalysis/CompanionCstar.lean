@@ -365,3 +365,165 @@ theorem completion_coefficient_eq_regular (hi : D.SelfIntertwining) (x y : Compl
 end SmoothCharacter
 
 end PadicPlancherelSL2.SLZ
+
+/-!
+## Brick 5. Integrated operators and the reduced norm bound
+
+We now prove the operator estimate described in the introduction. Strong continuity
+allows us to integrate each orbit against a Haar L¹ function. This avoids any need
+for norm continuity of the representation as a map into bounded operators.
+
+The resulting maps are continuous and complex linear in both the L¹ input and the
+vector. The comparison below is at the level of operator norms. Compatibility with
+convolution and involution remains to be proved before extending these maps to
+the reduced group C*-algebra.
+-/
+
+namespace PadicPlancherelSL2.SLZ.SmoothCharacter
+
+open MeasureTheory UniformSpace
+open scoped PairNorm
+
+variable {p : ℕ} [Fact p.Prime]
+
+section Integration
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+  (U : G p → E →ₗᵢ[ℂ] E) (hU : ∀ y, Continuous fun g => U g y)
+
+include hU in
+private theorem integrable_weightedOrbit (f : Lp ℂ 1 (G.haar p)) (y : E) :
+    Integrable (fun g => f g • U g y) (G.haar p) :=
+  (L1.integrable_coeFn f).smul_bdd ‖y‖ (hU y).aestronglyMeasurable
+    (Filter.Eventually.of_forall fun g => ((U g).norm_map y).le)
+
+variable [NormedSpace ℝ E]
+
+private theorem norm_integral_weightedOrbit_le (f : Lp ℂ 1 (G.haar p)) (y : E) :
+    ‖∫ g, f g • U g y ∂G.haar p‖ ≤ ‖f‖ * ‖y‖ := by
+  refine (norm_integral_le_integral_norm _).trans_eq ?_
+  simp only [norm_smul, LinearIsometry.norm_map, integral_mul_const, L1.norm_eq_integral_norm]
+
+variable [SMulCommClass ℝ ℂ E]
+
+/-- Integrate a strongly continuous family of linear isometries one vector at a time. -/
+private noncomputable def integratedIsometries :
+    Lp ℂ 1 (G.haar p) →L[ℂ] E →L[ℂ] E := by
+  have hint := integrable_weightedOrbit U hU
+  refine (LinearMap.mk₂ ℂ (fun (f : Lp ℂ 1 (G.haar p)) (y : E) =>
+    ∫ g, f g • U g y ∂G.haar p) ?_ ?_ ?_ ?_).mkContinuous₂ 1 ?_
+  · intro f h y
+    rw [← integral_add (hint f y) (hint h y)]
+    apply integral_congr_ae
+    filter_upwards [Lp.coeFn_add f h] with g hg
+    rw [hg, Pi.add_apply, add_smul]
+  · intro c f y
+    rw [← integral_smul]
+    apply integral_congr_ae
+    filter_upwards [Lp.coeFn_smul c f] with g hg
+    rw [hg, Pi.smul_apply, smul_assoc]
+  · intro f x y
+    simp only [map_add, smul_add, integral_add (hint f x) (hint f y)]
+  · intro c f y
+    simp only [map_smul, smul_comm _ c, integral_smul]
+  · intro f y
+    rw [one_mul]
+    exact norm_integral_weightedOrbit_le U f y
+
+private theorem norm_integratedIsometries_le (f : Lp ℂ 1 (G.haar p)) :
+    ‖integratedIsometries U hU f‖ ≤ ‖f‖ :=
+  ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) (norm_integral_weightedOrbit_le U f)
+
+end Integration
+
+/-- Left translation on Haar L² by pullback along `x ↦ g⁻¹ * x`. -/
+noncomputable def leftTranslation (g : G p) :
+    Lp ℂ 2 (G.haar p) →ₗᵢ[ℂ] Lp ℂ 2 (G.haar p) :=
+  Lp.compMeasurePreservingₗᵢ ℂ _ (measurePreserving_mul_left (G.haar p) g⁻¹)
+
+/-- Strong continuity of the left translations used by `regularEmbedding_intertwines`. -/
+theorem continuous_leftTranslation (y : Lp ℂ 2 (G.haar p)) :
+    Continuous fun g : G p => leftTranslation g y := by
+  letI := G.locallyCompact p
+  let m : C(G p × G p, G p) := ⟨fun z => z.1⁻¹ * z.2, continuous_fst.inv.mul continuous_snd⟩
+  exact (continuous_const (y := y)).compMeasurePreservingLp m.curry.continuous
+    (fun a => measurePreserving_mul_left (G.haar p) a⁻¹) (by simp)
+
+/-- Integrated left translation on Haar L². -/
+noncomputable def integratedRegular :
+    Lp ℂ 1 (G.haar p) →L[ℂ] Lp ℂ 2 (G.haar p) →L[ℂ] Lp ℂ 2 (G.haar p) :=
+  integratedIsometries leftTranslation continuous_leftTranslation
+
+variable (D : SmoothCharacter p)
+
+/-- The integrated action of the completed compact induction. -/
+noncomputable def integratedRep :
+    Lp ℂ 1 (G.haar p) →L[ℂ] Completion D.V →L[ℂ] Completion D.V :=
+  integratedIsometries (fun g => (D.completionRep g).toLinearIsometry) D.continuous_completionRep
+
+variable (f : Lp ℂ 1 (G.haar p))
+
+theorem integratedRegular_apply (y : Lp ℂ 2 (G.haar p)) :
+    integratedRegular f y = ∫ g, f g • leftTranslation g y ∂G.haar p :=
+  rfl
+
+theorem integratedRep_apply (y : Completion D.V) :
+    D.integratedRep f y = ∫ g, f g • D.completionRep g y ∂G.haar p :=
+  rfl
+
+theorem norm_integratedRegular_le : ‖integratedRegular f‖ ≤ ‖f‖ :=
+  norm_integratedIsometries_le leftTranslation continuous_leftTranslation f
+
+theorem norm_integratedRep_le : ‖D.integratedRep f‖ ≤ ‖f‖ :=
+  norm_integratedIsometries_le (fun g => (D.completionRep g).toLinearIsometry)
+    D.continuous_completionRep f
+
+theorem integrable_smul_leftTranslation (y : Lp ℂ 2 (G.haar p)) :
+    Integrable (fun g => f g • leftTranslation g y) (G.haar p) :=
+  integrable_weightedOrbit leftTranslation continuous_leftTranslation f y
+
+theorem integrable_smul_completionRep (y : Completion D.V) :
+    Integrable (fun g => f g • D.completionRep g y) (G.haar p) :=
+  integrable_weightedOrbit (fun g => (D.completionRep g).toLinearIsometry)
+    D.continuous_completionRep f y
+
+/-- The weak integral of the completed coefficient against the L¹ input. -/
+noncomputable def integratedCoefficient (x y : Completion D.V) : ℂ :=
+  ∫ g, f g • inner ℂ x (D.completionRep g y) ∂G.haar p
+
+theorem integrable_smul_completion_coefficient (x y : Completion D.V) :
+    Integrable (fun g => f g • inner ℂ x (D.completionRep g y)) (G.haar p) := by
+  simpa only [inner_smul_right, smul_eq_mul] using
+    (D.integrable_smul_completionRep f y).const_inner (𝕜 := ℂ) x
+
+/-- Pairing the vector integral with a fixed vector recovers the weak integral. -/
+theorem inner_integratedRep (x y : Completion D.V) :
+    inner ℂ x (D.integratedRep f y) = D.integratedCoefficient f x y := by
+  rw [integratedRep_apply, ← integral_inner (D.integrable_smul_completionRep f y)]
+  simp only [inner_smul_right, smul_eq_mul, integratedCoefficient]
+
+/-- The isometric embedding intertwines the integrated operators. -/
+theorem regularEmbedding_integratedRep (hi : D.SelfIntertwining) (f : Lp ℂ 1 (G.haar p))
+    (y : Completion D.V) :
+    D.regularEmbedding hi (D.integratedRep f y) =
+      integratedRegular f (D.regularEmbedding hi y) := by
+  rw [integratedRep_apply, integratedRegular_apply, ← LinearIsometry.integral_comp_comm]
+  simp only [map_smul, D.regularEmbedding_intertwines hi, leftTranslation]
+
+/-- The weak integral is a coefficient of integrated left translation on Haar L². -/
+theorem integratedCoefficient_eq_regular (hi : D.SelfIntertwining) (f : Lp ℂ 1 (G.haar p))
+    (x y : Completion D.V) :
+    D.integratedCoefficient f x y =
+      inner ℂ (D.regularEmbedding hi x) (integratedRegular f (D.regularEmbedding hi y)) := by
+  rw [← inner_integratedRep, ← D.regularEmbedding_integratedRep, LinearIsometry.inner_map_map]
+
+/-- The reduced norm bound for all Haar L¹ inputs follows by restriction to the
+isometric copy of the completed representation inside Haar L². -/
+theorem norm_integratedRep_le_regular (hi : D.SelfIntertwining) (f : Lp ℂ 1 (G.haar p)) :
+    ‖D.integratedRep f‖ ≤ ‖integratedRegular f‖ := by
+  refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _) fun y => ?_
+  rw [← (D.regularEmbedding hi).norm_map (D.integratedRep f y),
+    D.regularEmbedding_integratedRep hi f, ← (D.regularEmbedding hi).norm_map y]
+  exact (integratedRegular f).le_opNorm _
+
+end PadicPlancherelSL2.SLZ.SmoothCharacter

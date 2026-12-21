@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Representation.CompanionAdmissibility
+import PadicPlancherelSL2.Representation.UnramifiedOrbits
 
 /-!
 # Central signs of the companion extensions
@@ -208,5 +209,34 @@ theorem centralSign_mass_sum (m : ℕ) (hm : 2 ≤ m) :
   rw [show 3 * (k + 2) - 3 = 3 * k + 3 from by omega,
     show 2 * (k + 2) - 1 = 2 * k + 3 from by omega, show k + 2 - 1 = k + 1 from by omega]
   ring
+
+/-- **Companion discrete-mass bookkeeping, consolidated.** At level `m ≥ 2` every count on the
+discrete side of the Plancherel formula is mutually consistent and lands on the index `[K : K_m]`:
+
+1. the extension count times the common formal degree equals the index
+   (`3·2^{m-1} · 2^{2m-1} = [K:K_m]`);
+2. the even central-sign split re-assembles the same index
+   (`2 · (3·2^{3m-3}) = [K:K_m]`);
+3. the extensions partition into the two central-sign classes
+   (`card (Extension m) = card{χ(-I)=1} + card{χ(-I)=-1}`);
+4. the unramified parameter space `Ξ_m` factors into `SL₂(ℤ/2^m)`-orbits of the common size
+   `2^{2m-1}`, with `2^{m-2}` orbits (`|Ξ_m| = 2^{2m-1} · 2^{m-2}`).
+
+All four are machine-checked; together they are the finite-level consistency of the companion
+discrete contribution. -/
+theorem companion_discrete_bookkeeping (m : ℕ) (hm : 2 ≤ m) :
+    Nat.card (Extension m) * 2 ^ (2 * m - 1) = (congruence 2 m).index ∧
+      2 * (3 * 2 ^ (3 * m - 3)) = (congruence 2 m).index ∧
+      Nat.card (Extension m) =
+        Nat.card {θ : Extension m // centralSign m θ = 1} +
+          Nat.card {θ : Extension m // centralSign m θ = -1} ∧
+      Nat.card (paramSpace m) = 2 ^ (2 * m - 1) * 2 ^ (m - 2) := by
+  refine ⟨?_, centralSign_mass_sum m hm, ?_, paramSpace_orbit_factorization m hm⟩
+  · rw [card_extension m hm, formal_degree_ordinary m (by omega)]
+    ring
+  · rw [card_extension m hm, (card_centralSign m hm).1, (card_centralSign m hm).2]
+    obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
+    rw [show k + 2 - 1 = k + 1 from by omega, show k + 2 - 2 = k from by omega]
+    ring
 
 end PadicPlancherelSL2.SLZ.Ordinary

@@ -1,6 +1,7 @@
 /-
 Copyright (c) 2026 Terence Swaine. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Representation.CompanionAdmissibility
 import PadicPlancherelSL2.Representation.Tempered
@@ -19,17 +20,9 @@ namespace PadicPlancherelSL2.SLZ.Ordinary
 open MeasureTheory
 open scoped ENNReal
 
-/-- The concrete admissible subtype used by the Plancherel statement.
-This checkout still leaves `G.temperedDual` unspecified. The protected name
-keeps `open SLZ.Ordinary` from shadowing the eventual `G.temperedDual`. -/
-protected abbrev temperedDual (p : ℕ) [Fact p.Prime] : Type 1 :=
-  {ρ : G.SmoothRep p // G.SmoothRep.IsTempered p ρ ∧ G.SmoothRep.Admissible p ρ}
-
-open Ordinary (temperedDual)
-
-/-- The provisional measurable structure from the Plancherel statement. -/
-instance instMeasurableSpaceTemperedDual (p : ℕ) [Fact p.Prime] :
-    MeasurableSpace (temperedDual p) := ⊤
+-- Use the project's `temperedDual` and its measurable structure from `Representation.Tempered`
+-- (unified at consolidation; this file previously carried a local duplicate).
+open G (temperedDual)
 
 /-- The companion compact induction with its admissibility proof.
 The current predicate `IsTempered` is definitionally true. -/

@@ -42,8 +42,26 @@ def SmoothRep.IsTempered (_π : SmoothRep p) : Prop := True
 def SmoothRep.IsDiscreteSeries (_π : SmoothRep p) : Prop := True
 
 /-- The **tempered dual** `Ĝ_temp`: irreducible tempered unitary representations
-up to equivalence.  This is the measure space underlying the Plancherel formula. -/
-def temperedDual (p : ℕ) [Fact p.Prime] : Type := sorry
+up to equivalence.  This is the measure space underlying the Plancherel formula.
+
+Scaffold: we take the underlying type to be the tempered *admissible* smooth
+representations (carrying admissibility so the distribution character is defined).
+The genuine dual is the quotient by equivalence with its Fell–Borel structure; the
+descent to equivalence classes and the correct measurable structure are part of the
+open Plancherel statement.  Admissibility is `SmoothRep.Admissible`.
+
+(Universe `Type 1`: `SmoothRep` carries a `V : Type` field, so it lives in `Type 1`.) -/
+def temperedDual (p : ℕ) [Fact p.Prime] : Type 1 :=
+  {ρ : SmoothRep p // SmoothRep.IsTempered p ρ ∧ SmoothRep.Admissible p ρ}
+
+/-- Placeholder measurable structure on the tempered dual (the genuine Fell–Borel
+structure is part of the open statement). -/
+instance : MeasurableSpace (temperedDual p) := ⊤
+
+/-- The distribution character `Θ_π` of a point of the tempered dual, as a linear
+functional on the Hecke algebra. -/
+noncomputable def temperedCharacter (π : temperedDual p) : HeckeAlgebra p →ₗ[ℂ] ℂ :=
+  SmoothRep.distributionCharacter p π.val π.property.2
 
 /-- The **formal degree** `d(π) > 0` of a discrete-series representation, fixed by
 the Schur orthogonality relations relative to the chosen Haar measure. -/

@@ -32,3 +32,5 @@ import PadicPlancherelSL2.Plancherel.CompanionPlancherelMeasure
 import PadicPlancherelSL2.Plancherel.Formula
 import PadicPlancherelSL2.Plancherel.Decomposition
 import PadicPlancherelSL2.Plancherel.PlancherelMeasure
+import PadicPlancherelSL2.Plancherel.PlancherelDensity
+import PadicPlancherelSL2.Plancherel.ContinuousMeasure

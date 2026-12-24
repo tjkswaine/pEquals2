@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Plancherel.PlancherelMeasure
+import PadicPlancherelSL2.Plancherel.PlancherelDensity
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
@@ -58,5 +59,18 @@ theorem continuousParamMeasure_univ_eq_one (density : ℝ → ℝ)
     ← ofReal_integral_eq_lintegral_ofReal hint_able
       (ae_restrict_of_forall_mem measurableSet_Icc hnn),
     hint, ENNReal.ofReal_one]
+
+/-- **The regime-A continuous component is a probability measure (unconditional).**  Instantiating
+the normalization with the explicit Harish–Chandra density `m(θ) = sin²θ/(5/4 − cos 2θ)`
+(`plancherelDensity`), whose integral over `[0,π]` is `1` by `integral_plancherelDensity`, the
+unramified continuous component `3·m(θ)·dθ/π` has total mass exactly `1`. -/
+theorem continuousParamMeasure_plancherelDensity_univ :
+    continuousParamMeasure plancherelDensity Set.univ = 1 := by
+  refine continuousParamMeasure_univ_eq_one plancherelDensity ?_ ?_ ?_
+  · exact ((continuous_const.mul continuous_plancherelDensity).div_const _).integrableOn_Icc
+  · exact fun θ _ =>
+      div_nonneg (mul_nonneg (by norm_num) (plancherelDensity_nonneg θ)) Real.pi_pos.le
+  · rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le Real.pi_pos.le]
+    exact integral_plancherelDensity
 
 end PadicPlancherelSL2.G

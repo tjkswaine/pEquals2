@@ -19,10 +19,9 @@ $$
   I(χ) = \operatorname{Ind}_B^G\bigl(χ \cdot δ_B^{1/2}\bigr)
 $$
 is the space of locally constant `f : G → ℂ` with
-`f(t n g) = χ(t) δ_B(t)^{1/2} f(g)`, under right translation.  When `χ` is
-**unitary**, `I(χ)` is an irreducible (for `χ² ≠ 1`) unitary representation: the
-**unitary principal series**, which carries the continuous part of the Plancherel
-measure.
+`f(t n g) = χ(t) δ_B(t)^{1/2} f(g)`, under right translation. This file constructs
+the smooth representation for continuous circle-valued characters. Questions of
+irreducibility and intertwining remain open in this formalization.
 -/
 
 namespace PadicPlancherelSL2
@@ -74,13 +73,89 @@ def SmoothRep.Admissible (π : SmoothRep p) : Prop :=
   ∀ n : ℕ, FiniteDimensional ℂ ↥(SmoothRep.fixedSubmodule p π n)
 
 /-- Unitary characters of the torus `T ≅ ℚ_p^×`, i.e. continuous homomorphisms
-`ℚ_p^× → U(1)`.  These parametrise the unitary principal series and, together
-with the discrete series, index the tempered dual. -/
-def UnitaryChar (p : ℕ) [Fact p.Prime] : Type := sorry
+`ℚ_p^× → U(1)`. -/
+abbrev UnitaryChar (p : ℕ) [Fact p.Prime] : Type := ℚ_[p]ˣ →ₜ* Circle
+
+/-- Inflate `χ` along the diagonal projection and multiply by `δ_B^{1/2}`. -/
+noncomputable def inducingChar (χ : UnitaryChar p) : B p →* ℂ where
+  toFun b := (χ (borelUnit p b) : ℂ) * Real.sqrt (modularCharacter p b)
+  map_one' := by simp
+  map_mul' b c := by
+    simp only [sqrt_modularCharacter]
+    simp only [map_mul, Units.val_mul, norm_mul, Complex.ofReal_mul, Circle.coe_mul]
+    exact mul_mul_mul_comm _ _ _ _
+
+/-- Locally constant functions with the normalised left Borel equivariance.
+No support restriction is needed since `G = B K` with `K` compact. -/
+noncomputable def principalSeriesSpace (χ : UnitaryChar p) : Submodule ℂ (G p → ℂ) where
+  carrier := {f | IsLocallyConstant f ∧
+    ∀ (b : B p) (x : G p), f (b.1 * x) = inducingChar p χ b * f x}
+  zero_mem' := ⟨IsLocallyConstant.const 0, by simp⟩
+  add_mem' := by
+    rintro f g ⟨hf, ef⟩ ⟨hg, eg⟩
+    exact ⟨hf.add hg, fun b x => by simp only [Pi.add_apply, ef, eg, mul_add]⟩
+  smul_mem' := by
+    rintro c f ⟨hf, ef⟩
+    refine ⟨hf.comp (fun z : ℂ => c * z), fun b x => ?_⟩
+    simp only [Pi.smul_apply, smul_eq_mul, ef, mul_left_comm c]
+
+theorem mem_principalSeriesSpace_iff (χ : UnitaryChar p) (f : G p → ℂ) :
+    f ∈ principalSeriesSpace p χ ↔ IsLocallyConstant f ∧
+      ∀ (b : B p) (x : G p), f (b.1 * x) = inducingChar p χ b * f x := Iff.rfl
+
+/-- Right translation commutes with the defining left equivariance. -/
+private noncomputable def principalSeriesAction (χ : UnitaryChar p) :
+    Representation ℂ (G p) ↥(principalSeriesSpace p χ) where
+  toFun g := {
+    toFun := fun f => ⟨fun x => f.val (x * g), by
+      obtain ⟨hf, ef⟩ := (mem_principalSeriesSpace_iff p χ f.val).mp f.property
+      exact ⟨hf.comp_continuous (continuous_id.mul continuous_const),
+        fun b x => by simp only [mul_assoc, ef]⟩⟩
+    map_add' := fun _ _ => rfl
+    map_smul' := fun _ _ => rfl }
+  map_one' := by
+    apply LinearMap.ext
+    intro f
+    exact Subtype.ext (funext fun x => congrArg f.val (mul_one x))
+  map_mul' g h := by
+    apply LinearMap.ext
+    intro f
+    exact Subtype.ext (funext fun x => congrArg f.val (mul_assoc x g h).symm)
+
+/-- Compactness gives a single level fixing the restriction to `K`. Iwasawa and
+left equivariance extend the resulting right invariance to all of `G`. -/
+private theorem principalSeries_smooth (χ : UnitaryChar p) (f : principalSeriesSpace p χ) :
+    ∃ n : ℕ, ∀ g ∈ (SLZ.congruence p n).map (SLZ.toG p), principalSeriesAction p χ g f = f := by
+  obtain ⟨hf, ef⟩ := (mem_principalSeriesSpace_iff p χ f.val).mp f.property
+  let S : Set (G p × G p) := {z | f.val (z.1 * z.2) = f.val z.1}
+  have ho : IsOpen S :=
+    ((hf.comp_continuous continuous_mul).prodMk (hf.comp_continuous continuous_fst))
+      {z : ℂ × ℂ | z.1 = z.2}
+  have hs : (K p : Set (G p)) ×ˢ ({1} : Set (G p)) ⊆ S := by
+    rintro ⟨k, u⟩ ⟨_, hu⟩
+    change u = 1 at hu
+    simp [S, hu]
+  obtain ⟨U, V, _, hv, hk, hv1, hUV⟩ :=
+    generalized_tube_lemma (isCompact_K p) isCompact_singleton ho hs
+  obtain ⟨n, _, hn⟩ := (SLZ.congruence_basis p).mem_iff.mp
+    (hv.mem_nhds (hv1 (Set.mem_singleton _)))
+  refine ⟨n, fun g hg => Subtype.ext (funext fun x => ?_)⟩
+  change f.val (x * g) = f.val x
+  obtain ⟨b, hb, k, h, rfl⟩ := iwasawa p x
+  have he : f.val (k * g) = f.val k := hUV (a := (k, g)) ⟨hk h, hn hg⟩
+  rw [mul_assoc, ef ⟨b, hb⟩, ef ⟨b, hb⟩, he]
 
 /-- **Normalised parabolic induction** of a torus character `χ` to `G`: the
 principal-series representation `I(χ) = Ind_B^G(χ · δ_B^{1/2})`. -/
-def principalSeries (_χ : UnitaryChar p) : SmoothRep p := sorry
+noncomputable def principalSeries (χ : UnitaryChar p) : SmoothRep p where
+  V := ↥(principalSeriesSpace p χ)
+  π := principalSeriesAction p χ
+  smooth := principalSeries_smooth p χ
+
+/-- In the induced model, `π(g)f` evaluates at `x` by right translation. -/
+theorem principalSeries_apply (χ : UnitaryChar p) (g : G p)
+    (f : principalSeriesSpace p χ) (x : G p) :
+    ((principalSeries p χ).π g f : principalSeriesSpace p χ).val x = f.val (x * g) := rfl
 
 /-- For `χ² ≠ 1` the unitary principal series `I(χ)` is irreducible. -/
 theorem principalSeries_irreducible : True := by trivial

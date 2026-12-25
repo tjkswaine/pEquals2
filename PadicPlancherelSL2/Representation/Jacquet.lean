@@ -82,21 +82,25 @@ theorem isSupercuspidal_iff_subsingleton (ρ : SmoothRep p) :
     IsSupercuspidal ρ ↔ Subsingleton (jacquetModule ρ) := by
   rw [IsSupercuspidal, Submodule.Quotient.subsingleton_iff]
 
-/-- **Open classification input (the exhaustion engine).**  Every irreducible admissible
-representation is supercuspidal (`r_N = 0`) or embeds — as an isomorphism — into a principal
-series.  This is the Jacquet-module dichotomy; it is NOT proved here (it requires Jacquet's
-finiteness theorem and the second adjunction), and is the precise representation-theoretic input a
-full discharge of `TemperedExhaustion` needs, together with Casselman's temperedness criterion. -/
+/-- **Open classification input (the exhaustion engine) — dissertation Theorem 2.1.1.1.**  Every
+irreducible admissible representation is either supercuspidal (`r_N = 0`) or **embeds as a
+`G`-subspace of a principal series** `Ind_B^G χ` — i.e. there is an *injective* intertwining map
+`ρ ↪ I(χ)`.  (Note: an embedding, not an isomorphism; `ρ` may be a proper constituent such as the
+Steinberg representation.)  This is the Jacquet-module dichotomy, cited in the dissertation from
+Bushnell–Henniart [2, §9]; it is NOT proved here (it needs Jacquet's finiteness theorem and the
+second adjunction), and is the representation-theoretic input a full discharge of
+`TemperedExhaustion` needs. -/
 def JacquetDichotomy (p : ℕ) [Fact p.Prime] : Prop :=
   ∀ ρ : SmoothRep p, Representation.IsIrreducible ρ.π → SmoothRep.Admissible p ρ →
-    IsSupercuspidal ρ ∨ ∃ χ : UnitaryChar p, Nonempty (ρ.π.Equiv (principalSeries p χ).π)
+    IsSupercuspidal ρ ∨
+      ∃ χ : UnitaryChar p, ∃ T : ρ.π.IntertwiningMap (principalSeries p χ).π, Function.Injective T
 
-/-- Under the (open) dichotomy, a non-supercuspidal irreducible admissible representation is a
-principal-series constituent. -/
-theorem equiv_principalSeries_of_not_supercuspidal (hdich : JacquetDichotomy p)
+/-- Under the (open) dichotomy, a non-supercuspidal irreducible admissible representation embeds as
+a `G`-subspace of a principal series. -/
+theorem exists_embedding_of_not_supercuspidal (hdich : JacquetDichotomy p)
     {ρ : SmoothRep p} (hirr : Representation.IsIrreducible ρ.π)
     (hadm : SmoothRep.Admissible p ρ) (hcusp : ¬ IsSupercuspidal ρ) :
-    ∃ χ : UnitaryChar p, Nonempty (ρ.π.Equiv (principalSeries p χ).π) :=
+    ∃ χ : UnitaryChar p, ∃ T : ρ.π.IntertwiningMap (principalSeries p χ).π, Function.Injective T :=
   (hdich ρ hirr hadm).resolve_left hcusp
 
 end PadicPlancherelSL2.G

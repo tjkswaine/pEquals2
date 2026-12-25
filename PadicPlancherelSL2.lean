@@ -35,3 +35,4 @@ import PadicPlancherelSL2.Plancherel.PlancherelMeasure
 import PadicPlancherelSL2.Plancherel.PlancherelDensity
 import PadicPlancherelSL2.Plancherel.ContinuousMeasure
 import PadicPlancherelSL2.Plancherel.ContinuousPushforward
+import PadicPlancherelSL2.Plancherel.TemperedMeasurable

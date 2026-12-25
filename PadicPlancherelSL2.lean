@@ -39,3 +39,4 @@ import PadicPlancherelSL2.Plancherel.TemperedMeasurable
 import PadicPlancherelSL2.Algebra.CharacterIndependence
 import PadicPlancherelSL2.Algebra.UnitarianTrick
 import PadicPlancherelSL2.Representation.DiscreteSeries
+import PadicPlancherelSL2.HarmonicAnalysis.FiniteLevelSeparation

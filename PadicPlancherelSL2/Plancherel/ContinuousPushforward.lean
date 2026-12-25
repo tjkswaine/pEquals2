@@ -13,8 +13,8 @@ The continuous Plancherel measure is built on the parameter space `θ ∈ [0, π
 be transported onto the tempered dual along `θ ↦ π(ω, θ)`.  This file assembles that transport, with
 the two genuine dependencies isolated as explicit hypotheses:
 
-* `principalSeriesTempered` — a unitary principal series as a point of `temperedDual`, needing its
-  admissibility (the input `h`, supplied by `principalSeries_admissible` once it lands);
+* `principalSeriesTempered` — a unitary principal series as a point of `temperedDual` (admissibility
+  is now discharged unconditionally by `principalSeries_admissible`);
 * `continuousTemperedMeasure_univ` — the pushforward is a probability measure, given that the
   parametrizing embedding is measurable.
 
@@ -28,12 +28,10 @@ namespace PadicPlancherelSL2.G
 
 open MeasureTheory
 
-/-- A unitary principal series `I(χ)` as a point of the tempered dual, given its admissibility.
-`IsTempered` holds trivially at the current predicate strength; admissibility is the hypothesis `h`
-(discharged by `principalSeries_admissible`). -/
-noncomputable def principalSeriesTempered (χ : UnitaryChar 2)
-    (h : SmoothRep.Admissible 2 (principalSeries 2 χ)) : temperedDual 2 :=
-  ⟨principalSeries 2 χ, trivial, h⟩
+/-- A unitary principal series `I(χ)` as a point of the tempered dual.  `IsTempered` holds trivially
+at the current predicate strength; admissibility is `principalSeries_admissible`. -/
+noncomputable def principalSeriesTempered (χ : UnitaryChar 2) : temperedDual 2 :=
+  ⟨principalSeries 2 χ, trivial, principalSeries_admissible 2 χ⟩
 
 /-- The candidate continuous part of the Plancherel measure **on the tempered dual**: the
 parameter-space continuous measure pushed forward along an embedding `emb : ℝ → temperedDual`

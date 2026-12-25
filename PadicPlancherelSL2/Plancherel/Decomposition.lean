@@ -5,6 +5,7 @@ Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Plancherel.Formula
 import PadicPlancherelSL2.Plancherel.ContinuousPushforward
+import PadicPlancherelSL2.Plancherel.DiscreteIdentity
 
 /-!
 # Decomposition and exhaustion scaffolding for the Plancherel formula
@@ -19,6 +20,8 @@ Plancherel identity for a sum of measures is exactly the sum of the two contribu
 integrability of the characters). The reduction `plancherelFormula_of_decomposition` requires
 integrability and the identity for the sum of the two character integrals. The companion
 measure and the parametrized pushforward provide candidates for these two contributions.
+At 2, the companion integral is computed in `DiscreteIdentity`. The open hypothesis
+`ContinuousPlancherelIdentity` requires a supplied measure to account for the entire remainder.
 
 ## Exhaustion
 
@@ -53,8 +56,8 @@ theorem isPlancherelMeasure_add_iff {μ₁ μ₂ : Measure (temperedDual p)}
 /-- **Reduction of the Plancherel formula to a discrete + continuous decomposition.** To prove the
 Plancherel formula it suffices to produce a discrete measure `μ_disc` and a continuous measure
 `μ_cont` (with the characters integrable against each) whose character integrals sum to `f(e)` for
-every `f`.  The discrete half is carried out (the companion atomic Plancherel measure); the
-continuous half is the open principal-series density. -/
+every `f`. At 2 the companion measure gives a discrete contribution, with no claim
+that it exhausts the discrete spectrum. -/
 theorem plancherelFormula_of_decomposition (μ_disc μ_cont : Measure (temperedDual p))
     (h₁ : ∀ f : HeckeAlgebra p, Integrable (fun π => temperedCharacter p π f) μ_disc)
     (h₂ : ∀ f : HeckeAlgebra p, Integrable (fun π => temperedCharacter p π f) μ_cont)
@@ -121,6 +124,40 @@ theorem integral_eq_setIntegral_of_exhaustive {S : Set (temperedDual p)}
   exact hx fun h => absurd hxS h
 
 open SLZ.Ordinary
+
+/-- **Open character identity at 2.** The proposed continuous measure must account for
+everything left after subtracting the companion distribution. This is a hypothesis on a
+supplied measure. It neither identifies that measure with a principal-series pushforward
+nor establishes that the companions exhaust the discrete spectrum. -/
+def ContinuousPlancherelIdentity (μ_cont : Measure (temperedDual 2)) : Prop :=
+  ∀ f : HeckeAlgebra 2, (∫ π, temperedCharacter 2 π f ∂μ_cont) =
+    evalOne 2 f - companionDistribution f
+
+/-- The proposed identity forces integrability. The remainder is nonzero on the level-3
+unit, so a test with zero remainder is a difference of two tests with nonzero integrals. -/
+theorem ContinuousPlancherelIdentity.integrable {μ_cont : Measure (temperedDual 2)}
+    (h : ContinuousPlancherelIdentity μ_cont) (f : HeckeAlgebra 2) :
+    Integrable (fun π => temperedCharacter 2 π f) μ_cont := by
+  let R := evalOne 2 - companionDistribution
+  have hint (g : HeckeAlgebra 2) (hg : R g ≠ 0) :
+      Integrable (fun π => temperedCharacter 2 π g) μ_cont :=
+    Integrable.of_integral_ne_zero ((h g).trans_ne hg)
+  by_cases hf : R f = 0
+  · let u := levelUnit 2 3
+    have hu : R u ≠ 0 := by
+      norm_num [R, u, evalOne_levelUnit 2 3 (by decide), companionDistribution_small.1]
+    have hfu : R (f + u) ≠ 0 := by rwa [map_add, hf, zero_add]
+    simpa only [Pi.sub_def, map_add, add_sub_cancel_right] using
+      (hint (f + u) hfu).sub (hint u hu)
+  · exact hint f hf
+
+/-- Conditional reduction at 2 using the computed companion integral. The character
+identity for the supplied remainder measure is still required. -/
+theorem plancherelFormula_of_continuousPlancherelIdentity {μ_cont : Measure (temperedDual 2)}
+    (h : ContinuousPlancherelIdentity μ_cont) : PlancherelFormula 2 := by
+  refine plancherelFormula_of_decomposition 2 discretePlancherelMeasure μ_cont
+    integrable_temperedCharacter_discretePlancherelMeasure h.integrable fun f => ?_
+  rw [integral_discretePlancherelMeasure_eq_companionDistribution, h f, add_sub_cancel]
 
 /-- The pushforward is carried by the image of the parameter interval. Mathlib's
 `Measure.map` is zero if `emb` fails to be a.e. measurable, so this statement alone

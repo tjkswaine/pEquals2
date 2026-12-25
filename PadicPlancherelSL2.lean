@@ -30,6 +30,7 @@ import PadicPlancherelSL2.HarmonicAnalysis.CompanionCstar
 import PadicPlancherelSL2.Plancherel.CompanionDistribution
 import PadicPlancherelSL2.Plancherel.CompanionPlancherelMeasure
 import PadicPlancherelSL2.Plancherel.Formula
+import PadicPlancherelSL2.Plancherel.DiscreteIdentity
 import PadicPlancherelSL2.Plancherel.Decomposition
 import PadicPlancherelSL2.Plancherel.PlancherelMeasure
 import PadicPlancherelSL2.Plancherel.PlancherelDensity

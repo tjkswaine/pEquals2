@@ -727,16 +727,6 @@ theorem sphereJ_eq_congruence_of_odd (hp : p ≠ 2) (n : ℕ) :
   have he : sphereExp p = 0 := by rw [sphereExp, if_neg hp]
   rw [sphereJ, he, Nat.sub_zero, blockK_zero_eq_congruence]
 
-/-- **The `p = 2` anomaly**, strict part: at `p = 2` the inclusions
-`K_n < J_n < K_{n-1}` are strict for `n ≥ 2`.  Witnesses: a diagonal unit
-`diag(1+2^{n-1}, (1+2^{n-1})⁻¹) ∈ J_n \ K_n` (diagonal deviation exactly `2^{n-1}`),
-and a unipotent `[[1, 2^{n-1}],[0,1]] ∈ K_{n-1} \ J_n` (off-diagonal exactly
-`2^{n-1}`).  (Target — the witnesses are explicit; remaining work is the `ℤ_2`
-unit/valuation bookkeeping.) -/
-theorem congruence_lt_sphereJ_of_two (n : ℕ) (hn : 2 ≤ n) :
-    congruence 2 n < sphereJ 2 n ∧ sphereJ 2 n < congruence 2 (n - 1) := by
-  sorry
-
 /-- `1 + pᵏ` is a unit in `ℤ_p` for `k ≥ 1` (norm `1` by ultrametricity). -/
 theorem isUnit_one_add_pow (k : ℕ) (hk : 1 ≤ k) :
     IsUnit ((1 : ℤ_[p]) + (p : ℤ_[p]) ^ k) := by
@@ -1022,6 +1012,24 @@ theorem sphereJ_index_two_vertex (n : ℕ) (hn : 2 ≤ n) :
   have hfin : 2 * (sphereJ 2 n).index = 2 * (3 * 2 ^ (3 * n - 3)) := by
     rw [hmul, h6]; ring
   exact Nat.eq_of_mul_eq_mul_left (by norm_num) hfin
+
+/-- **The `p = 2` anomaly**, strict part (paper Remark 2.3). The index of
+`J_n` is half that of `K_n` and four times that of `K_{n-1}`. The diagonal
+unit `diag(1+2^{n-1}, (1+2^{n-1})⁻¹)` enters via `sphereJ_index_two_vertex`. -/
+theorem congruence_lt_sphereJ_of_two (n : ℕ) (hn : 2 ≤ n) :
+    congruence 2 n < sphereJ 2 n ∧ sphereJ 2 n < congruence 2 (n - 1) := by
+  obtain ⟨hKJ, hJK⟩ := congruence_le_sphereJ 2 n (by omega)
+  have hJ := sphereJ_index_two_vertex n hn
+  refine ⟨lt_of_le_of_ne hKJ ?_, lt_of_le_of_ne hJK ?_⟩
+  · intro he
+    rw [← he, congruence_index 2 n (by omega), show 3 * n - 3 = 3 * (n - 1) by omega] at hJ
+    have : 0 < 2 ^ (3 * (n - 1)) := by positivity
+    omega
+  · intro he
+    rw [he, congruence_index 2 (n - 1) (by omega),
+      show 3 * n - 3 = 3 * (n - 1 - 1) + 3 by omega, pow_add] at hJ
+    have : 0 < 2 ^ (3 * (n - 1 - 1)) := by positivity
+    omega
 
 /-! ### The Moy–Prasad symbol `K_n/K_m ≅ 𝔰𝔩₂`-torsion, `n ≤ m ≤ 2n`
 

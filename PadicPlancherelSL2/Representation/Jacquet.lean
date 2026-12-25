@@ -86,10 +86,15 @@ theorem isSupercuspidal_iff_subsingleton (ρ : SmoothRep p) :
 irreducible admissible representation is either supercuspidal (`r_N = 0`) or **embeds as a
 `G`-subspace of a principal series** `Ind_B^G χ` — i.e. there is an *injective* intertwining map
 `ρ ↪ I(χ)`.  (Note: an embedding, not an isomorphism; `ρ` may be a proper constituent such as the
-Steinberg representation.)  This is the Jacquet-module dichotomy, cited in the dissertation from
-Bushnell–Henniart [2, §9]; it is NOT proved here (it needs Jacquet's finiteness theorem and the
-second adjunction), and is the representation-theoretic input a full discharge of
-`TemperedExhaustion` needs. -/
+Steinberg representation.)
+
+**WARNING — this unitary formulation is FALSE** (`not_jacquetDichotomy`, in `JacquetDichotomy.lean`):
+the trivial representation is irreducible, admissible, not supercuspidal, yet embeds only in a
+*non-unitary* principal series (its Jacquet module is the modular twist `δ_B^{1/2}`).  The
+dissertation's Theorem 2.1.1.1 allows an arbitrary character `χ` of `T`, not only a unitary one.
+The correct, **proved** statement is `not_isSupercuspidal_iff_borelEmbedding` (embedding into the
+unnormalised `borelInduction` by a general locally-constant torus character).  This `Prop` is kept
+only as the object that theorem refutes. -/
 def JacquetDichotomy (p : ℕ) [Fact p.Prime] : Prop :=
   ∀ ρ : SmoothRep p, Representation.IsIrreducible ρ.π → SmoothRep.Admissible p ρ →
     IsSupercuspidal ρ ∨

@@ -50,4 +50,5 @@ import PadicPlancherelSL2.Representation.GindikinKarpelevich
 import PadicPlancherelSL2.Representation.TemperedCoefficients
 import PadicPlancherelSL2.Representation.Jacquet
 import PadicPlancherelSL2.Representation.JacquetPrincipalSeries
+import PadicPlancherelSL2.Representation.JacquetDichotomy
 import PadicPlancherelSL2.HarmonicAnalysis.CompanionTempered

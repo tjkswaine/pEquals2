@@ -41,18 +41,24 @@ def SmoothRep.IsTempered (_π : SmoothRep p) : Prop := True
 /-- Predicate: `π` is (square-integrable) discrete series. -/
 def SmoothRep.IsDiscreteSeries (_π : SmoothRep p) : Prop := True
 
-/-- The **tempered dual** `Ĝ_temp`: irreducible tempered unitary representations
-up to equivalence.  This is the measure space underlying the Plancherel formula.
-
-Scaffold: we take the underlying type to be the tempered *admissible* smooth
-representations (carrying admissibility so the distribution character is defined).
-The genuine dual is the quotient by equivalence with its Fell–Borel structure; the
-descent to equivalence classes and the correct measurable structure are part of the
-open Plancherel statement.  Admissibility is `SmoothRep.Admissible`.
-
-(Universe `Type 1`: `SmoothRep` carries a `V : Type` field, so it lives in `Type 1`.) -/
-def temperedDual (p : ℕ) [Fact p.Prime] : Type 1 :=
+/-- Representatives of the tempered dual carry admissibility so that their
+distribution characters are defined. -/
+abbrev TemperedRep : Type 1 :=
   {ρ : SmoothRep p // SmoothRep.IsTempered p ρ ∧ SmoothRep.Admissible p ρ}
+
+/-- Two representatives are equivalent if their representations are isomorphic. -/
+instance temperedSetoid : Setoid (TemperedRep p) where
+  r ρ σ := Nonempty (ρ.1.π.Equiv σ.1.π)
+  iseqv := {
+    refl := fun ρ => ⟨Representation.Equiv.refl ρ.1.π⟩
+    symm := fun ⟨e⟩ => ⟨e.symm⟩
+    trans := fun ⟨e⟩ ⟨f⟩ => ⟨e.trans f⟩
+  }
+
+/-- The **tempered dual** `Ĝ_temp` consists of equivalence classes of tempered
+admissible smooth representations. -/
+def temperedDual (p : ℕ) [Fact p.Prime] : Type 1 :=
+  Quotient (temperedSetoid p)
 
 /-- Placeholder measurable structure on the tempered dual (the genuine Fell–Borel
 structure is part of the open statement). -/
@@ -61,7 +67,10 @@ instance : MeasurableSpace (temperedDual p) := ⊤
 /-- The distribution character `Θ_π` of a point of the tempered dual, as a linear
 functional on the Hecke algebra. -/
 noncomputable def temperedCharacter (π : temperedDual p) : HeckeAlgebra p →ₗ[ℂ] ℂ :=
-  SmoothRep.distributionCharacter p π.val π.property.2
+  Quotient.lift (fun ρ : TemperedRep p => SmoothRep.distributionCharacter p ρ.1 ρ.2.2)
+    (by
+      rintro ρ σ ⟨e⟩
+      exact SmoothRep.distributionCharacter_equiv p ρ.1 σ.1 e ρ.2.2 σ.2.2) π
 
 /-- The **formal degree** `d(π) > 0` of a discrete-series representation, fixed by
 the Schur orthogonality relations relative to the chosen Haar measure. -/
@@ -75,7 +84,7 @@ def steinberg : SmoothRep p := sorry
 theorem steinberg_isDiscreteSeries : True := by trivial
 
 /-- Distribution character on an admissible smooth representation.
-The descent to equivalence classes in the tempered dual is a separate step. -/
+Its descent to the tempered dual is `temperedCharacter`. -/
 noncomputable abbrev character (ρ : SmoothRep p) (ha : SmoothRep.Admissible p ρ) :
     HeckeAlgebra p →ₗ[ℂ] ℂ :=
   SmoothRep.distributionCharacter p ρ ha

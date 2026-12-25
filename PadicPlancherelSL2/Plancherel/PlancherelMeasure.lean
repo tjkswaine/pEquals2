@@ -28,7 +28,7 @@ open G (temperedDual)
 The current predicate `IsTempered` is definitionally true. -/
 noncomputable def companionTempered (m : ℕ) (hm : 2 ≤ m) (χ : Extension m) :
     temperedDual 2 :=
-  ⟨induced m χ, trivial, induced_admissible m (by omega) χ⟩
+  Quotient.mk (G.temperedSetoid 2) ⟨induced m χ, trivial, induced_admissible m (by omega) χ⟩
 
 /-- Precision and extension indexing a single companion contribution. -/
 abbrev CompanionIndex := Σ m : {m : ℕ // 2 ≤ m}, Extension m.val

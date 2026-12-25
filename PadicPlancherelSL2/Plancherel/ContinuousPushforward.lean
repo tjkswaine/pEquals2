@@ -31,7 +31,7 @@ open MeasureTheory
 /-- A unitary principal series `I(χ)` as a point of the tempered dual.  `IsTempered` holds trivially
 at the current predicate strength; admissibility is `principalSeries_admissible`. -/
 noncomputable def principalSeriesTempered (χ : UnitaryChar 2) : temperedDual 2 :=
-  ⟨principalSeries 2 χ, trivial, principalSeries_admissible 2 χ⟩
+  Quotient.mk (temperedSetoid 2) ⟨principalSeries 2 χ, trivial, principalSeries_admissible 2 χ⟩
 
 /-- The candidate continuous part of the Plancherel measure **on the tempered dual**: the
 parameter-space continuous measure pushed forward along an embedding `emb : ℝ → temperedDual`

@@ -165,6 +165,36 @@ intertwining operator).  This identifies the principal series parameters up to t
 Weyl-group action `χ ↦ χ⁻¹`. -/
 theorem principalSeries_intertwine : True := by trivial
 
+/-- At level `n`, evaluation on representatives of the finite quotient `K / Kₙ`
+determines a fixed vector by right invariance and the Iwasawa decomposition. -/
+theorem principalSeries_admissible (χ : UnitaryChar p) :
+    SmoothRep.Admissible p (principalSeries p χ) := by
+  intro n
+  haveI : (SLZ.congruence p n).FiniteIndex := Subgroup.finiteIndex_ker (SLZ.reduceMod p n)
+  let V := SmoothRep.fixedSubmodule p (principalSeries p χ) n
+  let E : V →ₗ[ℂ] ((SLZ p ⧸ SLZ.congruence p n) → ℂ) :=
+    { toFun := fun f q => (f.val : principalSeriesSpace p χ).val (SLZ.toG p q.out)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
+  apply FiniteDimensional.of_injective E
+  apply (injective_iff_map_eq_zero E).mpr
+  intro f hf
+  let v : principalSeriesSpace p χ := f.val
+  have hK (k : SLZ p) : v.val (SLZ.toG p k) = 0 := by
+    have hz : v.val (SLZ.toG p (k : SLZ p ⧸ SLZ.congruence p n).out) = 0 := congrFun hf k
+    obtain ⟨u, hu⟩ := QuotientGroup.mk_out_eq_mul (SLZ.congruence p n) k
+    have hfix : (principalSeries p χ).π (SLZ.toG p u.val) v = v :=
+      f.property _ ⟨u.val, u.property, rfl⟩
+    rwa [hu, map_mul, ← principalSeries_apply, hfix] at hz
+  apply Subtype.ext
+  change v = 0
+  apply Subtype.ext
+  funext x
+  change v.val x = 0
+  obtain ⟨b, hb, _, ⟨k, rfl⟩, rfl⟩ := iwasawa p x
+  have he := ((mem_principalSeriesSpace_iff p χ v.val).mp v.property).2
+  rw [he ⟨b, hb⟩, hK, mul_zero]
+
 end G
 
 end PadicPlancherelSL2

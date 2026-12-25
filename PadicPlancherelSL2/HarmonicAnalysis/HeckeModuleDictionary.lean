@@ -15,7 +15,8 @@ to recover the group action.
 
 For irreducibles, `exists_equiv_of_fixedHeckeEquiv` extends a given isomorphism
 at a single nonzero level by comparing the averages of all group translates.
-This reduces character separation to `FixedSpaceSimplicity`, left open here.
+The same compressed translates prove `fixedSpaceSimplicity`, giving character
+separation for irreducible admissible representations in `distributionCharacter_eq_iff`.
 -/
 
 noncomputable section
@@ -307,8 +308,7 @@ theorem exists_equiv_of_fixedHeckeEquiv (n : ℕ) [Nontrivial (fixedSubmodule p 
   obtain ⟨e, he⟩ := extend_orbit p ρ σ A B v.val (E v).val hv' hw (h v)
   exact ⟨e, LinearEquiv.ext fun w => Subtype.ext (he _ _ (h w))⟩
 
-/-- Conditional character separation for irreducible admissible smooth representations.
-The Bernstein–Casselman simplicity input is required only at a single common level. -/
+/-- Character separation given simplicity at a single common level. -/
 theorem nonempty_equiv_of_distributionCharacter_eq (n : ℕ)
     (ha : Admissible p ρ) (hb : Admissible p σ)
     [IsSimpleModule (Hn p n) (fixedSubmodule p ρ n)]
@@ -322,10 +322,44 @@ theorem nonempty_equiv_of_distributionCharacter_eq (n : ℕ)
 
 end OneLevel
 
-/-- Open Bernstein–Casselman input. A zero fixed space cannot be a simple module. -/
+/-- For an irreducible representation, each nonzero fixed space is simple over its corner. -/
 def FixedSpaceSimplicity : Prop :=
   Representation.IsIrreducible ρ.π → ∀ n : ℕ, Nontrivial (fixedSubmodule p ρ n) →
     IsSimpleModule (Hn p n) (fixedSubmodule p ρ n)
+
+/-- Averaging every translate of a vector in a corner submodule `M` lands back in
+`M` by `compressedTranslate_smul`. The vectors with this property form a
+subrepresentation, so if `M` is nonzero they exhaust the representation. -/
+theorem fixedSpaceSimplicity : FixedSpaceSimplicity p ρ := by
+  intro hirr n hn
+  apply (isSimpleModule_iff _ _).mpr
+  apply IsSimpleOrder.of_forall_eq_top
+  intro M hM
+  obtain ⟨v, hv, hv₀⟩ := M.ne_bot_iff.mp hM
+  let N : Subrepresentation ρ.π := {
+    toSubmodule := {
+      carrier := {w | ∀ g, levelProjection p ρ n (ρ.π g w) ∈ M}
+      zero_mem' := fun g => by simp
+      add_mem' := fun hx hy g => by
+        rw [map_add, map_add]
+        exact M.add_mem (hx g) (hy g)
+      smul_mem' := fun c _ hx g => by
+        rw [map_smul, map_smul]
+        exact M.smul_of_tower_mem c (hx g) }
+    apply_mem_toSubmodule := by
+      intro x w hw g
+      simpa only [map_mul, Module.End.mul_apply] using hw (g * x) }
+  have hvN : v.val ∈ N := by
+    intro g
+    rw [← compressedTranslate_smul]
+    exact M.smul_mem _ hv
+  have hN : N = ⊤ := (eq_bot_or_eq_top N).resolve_left fun hb => by
+    rw [hb] at hvN
+    exact hv₀ (Subtype.ext hvN)
+  apply Submodule.eq_top_iff'.mpr
+  intro w
+  have hw : w.val ∈ N := by rw [hN]; trivial
+  simpa only [map_one, Module.End.one_apply, levelProjection_fixed] using hw 1
 
 variable [Representation.IsIrreducible ρ.π] [Representation.IsIrreducible σ.π]
 
@@ -338,8 +372,7 @@ theorem eventually_nontrivial_fixedSubmodule :
   filter_upwards [Filter.eventually_ge_atTop m] with n hn
   exact ⟨⟨⟨v, fixed_mono p ρ hn hm⟩, 0, fun h => hv (congrArg Subtype.val h)⟩⟩
 
-/-- Assuming the open simplicity input for both representations, no level or
-compatibility data are needed for character separation. -/
+/-- Character separation from fixed-space simplicity at a sufficiently deep common level. -/
 theorem distributionCharacter_eq_iff_of_fixedSpaceSimplicity
     (ha : Admissible p ρ) (hb : Admissible p σ)
     (hρ : FixedSpaceSimplicity p ρ) (hσ : FixedSpaceSimplicity p σ) :
@@ -354,5 +387,13 @@ theorem distributionCharacter_eq_iff_of_fixedSpaceSimplicity
     exact nonempty_equiv_of_distributionCharacter_eq p ρ σ n ha hb h
   · rintro ⟨e⟩
     exact distributionCharacter_equiv p ρ σ e ha hb
+
+/-- Distribution characters classify irreducible admissible smooth representations
+up to equivalence. -/
+theorem distributionCharacter_eq_iff (ha : Admissible p ρ) (hb : Admissible p σ) :
+    distributionCharacter p ρ ha = distributionCharacter p σ hb ↔
+      Nonempty (ρ.π.Equiv σ.π) :=
+  distributionCharacter_eq_iff_of_fixedSpaceSimplicity p ρ σ ha hb
+    (fixedSpaceSimplicity p ρ) (fixedSpaceSimplicity p σ)
 
 end PadicPlancherelSL2.G.SmoothRep

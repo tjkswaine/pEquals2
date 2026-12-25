@@ -91,9 +91,90 @@ noncomputable def temperedCharacter (π : temperedDual p) : HeckeAlgebra p →�
 the Schur orthogonality relations relative to the chosen Haar measure. -/
 def formalDegree : True := by trivial  -- Target: `{π // π.IsDiscreteSeries} → ℝ≥0`
 
-/-- The **Steinberg representation** `St`, the unique square-integrable
-constituent of `I(δ_B^{1/2})` (reducible principal series at `χ = 1`). -/
-def steinberg : SmoothRep p := sorry
+/-- Smoothness descends to a quotient by an invariant subspace. -/
+noncomputable def SmoothRep.quotient (ρ : SmoothRep p) (W : Submodule ℂ ρ.V)
+    (hW : ∀ g, W ≤ W.comap (ρ.π g)) : SmoothRep p where
+  V := ρ.V ⧸ W
+  π := ρ.π.quotient W hW
+  smooth := by
+    intro v
+    obtain ⟨f, rfl⟩ := Submodule.Quotient.mk_surjective W v
+    obtain ⟨n, hn⟩ := ρ.smooth f
+    exact ⟨n, fun g hg => congrArg W.mkQ (hn g hg)⟩
+
+/-- The constant functions in the unnormalised induction of the trivial character. -/
+def steinbergConstants : Submodule ℂ ↥(borelInductionSpace p 1) where
+  carrier := {f | ∀ x y, f.val x = f.val y}
+  zero_mem' := fun _ _ => rfl
+  add_mem' := by
+    intro f g hf hg x y
+    exact congrArg₂ (· + ·) (hf x y) (hg x y)
+  smul_mem' := by
+    intro c f hf x y
+    exact congrArg (c • ·) (hf x y)
+
+/-- The **Steinberg representation** in its rank-one quotient model
+`C^∞(B \ G, ℂ) / ℂ`, with right translation. Here the full left factor is
+trivial, i.e. the normalised parameter is `δ_B^{-1/2}`. The constants form
+the trivial subrepresentation and the quotient is the special constituent. -/
+noncomputable def steinberg : SmoothRep p :=
+  SmoothRep.quotient p (borelInduction p 1) (steinbergConstants p)
+    (by
+      intro g f hf x y
+      exact hf (x * g) (y * g))
+
+/-- Translating a representative and then taking its class gives the Steinberg action. -/
+theorem steinberg_apply (g : G p) (f : borelInductionSpace p 1) :
+    (steinberg p).π g ((steinbergConstants p).mkQ f) =
+      (steinbergConstants p).mkQ ((borelInduction p 1).π g f) := rfl
+
+open Matrix in
+/-- A Weyl element moves the class of the indicator of `B K_n` for sufficiently
+deep `K_n`. In particular the quotient has a nontrivial action. -/
+theorem steinberg_action_nontrivial :
+    ∃ (g : G p) (v : (steinberg p).V), (steinberg p).π g v ≠ v := by
+  classical
+  let w : G p := ⟨!![0, -1; 1, 0], by simp [Matrix.det_fin_two_of]⟩
+  -- Choose a level such that w K_n misses the Borel.
+  have hmul : Continuous (fun u : G p => w * u) := continuous_const.mul continuous_id
+  have hc : Continuous (fun u : G p => (w * u).1 1 0) :=
+    (continuous_subtype_val.comp hmul).matrix_elem 1 0
+  obtain ⟨n, _, hn⟩ := (SLZ.congruence_basis p).mem_iff.mp
+    ((hc.tendsto 1) (isOpen_ne.mem_nhds (show (w * 1).1 1 0 ≠ 0 by simp [w])))
+  let U := (SLZ.congruence p n).map (SLZ.toG p)
+  let S (x : G p) := ∃ u ∈ U, x * u ∈ B p
+  let F (x : G p) : ℂ := if S x then 1 else 0
+  have hr (x u : G p) (hu : u ∈ U) : F (x * u) = F x := by
+    have hs : S (x * u) ↔ S x := by
+      constructor
+      · rintro ⟨v, hv, h⟩
+        exact ⟨u * v, U.mul_mem hu hv, by rwa [← mul_assoc]⟩
+      · rintro ⟨v, hv, h⟩
+        exact ⟨u⁻¹ * v, U.mul_mem (U.inv_mem hu) hv, by rwa [mul_assoc, mul_inv_cancel_left]⟩
+    simp only [F, hs]
+  have hF : F ∈ borelInductionSpace p 1 := by
+    rw [mem_borelInductionSpace_iff, IsLocallyConstant.iff_eventually_eq]
+    constructor
+    · intro x
+      have ht : Continuous (fun y : G p => x⁻¹ * y) := continuous_const.mul continuous_id
+      have hU := SLZ.congruence_mem_nhds p n
+      rw [← inv_mul_cancel x] at hU
+      filter_upwards [(ht.tendsto x) hU] with y hy
+      simpa using hr x (x⁻¹ * y) hy
+    · intro b x
+      simp [F, S, mul_assoc, (B p).mul_mem_cancel_left b.property]
+  have h1 : S 1 := ⟨1, U.one_mem, by simp⟩
+  have hw : ¬ S w := by
+    rintro ⟨u, hu, hb⟩
+    exact hn hu ((mem_B_iff p _).mp hb)
+  let f : borelInductionSpace p 1 := ⟨F, hF⟩
+  refine ⟨w, (steinbergConstants p).mkQ f, ?_⟩
+  rw [steinberg_apply]
+  intro he
+  have hconst := (Submodule.Quotient.eq (steinbergConstants p)).mp he
+  have heq : F (1 * w) - F 1 = F (w⁻¹ * w) - F w⁻¹ := hconst 1 w⁻¹
+  simp only [one_mul, inv_mul_cancel, F, if_pos h1, if_neg hw] at heq
+  split at heq <;> norm_num at heq
 
 /-- `St` is discrete series. -/
 theorem steinberg_isDiscreteSeries : True := by trivial

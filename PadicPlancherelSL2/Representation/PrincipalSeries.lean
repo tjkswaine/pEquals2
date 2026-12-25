@@ -85,11 +85,11 @@ noncomputable def inducingChar (χ : UnitaryChar p) : B p →* ℂ where
     simp only [map_mul, Units.val_mul, norm_mul, Complex.ofReal_mul, Circle.coe_mul]
     exact mul_mul_mul_comm _ _ _ _
 
-/-- Locally constant functions with the normalised left Borel equivariance.
+/-- Locally constant functions with the specified left Borel equivariance.
 No support restriction is needed since `G = B K` with `K` compact. -/
-noncomputable def principalSeriesSpace (χ : UnitaryChar p) : Submodule ℂ (G p → ℂ) where
+noncomputable def borelInductionSpace (μ : B p →* ℂ) : Submodule ℂ (G p → ℂ) where
   carrier := {f | IsLocallyConstant f ∧
-    ∀ (b : B p) (x : G p), f (b.1 * x) = inducingChar p χ b * f x}
+    ∀ (b : B p) (x : G p), f (b.1 * x) = μ b * f x}
   zero_mem' := ⟨IsLocallyConstant.const 0, by simp⟩
   add_mem' := by
     rintro f g ⟨hf, ef⟩ ⟨hg, eg⟩
@@ -99,16 +99,16 @@ noncomputable def principalSeriesSpace (χ : UnitaryChar p) : Submodule ℂ (G p
     refine ⟨hf.comp (fun z : ℂ => c * z), fun b x => ?_⟩
     simp only [Pi.smul_apply, smul_eq_mul, ef, mul_left_comm c]
 
-theorem mem_principalSeriesSpace_iff (χ : UnitaryChar p) (f : G p → ℂ) :
-    f ∈ principalSeriesSpace p χ ↔ IsLocallyConstant f ∧
-      ∀ (b : B p) (x : G p), f (b.1 * x) = inducingChar p χ b * f x := Iff.rfl
+theorem mem_borelInductionSpace_iff (μ : B p →* ℂ) (f : G p → ℂ) :
+    f ∈ borelInductionSpace p μ ↔ IsLocallyConstant f ∧
+      ∀ (b : B p) (x : G p), f (b.1 * x) = μ b * f x := Iff.rfl
 
 /-- Right translation commutes with the defining left equivariance. -/
-private noncomputable def principalSeriesAction (χ : UnitaryChar p) :
-    Representation ℂ (G p) ↥(principalSeriesSpace p χ) where
+private noncomputable def borelInductionAction (μ : B p →* ℂ) :
+    Representation ℂ (G p) ↥(borelInductionSpace p μ) where
   toFun g := {
     toFun := fun f => ⟨fun x => f.val (x * g), by
-      obtain ⟨hf, ef⟩ := (mem_principalSeriesSpace_iff p χ f.val).mp f.property
+      obtain ⟨hf, ef⟩ := (mem_borelInductionSpace_iff p μ f.val).mp f.property
       exact ⟨hf.comp_continuous (continuous_id.mul continuous_const),
         fun b x => by simp only [mul_assoc, ef]⟩⟩
     map_add' := fun _ _ => rfl
@@ -124,9 +124,9 @@ private noncomputable def principalSeriesAction (χ : UnitaryChar p) :
 
 /-- Compactness gives a single level fixing the restriction to `K`. Iwasawa and
 left equivariance extend the resulting right invariance to all of `G`. -/
-private theorem principalSeries_smooth (χ : UnitaryChar p) (f : principalSeriesSpace p χ) :
-    ∃ n : ℕ, ∀ g ∈ (SLZ.congruence p n).map (SLZ.toG p), principalSeriesAction p χ g f = f := by
-  obtain ⟨hf, ef⟩ := (mem_principalSeriesSpace_iff p χ f.val).mp f.property
+private theorem borelInduction_smooth (μ : B p →* ℂ) (f : borelInductionSpace p μ) :
+    ∃ n : ℕ, ∀ g ∈ (SLZ.congruence p n).map (SLZ.toG p), borelInductionAction p μ g f = f := by
+  obtain ⟨hf, ef⟩ := (mem_borelInductionSpace_iff p μ f.val).mp f.property
   let S : Set (G p × G p) := {z | f.val (z.1 * z.2) = f.val z.1}
   have ho : IsOpen S :=
     ((hf.comp_continuous continuous_mul).prodMk (hf.comp_continuous continuous_fst))
@@ -145,12 +145,25 @@ private theorem principalSeries_smooth (χ : UnitaryChar p) (f : principalSeries
   have he : f.val (k * g) = f.val k := hUV (a := (k, g)) ⟨hk h, hn hg⟩
   rw [mul_assoc, ef ⟨b, hb⟩, ef ⟨b, hb⟩, he]
 
+/-- Smooth induction with the full left transformation factor `μ`.
+Taking `μ = 1` gives the unnormalised induction of the trivial character. -/
+noncomputable def borelInduction (μ : B p →* ℂ) : SmoothRep p where
+  V := ↥(borelInductionSpace p μ)
+  π := borelInductionAction p μ
+  smooth := borelInduction_smooth p μ
+
+/-- The normalised principal series uses the factor `χ · δ_B^{1/2}`. -/
+noncomputable def principalSeriesSpace (χ : UnitaryChar p) : Submodule ℂ (G p → ℂ) :=
+  borelInductionSpace p (inducingChar p χ)
+
+theorem mem_principalSeriesSpace_iff (χ : UnitaryChar p) (f : G p → ℂ) :
+    f ∈ principalSeriesSpace p χ ↔ IsLocallyConstant f ∧
+      ∀ (b : B p) (x : G p), f (b.1 * x) = inducingChar p χ b * f x := Iff.rfl
+
 /-- **Normalised parabolic induction** of a torus character `χ` to `G`: the
 principal-series representation `I(χ) = Ind_B^G(χ · δ_B^{1/2})`. -/
-noncomputable def principalSeries (χ : UnitaryChar p) : SmoothRep p where
-  V := ↥(principalSeriesSpace p χ)
-  π := principalSeriesAction p χ
-  smooth := principalSeries_smooth p χ
+noncomputable def principalSeries (χ : UnitaryChar p) : SmoothRep p :=
+  borelInduction p (inducingChar p χ)
 
 /-- In the induced model, `π(g)f` evaluates at `x` by right translation. -/
 theorem principalSeries_apply (χ : UnitaryChar p) (g : G p)

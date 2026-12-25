@@ -57,9 +57,26 @@ theorem discretePlancherelMeasure_apply (s : Set (temperedDual 2)) :
   rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ MeasurableSpace.measurableSet_top]
   simp only [Set.indicator, Pi.one_apply, mul_ite, mul_one, mul_zero]
 
+/-- The range of the companion family, with coincident points counted only once. -/
+def discreteSupport : Set (temperedDual 2) :=
+  Set.range (fun i : CompanionIndex => companionTempered i.1.val i.1.property i.2)
+
+/-- Every companion has positive weight, so a set carries the whole constructed discrete
+measure exactly when it contains every companion point. -/
+theorem discretePlancherelMeasure_compl_eq_zero_iff (s : Set (temperedDual 2)) :
+    discretePlancherelMeasure sᶜ = 0 ↔ discreteSupport ⊆ s := by
+  rw [discretePlancherelMeasure_apply, ENNReal.tsum_eq_zero, discreteSupport, Set.range_subset_iff]
+  refine forall_congr' fun i => ?_
+  by_cases h : companionTempered i.1.val i.1.property i.2 ∈ s <;> simp [Set.indicator, h]
+
+/-- The companion measure gives zero mass outside its indexing family's range. -/
+theorem discretePlancherelMeasure_compl_discreteSupport :
+    discretePlancherelMeasure discreteSupportᶜ = 0 :=
+  (discretePlancherelMeasure_compl_eq_zero_iff _).2 Set.Subset.rfl
+
 /-- Add a supplied continuous part to the companion contribution.
 The intended `μ_cont` comes from the unitary principal series with Harish-Chandra
-density `γ |c(χ)|⁻²`. Its construction and support are open. This definition
+density `γ |c(χ)|⁻²`. Identifying this contribution remains open. This definition
 accepts an arbitrary measure and asserts no Plancherel identity. -/
 noncomputable def plancherelMeasure (μ_cont : Measure (temperedDual 2)) :
     Measure (temperedDual 2) :=

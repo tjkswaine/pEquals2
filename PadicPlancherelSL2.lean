@@ -40,4 +40,5 @@ import PadicPlancherelSL2.Algebra.CharacterIndependence
 import PadicPlancherelSL2.Algebra.UnitarianTrick
 import PadicPlancherelSL2.Representation.DiscreteSeries
 import PadicPlancherelSL2.HarmonicAnalysis.FiniteLevelSeparation
+import PadicPlancherelSL2.HarmonicAnalysis.HeckeModuleDictionary
 import PadicPlancherelSL2.Representation.PrincipalSeriesCharacter

@@ -46,4 +46,5 @@ import PadicPlancherelSL2.HarmonicAnalysis.HeckeModuleDictionary
 import PadicPlancherelSL2.Representation.PrincipalSeriesCharacter
 import PadicPlancherelSL2.Representation.PrincipalSeriesIntertwining
 import PadicPlancherelSL2.Representation.GindikinKarpelevich
+import PadicPlancherelSL2.Representation.TemperedCoefficients
 import PadicPlancherelSL2.HarmonicAnalysis.CompanionTempered

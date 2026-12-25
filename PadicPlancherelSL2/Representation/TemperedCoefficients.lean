@@ -28,8 +28,10 @@ Honest scope / migration.  This supplies the real *definition*; it does **not** 
 flipping the definition would require discharging temperedness for all of them:
 
 * the **discrete** family is reachable — `IsDiscreteSeries ⟹ IsTemperedCoeff` via Cauchy–Schwarz
-  boundedness of the coefficient and an `L² ∩ L^∞ ⊆ L^{2+ε}` interpolation (the interpolation
-  lemma is not yet in Mathlib here, so this discharge is left as the next step);
+  boundedness of the coefficient and an `L² ∩ L^∞ ⊆ L^{2+ε}` interpolation.  The interpolation
+  step (absent from Mathlib for infinite measure) is **proved here** as `memLp_two_add_of_bound`;
+  the remaining assembly (the abstract Cauchy–Schwarz bound on the coefficient and extraction of
+  `L²`-membership from the discrete-series integrability identity) is the next step;
 * the **principal series** is the genuinely open analytic case (its coefficients are `L^{2+ε}`
   but not `L²`; the bound needs the asymptotic/exponent analysis — the Jacquet–Casselman route).
 
@@ -80,5 +82,40 @@ theorem isTemperedCoeff_of_equiv {ρ σ : SmoothRep p} (e : ρ.π.Equiv σ.π)
       simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, hcomm]
     rw [key]
     exact hLp (s w) (s f) ε hε
+
+open scoped ENNReal in
+/-- Pointwise bound underlying the `L² ∩ L^∞ ⊆ L^{2+ε}` interpolation: if `x ≤ M < ⊤` and
+`0 ≤ ε`, then `x^{2+ε} ≤ M^ε · x²`. -/
+private theorem enorm_rpow_two_add_le {x M : ℝ≥0∞} {ε : ℝ} (hε : 0 ≤ ε) (hx : x ≤ M)
+    (hM : M ≠ ⊤) : x ^ (2 + ε) ≤ M ^ ε * x ^ (2 : ℝ) := by
+  have hxtop : x ≠ ⊤ := (lt_of_le_of_lt hx (lt_top_iff_ne_top.mpr hM)).ne
+  rcases eq_or_ne x 0 with hx0 | hx0
+  · subst hx0
+    rw [ENNReal.zero_rpow_of_pos (by linarith), ENNReal.zero_rpow_of_pos (by norm_num), mul_zero]
+  · rw [ENNReal.rpow_add 2 ε hx0 hxtop, mul_comm]
+    gcongr
+
+/-- **`L² ∩ L^∞ ⊆ L^{2+ε}` on an arbitrary measure.**  A bounded `L²` function lies in `L^{2+ε}`
+for every `ε > 0`.  (Mathlib's exponent-monotonicity needs a finite measure; this bounded version
+holds for the infinite Haar measure and is the interpolation step of the discrete-series
+temperedness discharge.) -/
+theorem memLp_two_add_of_bound {α E : Type*} [MeasurableSpace α] {μ : Measure α}
+    [NormedAddCommGroup E] {f : α → E} {M : ℝ} (h2 : MemLp f 2 μ) (hb : ∀ x, ‖f x‖ ≤ M)
+    (ε : ℝ) (hε : 0 < ε) : MemLp f (ENNReal.ofReal (2 + ε)) μ := by
+  refine ⟨h2.1, ?_⟩
+  have hp : (ENNReal.ofReal (2 + ε)).toReal = 2 + ε := ENNReal.toReal_ofReal (by linarith)
+  rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by positivity) (by simp), hp]
+  calc ∫⁻ a, ‖f a‖ₑ ^ (2 + ε) ∂μ
+      ≤ ∫⁻ a, (ENNReal.ofReal M) ^ ε * ‖f a‖ₑ ^ (2 : ℝ) ∂μ := by
+        refine lintegral_mono fun a => enorm_rpow_two_add_le hε.le ?_ ENNReal.ofReal_ne_top
+        rw [← ofReal_norm]; exact ENNReal.ofReal_le_ofReal (hb a)
+    _ = (ENNReal.ofReal M) ^ ε * ∫⁻ a, ‖f a‖ₑ ^ (2 : ℝ) ∂μ :=
+        lintegral_const_mul' _ _ (ENNReal.rpow_ne_top_of_nonneg hε.le ENNReal.ofReal_ne_top)
+    _ < ⊤ := by
+        refine ENNReal.mul_lt_top
+          (ENNReal.rpow_lt_top_of_nonneg hε.le ENNReal.ofReal_ne_top) ?_
+        have h := h2.2
+        rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by simp)] at h
+        simpa using h
 
 end PadicPlancherelSL2.G

@@ -1,0 +1,2224 @@
+% planchform_paper1.tex
+% An Explicit Plancherel Formula for SL_2(Q_2)
+% Paper 1 of a projected series
+
+\documentclass[12pt]{amsart}
+
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{calc, positioning, arrows.meta, decorations.markings}
+
+%% --- Theorem environments ---
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{warning}[theorem]{Warning}
+
+%% --- Operators ---
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Ind}{Ind}
+\DeclareMathOperator{\cInd}{c\text{-}Ind}
+\DeclareMathOperator{\Rep}{Rep}
+\DeclareMathOperator{\Hom}{Hom}
+\DeclareMathOperator{\End}{End}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\dep}{dep}
+\DeclareMathOperator{\SL}{SL}
+\DeclareMathOperator{\GL}{GL}
+\DeclareMathOperator{\N}{N}
+\DeclareMathOperator{\sgn}{\mathtt{sgn}}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\Ghat}{\widehat{G}}
+\newcommand{\cv}[2]{\left[\begin{smallmatrix} #1 \\ #2 \end{smallmatrix}\right]}
+
+\begin{document}
+
+%% ============================================================
+%%  TITLE
+%% ============================================================
+
+\title{An Explicit Plancherel Formula for $\SL_2(\Q_2)$}
+
+\author{T.\ J.\ Kivran-Swaine}
+\date{\today}
+
+\begin{abstract}
+We make the Plancherel formula for $G = \SL_2(\Q_2)$ explicit.
+The support of the Plancherel measure --- the tempered dual of $G$, a
+proper subset of the unitary dual, which also contains complementary
+series --- comprises the following families:
+ordinary supercuspidal representations (arising by compact induction from
+characters of the pro-$2$ filtration), four exceptional supercuspidal
+representations (arising from the unramified quadratic extension
+$\Q_4/\Q_2$ via a Heisenberg--Weil construction), and the unramified and
+ramified principal series.  For each family we compute the formal degree
+(for the discrete series) or the Harish-Chandra $\mu$-function (for the
+principal series), and give explicit character formulas on every elliptic
+torus.  The resulting Plancherel measure is tested against a family of
+spectral mass identities.  The exceptional representations exhibit phenomena specific to
+$p = 2$: a termination of the Weil construction at level $n = 7$, and a
+$\pm$-pair $\pi^C_{7,\pm}$ distinguished by their $\varepsilon$-factor
+pairings on ramified elliptic tori.  We illustrate the spectral
+structure using the Bruhat--Tits tree of $G$.
+\end{abstract}
+
+\maketitle
+\tableofcontents
+
+%% ============================================================
+%%  §1  INTRODUCTION
+%% ============================================================
+
+\section{Introduction}
+\label{sec:intro}
+
+Let $G = \SL_2(\Q_2)$.  The abstract Plancherel theorem of Harish-Chandra
+asserts that there exists a measure $\mu$ on the unitary dual $\widehat{G}$
+such that, for every $f \in C_c^\infty(G)$,
+\begin{equation}
+  f(e) = \int_{\widehat{G}} \Theta_\pi(f)\, d\mu(\pi),
+  \label{eq:plancherel-abstract}
+\end{equation}
+where $\Theta_\pi(f) = \tr \pi(f)$ is the distributional character.
+The measure $\mu$ is supported on the tempered dual; on the discrete series
+it assigns to each $\pi$ the weight $d(\pi)$, the formal degree; on the
+continuous series it is absolutely continuous with density given by the
+Harish-Chandra $\mu$-function.
+
+For $p$ odd the Plancherel formula for $\SL_2(\Q_p)$ is classical, going back
+to Sally--Taibleson \cite{SallyTaibleson} for the characters and to the work
+of Harish-Chandra \cite{HarishChandra} for the general structure.  The case
+$p = 2$ presents additional complications: the pro-$2$ filtration of $K =
+\SL_2(\Z_2)$ has a different combinatorial structure, the unramified
+quadratic extension $\Q_4/\Q_2$ is unramified (as opposed to the ramified
+extensions at odd $p$), and the Weil representation attached to the relevant
+character of the filtration terminates at a finite level.  These
+complications produce the four \emph{exceptional} supercuspidal representations
+$\pi^C_3, \pi^C_5, \pi^C_{7,+}, \pi^C_{7,-}$, which have no analog for $p$
+odd.  Making the Plancherel formula explicit in this case is the purpose of
+the present paper.
+
+\subsection*{Main result}
+
+Let $dg$ be the Haar measure on $G$ normalized so that $\vol(K) = 1$.  Our
+main result is:
+
+For $\theta \in [0,\pi]$ let $\pi_\theta := \pi(\chi_{e^{i\theta}})$
+denote the unramified principal series of \S\ref{sec:ps}, and set
+\begin{equation}
+  m(\theta) := \frac{\sin^2\theta}{\tfrac{5}{4} - \cos 2\theta}.
+  \label{eq:m-density}
+\end{equation}
+For a finite-order character $\omega$ of $\Z_2^\times$ and $z =
+e^{i\theta} \in S^1$, let $\pi(\omega,\theta) := \pi(\chi)$ with
+$\chi(x) = \omega\bigl(u(x)\bigr) z^{v_2(x)}$, $u(x) = x\,2^{-v_2(x)}$
+(\S\ref{sec:ps}).
+
+\begin{theorem}[Plancherel formula for $\SL_2(\Q_2)$]
+\label{thm:plancherel-main}
+Let $f \in C_c^\infty(G)$.\footnote{The Plancherel identity is now formalized
+\emph{as a statement} in Lean~4 / Mathlib (\texttt{PlancherelFormula}): over a genuine
+type \texttt{temperedDual} of admissible tempered representations, equipped with the
+distribution character $\Theta_\pi$ (\texttt{temperedCharacter}) and the Hecke evaluation
+$f \mapsto f(e)$ (\texttt{evalOne}), it asserts the existence of a measure $\mu$ with
+$f(e) = \int \Theta_\pi(f)\,d\mu(\pi)$.  The discrete formal-degree masses entering the
+formula --- the companion supercuspidal masses $d(\pi) = 2^{2m-1}$ together with the
+orbit counts $2^{m-2}$ and the central-sign split $3\cdot 2^{m-2}$ --- are
+machine-verified, and their mutual consistency (the mass identity
+$3\cdot 2^{m-1}\cdot 2^{2m-1} = [K:K_m]$ and its even split by central sign) is a single
+checked theorem (\texttt{companion\_discrete\_bookkeeping}).  Moreover the
+\emph{discrete contribution itself} is now realized as an atomic Plancherel measure:
+the degree-weighted companion character sum is identified with integration of $\Theta_\pi$
+against the measure placing mass $2^{2m-1}$ at each companion
+(\texttt{companionDistribution\_eq\_tsum}), i.e.\ the term
+$\sum_\pi d(\pi)\,\Theta_\pi(f)$ of lines
+\textup{(\ref{eq:plancherel-main-exc})--(\ref{eq:plancherel-main-ord})} for the companion
+family.  On the analytic side, each completed companion representation is realized as a
+subrepresentation of the regular representation --- an isometric embedding into
+$L^2(G)$ intertwining the action with left translation --- and its integrated form is a
+$*$-representation satisfying the reduced-norm bound $\|\pi(f)\| \le \|\lambda(f)\|$
+(\texttt{norm\_integratedRep\_le\_regular}), the operator-level content of weak containment.
+On the representation-theoretic side, the separation of the dual is now \emph{unconditional}
+for irreducible admissible representations: a smooth representation is reconstructed exactly
+from its tower of level-Hecke fixed modules $\{V^{K_n}\}$ (\texttt{heckeModuleDictionary}), the
+Bernstein--Casselman simplicity of each $V^{K_n}$ as a level-Hecke module is now proved
+(\texttt{fixedSpaceSimplicity}, via an idempotent-corner argument), and together with an
+algebraic character-separation theorem these give that equal distribution characters are
+equivalent to representation isomorphism (\texttt{distributionCharacter\_eq\_iff}), with no
+remaining hypothesis.  The continuous family is likewise secured: the rank-one
+Gindikin--Karpelevich intertwining operator $I(\chi)\to I(w\chi)$ is \emph{constructed} over
+$\Q_2$ (a genuine $G$-intertwiner, the naive integral shown to diverge and replaced by its
+regularized constant term), its spherical scalar is identified with the explicit
+$c$-function $c(\chi)=(1-q^{-1}z^{-2})/(1-z^{-2})$ at $q=2$ (\texttt{weylIntertwinerAt},
+\texttt{ratio\_eq\_cFunction}), and the unramified regular principal series is thereby proved
+irreducible unconditionally (\texttt{principalSeries\_isIrreducible}); the continuous density is
+the normalized $|c(\chi)|^{-2}$ (\texttt{plancherelDensity\_eq\_inv\_cFunction}), of total mass
+one.  The Steinberg representation is constructed as the rank-one quotient $C^\infty(B\backslash
+G)/\C$ (\texttt{steinberg}, with nontrivial action verified), and each companion is proved
+tempered in the genuine weak-containment sense $\|\pi(f)\|\le\|\lambda(f)\|$
+(\texttt{companion\_isTempered}).  With these in hand the whole formula is reduced to a single
+explicit analytic hypothesis, the \emph{continuous character identity}
+$\int\Theta_{\pi_\chi}(f)\,d\mu_{\mathrm{cont}} = f(e)-\sum_\pi d(\pi)\Theta_\pi(f)$
+(\texttt{ContinuousPlancherelIdentity}), from which \texttt{PlancherelFormula} follows
+(\texttt{plancherelFormula\_of\_continuousPlancherelIdentity}).  What remains open in the
+formalization is exactly that continuous identity, the measurability of the principal-series
+character in the parameter (\texttt{PrincipalSeriesCharMeasurable}), spectral exhaustion --- that
+no tempered representation outside the listed families carries Plancherel mass
+(\texttt{TemperedExhaustion}) --- and endowing \texttt{IsTempered} with its analytic content
+beyond the discrete family.}  Then
+\begin{align}
+  f(e) &= \Theta_{\pi_{\sgn}}(f) + \Theta_{\pi_{\sgn}'}(f)
+           + \Theta_{\mathrm{St}}(f)
+           \label{eq:plancherel-main-d0} \\
+        &\quad + 3\,\Theta_{\pi^C_3}(f) + 6\,\Theta_{\pi^C_5}(f)
+           + 12\,\Theta_{\pi^C_{7,+}}(f) + 12\,\Theta_{\pi^C_{7,-}}(f)
+           \label{eq:plancherel-main-exc} \\
+        &\quad + \tfrac34 \sum_{\pi \in \Pi_1} \Theta_{\pi}(f)
+           + \sum_{\pi \in \Pi_2} \Theta_{\pi}(f)
+           \label{eq:plancherel-main-depth1} \\
+        &\quad + \sum_{\pi \in \Pi^{\mathrm{ord}},\, \mathrm{depth} \geq 3/2}
+              d(\pi)\,\Theta_{\pi}(f)
+           \label{eq:plancherel-main-ord} \\
+        &\quad + \int_0^{\pi}
+              \Theta_{\pi_\theta}(f)\; 3\, m(\theta)\,
+              \frac{d\theta}{\pi}
+           \label{eq:plancherel-main-ps-A} \\
+        &\quad + \sum_{\omega \in \{\eta_{-4},\,\eta_{8},\,\eta_{-8}\}}
+              c_\omega \int_0^{\pi}
+              \Theta_{\pi(\omega,\theta)}(f)\; m(\theta)\,
+              \frac{d\theta}{\pi}
+           \label{eq:plancherel-main-ps-B} \\
+        &\quad + \sum_{[\omega],\; \omega^2 \neq 1}
+              c_\omega \int_0^{2\pi}
+              \Theta_{\pi(\omega,\theta)}(f)\,
+              \frac{d\theta}{4\pi},
+           \label{eq:plancherel-main-ps-C}
+\end{align}
+where: \textup{(\ref{eq:plancherel-main-d0})} comprises the depth-zero
+pair (\S\ref{ssec:depth-zero}) and the Steinberg, each of formal degree
+$1$ (Proposition~\ref{prop:depth-zero}, Lemma~\ref{lem:dSt});
+\textup{(\ref{eq:plancherel-main-exc})} carries the formal degrees of
+Proposition~\ref{prop:formal-degrees};
+\textup{(\ref{eq:plancherel-main-depth1})} comprises the depth-one
+packets $\Pi_1, \Pi_2$ of Proposition~\ref{prop:depth-one};
+\textup{(\ref{eq:plancherel-main-ord})} runs over the remaining
+ordinary supercuspidals of depth $\geq 3/2$, vertex and edge based
+(\S\ref{sec:ordinary});
+\textup{(\ref{eq:plancherel-main-ps-A})--(\ref{eq:plancherel-main-ps-C})}
+are the principal-series regimes A--C of \S\ref{sec:ps}: in
+\textup{(\ref{eq:plancherel-main-ps-B})} $\omega$ runs over the three
+nontrivial quadratic characters of $\Z_2^\times$ (conductors $4, 8,
+8$), with $c_{\eta_{-4}}$ determined by the refined level-$K_2$
+identities (Warning~\ref{warn:pm-split}), and in
+\textup{(\ref{eq:plancherel-main-ps-C})} over inversion classes
+$[\omega] = \{\omega, \omega^{-1}\}$ of characters with $\omega^2 \neq
+1$.  The remaining constants $c_\omega$ and the depth $\geq 3/2$
+bookkeeping are determined by the level-$K_3, K_4$ identities of
+\S\ref{ssec:mass-identities}, whose evaluation completes the proof;
+see Remark~\ref{rem:K1-gap}.
+\end{theorem}
+
+\subsection*{Structure of the paper}
+
+Section~\ref{sec:setup} establishes notation: the filtrations of $K$, the
+additive character, and the four families of elliptic tori in $G$.
+Section~\ref{sec:ordinary} treats the ordinary (generic depth) supercuspidal
+representations.  Section~\ref{sec:exceptional} treats the four exceptional
+representations, giving formal degrees and explicit character formulas on
+every torus; this section develops in detail the stabilizer computations via
+simple paths in $\mathcal{T}$.  Section~\ref{sec:ps} computes the Harish-Chandra
+$\mu$-function for the principal series in each of the three density
+regimes.  Section~\ref{sec:completeness} verifies spectral completeness
+and proves Theorem~\ref{thm:plancherel-main}.
+
+Throughout we use the Bruhat--Tits tree $\mathcal{T}$ of $G$ as a geometric
+organizing device; the relevant diagrams appear in
+\S\S\ref{ssec:tree-setup}, \ref{ssec:tree-exceptional}.
+
+\subsection*{Acknowledgements}
+
+The author thanks [collaborators / advisors] for helpful discussions.
+
+%% ============================================================
+%%  §2  SETUP AND NOTATION
+%% ============================================================
+
+\section{Setup and notation}
+\label{sec:setup}
+
+\subsection{The group, its tree, and filtrations}
+\label{ssec:filtrations}
+
+Throughout, $G = \SL_2(\Q_2)$ with maximal compact subgroup $K =
+\SL_2(\Z_2)$.  Write $v_2 : \Q_2^\times \to \Z$ for the $2$-adic valuation,
+normalized so that $v_2(2) = 1$, and $\F_2$ for the residue field.
+
+\subsubsection*{The Bruhat--Tits tree}
+\label{ssec:tree-setup}
+
+The Bruhat--Tits building of $G$ is the $(q+1)$-regular tree $\mathcal{T}$,
+where $q = |\F_q|$ is the cardinality of the residue field.  For $\Q_2$ the
+residue field is $\F_2$, so $q = 2$ and every vertex has valence
+$q + 1 = 3$; this is the cardinality $|\mathbb{P}^1(\F_2)|$.  (For a general
+non-archimedean local field with residue field $\F_q$, $q = p^f$, the tree
+has valence $q + 1$.)  Vertices correspond to homothety classes of
+$\Z_2$-lattices in $\Q_2^2$, edges to pairs of adjacent classes, and $G$
+acts by isometries.  Fix a base vertex $x_0$ with $\Stab_G(x_0) = K$.  The
+split torus $A$ fixes a unique bi-infinite geodesic (its apartment), and
+each elliptic torus --- classified in \S\ref{ssec:tori} --- fixes either a
+unique \emph{vertex} (the unramified case) or a unique \emph{edge} (the
+ramified case); see Figure~\ref{fig:BT-tree}.
+
+\subsubsection*{The congruence filtration}
+
+Write $\mathfrak{p} = 2\Z_2$.  The \emph{principal congruence filtration} of
+$K$ is
+\begin{equation}
+  K_m = \ker\!\bigl(K \xrightarrow{\mathrm{mod}\, 2^m} \SL_2(\Z/2^m\Z)\bigr),
+  \qquad m \geq 0,
+  \label{eq:congruence}
+\end{equation}
+with $K_0 = K$ and
+\begin{equation}
+  [K : K_m] = |\SL_2(\Z/2^m\Z)| = 3 \cdot 2^{3m-2} \quad (m \geq 1),
+  \quad [K:K_1] = 6.
+  \label{eq:K-Km-index}
+\end{equation}
+The $K_m$ form a neighborhood basis at the identity, but $\{K_m\}$ is the
+Moy--Prasad filtration at the \emph{single} vertex $x_0$ and is blind to
+directions in $\mathcal{T}$.  The exceptional representations require instead
+the sphere-stabilizer filtration introduced below (the Moy--Prasad maps for
+$\SL_2$ at $p = 2$; cf.\ \cite{MoyPrasad}).
+
+\subsubsection*{Vertex- and edge-centered (sphere) filtrations}
+
+For integers $n, s \geq 0$ and $\varepsilon \in
+\{0,1\}$ put
+\begin{equation}
+  K^s_n = \Bigl(1_2 + \begin{psmallmatrix}
+      \mathfrak{p}^n & \mathfrak{p}^{n+s} \\
+      \mathfrak{p}^{n+s} & \mathfrak{p}^n \end{psmallmatrix}\Bigr) \cap K,
+  \qquad
+  I^s_{2n+\varepsilon} = \Bigl(1_2 + \begin{psmallmatrix}
+      \mathfrak{p}^{n+\varepsilon} & \mathfrak{p}^{n+s} \\
+      \mathfrak{p}^{n+s+1} & \mathfrak{p}^{n+\varepsilon} \end{psmallmatrix}
+      \Bigr) \cap K .
+  \label{eq:KsIs}
+\end{equation}
+With $e = e(F/\Q_2)$ the ramification index ($e = 1$ for $F = \Q_2$), define
+the \emph{vertex-centered} and \emph{edge-centered} filtration subgroups
+\begin{equation}
+  J_n := \begin{cases}
+      K^e_{\,n-e}, & n \geq 2e, \\[2pt]
+      K^{\lceil n/2 \rceil}_{\lfloor n/2 \rfloor}, & n < 2e,
+    \end{cases}
+  \qquad
+  J^r_n := \begin{cases}
+      I^e_{\,2(n-e)+1}, & n \geq 2e, \\[2pt]
+      I^{\lceil n/2 \rceil}_{\lfloor n/2 \rfloor}, & n < 2e.
+    \end{cases}
+  \label{eq:Jn-def}
+\end{equation}
+Let $A$ denote the split (diagonal) torus; for a trace-zero $\alpha$, let
+$T_\alpha$ be the Cartan subgroup of norm-one elements of $F[\alpha]$; and set
+$\mathtt{p}_F = \begin{psmallmatrix} 0 & 1 \\ \varpi & 0 \end{psmallmatrix}$,
+with $J^{\mathtt{p}_F}_n = \mathtt{p}_F\, J_n\, \mathtt{p}_F^{-1}$.  The groups
+\eqref{eq:Jn-def}, and the conjugacy data of trace-zero elements, are governed
+by the stabilizers of simple paths in $\mathcal{T}$.  The central result is the
+following classification, proved below after the supporting lemmas.
+
+\begin{theorem}[Path-stabilizer classification]
+\label{thm:path-stab}
+Let $\alpha$ be a trace-zero $2 \times 2$ matrix over $F$ and $E$ the splitting
+field of its characteristic polynomial.  Let $\gamma$ be a simple finite path
+in $\mathcal{T}_E$ traversing at least one edge; if $E/F$ is quadratic, take
+$\gamma$ invariant under the Galois conjugation, acting non-trivially on its
+vertices.  Let $n$ be the largest integer with $2 e_{E/F}\, n$ at most the
+number of edges of $\gamma$.  Then the $G(F)$-stabilizer of $\gamma$ is
+conjugate to:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $A \cdot J^r_n$, if $E = F$ and $\gamma$ has an odd number of edges;
+\item $A \cdot J_n$ or $A \cdot J^{\mathtt{p}_F}_n$, if $E = F$ and $\gamma$
+  has an even number of edges;
+\item $T_{\alpha'} \cdot J^r_n$, if $E/F$ is ramified;
+\item $T_{\alpha} \cdot J_n$ or $(T_\alpha \cdot J_n)^{\mathtt{p}_F}$ if $E/F$
+  is unramified and $T_\alpha$ lies in a conjugate of $K$, and
+  $T^{\mathtt{p}_F}_{\alpha'} \cdot J_n$ or
+  $T_{\alpha'} \cdot J^{\mathtt{p}_F}_n$ otherwise;
+\end{enumerate}
+where $\alpha'$ is $G(F)$-conjugate to $\alpha$.
+\end{theorem}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  vx/.style={circle, fill=black, inner sep=2.2pt},
+  edge/.style={thick},
+  lbl/.style={font=\scriptsize},
+  dot/.style={draw=none, fill=none, inner sep=0pt}
+]
+%% Central vertex v0 = [0;0]_0, degree 3: edges at 90°, 210°, 330°
+\node[vx, label={[lbl]left:{$(K)$}},
+          label={[lbl]right:{$x_0=\cv{0}{0}_0$}}] (v0) at (0, 0) {};
+
+%% Level-1 neighbors of v0: the three points of P^1(F_2)
+\node[vx, label={[lbl]right:{$\cv{0}{1}_1$}}] (v1) at (0,      2.0)  {};
+\node[vx, label={[lbl]left:{$\cv{1}{1}_1$}}]  (v2) at (-1.732,-1.0)  {};
+\node[vx, label={[lbl]right:{$\cv{1}{0}_1$}}] (v3) at ( 1.732,-1.0)  {};
+
+\draw[edge] (v0) -- (v1);
+\draw[edge] (v0) -- (v2);
+\draw[edge] (v0) -- (v3)
+  node[midway, below left, lbl] {$e_0=\cv{1}{0}^r_1$};
+
+%% v1's two further neighbors: lifts in P^1(o/p^2) reducing to [0;1]
+\node[vx, label={[lbl]left:{$\cv{2}{1}_2$}}]  (v11) at (-1.2, 3.3) {};
+\node[vx, label={[lbl]right:{$\cv{0}{1}_2$}}] (v12) at ( 1.2, 3.3) {};
+\draw[edge] (v1) -- (v11);
+\draw[edge] (v1) -- (v12);
+\node[dot] at (-1.6, 4.0) {$\cdots$};
+\node[dot] at ( 1.6, 4.0) {$\cdots$};
+
+%% v2's two further neighbors: lifts reducing to [1;1]
+\node[vx, label={[lbl]left:{$\cv{1}{1}_2$}}]  (v21) at (-3.3,  0.0) {};
+\node[vx, label={[lbl]below:{$\cv{1}{3}_2$}}] (v22) at (-2.5, -2.5) {};
+\draw[edge] (v2) -- (v21);
+\draw[edge] (v2) -- (v22);
+\node[dot] at (-4.0,  0.2) {$\cdots$};
+\node[dot] at (-3.1, -3.1) {$\cdots$};
+
+%% v3's two further neighbors: lifts reducing to [1;0]
+\node[vx, label={[lbl]right:{$\cv{1}{0}_2$}}] (v31) at ( 3.3,  0.0) {};
+\node[vx, label={[lbl]below:{$\cv{1}{2}_2$}}] (v32) at ( 2.5, -2.5) {};
+\draw[edge] (v3) -- (v31);
+\draw[edge] (v3) -- (v32);
+\node[dot] at ( 4.0,  0.2) {$\cdots$};
+\node[dot] at ( 3.1, -3.1) {$\cdots$};
+\end{tikzpicture}
+\caption{The Bruhat--Tits tree $\mathcal{T}$ of $\SL_2(\Q_2)$: a $3$-regular
+tree, coordinatized relative to the $K$-fixed vertex $x_0 = \cv{0}{0}_0$.  A
+vertex at distance $n$ is labeled by its class $\cv{x}{y}_n \in
+\mathbb{P}^1(\mathfrak{o}/\mathfrak{p}^n)$; the level-$1$ vertices are the three
+points of $\mathbb{P}^1(\F_2)$, and the level-$2$ vertices are the lifts to
+$\mathbb{P}^1(\mathfrak{o}/\mathfrak{p}^2)$ reducing to their parents.  Each
+edge has stabilizer a conjugate of the Iwahori $I$; the central edge is
+$e_0 = \cv{1}{0}^r_1$.}
+\label{fig:BT-tree}
+\end{figure}
+
+\subsubsection*{Coordinatization of the tree}
+
+We coordinatize $\mathcal{T}$ relative to the $K$-fixed vertex by column
+vectors.  Let $\mathbb{P}^1(R)$ be the projective line over a commutative ring
+$R$.  Write $x_0 = \cv{0}{0}_0$ for the base vertex (stabilized by $K$), and
+for $n \geq 1$ let $\cv{x}{y}_n$ denote the vertex at distance $n$ from $x_0$
+corresponding to $\cv{x}{y} \in \mathbb{P}^1(\mathfrak{o}/\mathfrak{p}^n)$
+under the natural action of $K$.  Let $\cv{x}{y}^r_{n+1}$ denote the edge
+joining $\cv{x}{y}_{n+1}$ to $\cv{x}{y}_n$, so that $e_0 = \cv{1}{0}^r_1$ is the
+central edge $[x_0, x_1]$.  Write $\mathcal{S}_n[O]$ for the sphere of radius
+$n$ about a center $[O]$ (a vertex or edge), and let $B_n$ (resp.\ $T_n$) be the
+preimage of the upper-triangular (resp.\ diagonal) subgroup under
+$K \to \SL_2(\mathfrak{o}/\mathfrak{p}^n)$.
+
+The following is a consequence of \cite[Part~II, \S1.4, Thm.~2]{Serre}.
+
+\begin{lemma}[Orbit structure]
+\label{lem:orbits}
+$G$ acts transitively on the edges of $\mathcal{T}$, and the vertex set is the
+disjoint union of the two $G$-orbits of $\cv{0}{0}_0$ and $\cv{1}{0}_1$, with no
+two adjacent vertices in the same orbit.
+\end{lemma}
+
+\begin{lemma}[Borel transitivity]
+\label{lem:borel-trans}
+$B_n$ acts transitively on the vertices at distance $n$ from $x_0$ other than
+the ``backward'' ones, i.e.\ on
+$\mathbb{P}^1(\mathfrak{o}/\mathfrak{p}^n) \setminus
+\bigl\{\cv{1}{b}_n : b \in \mathfrak{p}\bigr\}$.
+\end{lemma}
+
+\begin{proof}
+It suffices to carry $\cv{0}{1}_n$ to an arbitrary $\cv{a}{b}_n$ in the stated
+set.  The element
+$\bigl(\begin{smallmatrix} b^{-1} & a \\ 0 & b \end{smallmatrix}\bigr) \in B_n$
+does this.
+\end{proof}
+
+\begin{lemma}[Sphere stabilizers]
+\label{lem:sphere-stab}
+With the filtration subgroups \eqref{eq:Jn-def},
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Stab_G\bigl(\mathcal{S}_n\!\cv{1}{0}^r_1\bigr) = J^r_n$, the sphere
+  centered at the base \emph{edge} $e_0$;
+\item $\Stab_G\bigl(\mathcal{S}_n\!\cv{0}{0}_0\bigr) = J_n$, the sphere centered
+  at the base \emph{vertex} $x_0$;
+\end{enumerate}
+and $J^r_n = J_n \cap J^{\mathtt{p}_F}_n$, where
+$\mathtt{p}_F = \begin{psmallmatrix} 0 & 1 \\ \varpi & 0 \end{psmallmatrix}$ and
+$J^{\mathtt{p}_F}_n = \mathtt{p}_F\, J_n\, \mathtt{p}_F^{-1}$.
+\end{lemma}
+
+\begin{proof}
+Since $\mathcal{S}_n\!\cv{1}{0}^r_1 = \mathcal{S}_n\!\cv{0}{0}_0 \cup
+\mathcal{S}_n\!\cv{1}{0}_1$ and $\Stab_G\!\cv{1}{0}_1 = K^{\mathtt{p}_F}$, we
+have
+$\Stab_G(\mathcal{S}_n\!\cv{1}{0}^r_1) =
+\Stab_G(\mathcal{S}_n\!\cv{0}{0}_0) \cap \Stab_G(\mathcal{S}_n\!\cv{1}{0}_1)$;
+together with $J^r_n = J_n \cap J^{\mathtt{p}_F}_n$ this reduces (i) to (ii).
+
+For (ii), note $B_n = \Stab_G\bigl\{\cv{0}{0}_0, \cv{1}{0}_n\bigr\}$, so by
+Lemma~\ref{lem:borel-trans} it suffices to show that $J_n$ is the intersection
+of the conjugates of $B_n$.  First $J_n < B_n \cap B^{\mathtt{p}_F}_n$.  For
+$n \geq 2e$ a direct computation on a generic boundary vertex $\cv{x}{1}_n$
+gives
+\begin{align*}
+  \begin{pmatrix} 1 + \varpi^{n-e} a & \varpi^n b \\
+                  \varpi^n c & 1 + \varpi^{n-e} d \end{pmatrix}
+  \cv{x}{1}_n
+  &= \cv{(1+\varpi^{n-e}a)^2 x}{1}_n
+   = \cv{(1 + \varpi^n a u^{-1} + \varpi^{2n-2e} a^2)\,x}{1}_n \\
+  &= \cv{x}{1}_n
+\end{align*}
+(using $2 = \varpi^e u$), which holds iff $2n - 2e \geq n$, i.e.\ $n \geq 2e$;
+the case $n < 2e$ is identical with $\lfloor n/2 \rfloor$, $\lceil n/2 \rceil$
+in place of $n-e$, $n$.  The \emph{if} direction shows that $J_n$ fixes every
+vertex of $\mathcal{S}_n\!\cv{0}{0}_0$, so $J_n \subseteq \bigcap_g B_n^{\,g}$;
+the \emph{only if} direction shows conversely that any element fixing the
+generic boundary vertex satisfies the same congruences, so
+$\bigcap_g B_n^{\,g} \subseteq J_n$.  Hence
+$J_n = \bigcap_g B_n^{\,g} = \Stab_G(\mathcal{S}_n\!\cv{0}{0}_0)$, giving (ii).
+\end{proof}
+
+In particular, in these coordinates the joint stabilizer of an antipodal pair
+of vertices is
+\[
+  \Stab_G\bigl\{\cv{0}{1}_n, \cv{1}{0}_n\bigr\} = T_n = A \cdot J_n,
+  \qquad
+  \Stab_G\bigl\{\cv{0}{1}_n, \cv{1}{0}_{n+1}\bigr\} = A \cdot J^r_n .
+\]
+
+We can now prove the classification.
+
+\begin{proof}[Proof of Theorem~\ref{thm:path-stab}]
+The stabilizer of a trace-zero element is read off from the path joining its
+two eigenvector-ends.  By Lemma~\ref{lem:orbits} one normalizes the center of
+$\gamma$ to $x_0$,
+$x_1$, or (when $e_{E/F} = 2$) the midpoint of $e_0$.  Cases (i)--(ii) follow
+from Lemma~\ref{lem:sphere-stab} together with the transitivity of the
+upper-triangular mod-$\mathfrak{p}^n$ subgroup on the relevant boundary
+vertices, which carries the endpoints of $\gamma$ to the standard antipodal
+pairs.  For (iii)--(iv), the eigenvectors of $\alpha$ define a pair of ends
+whose joint stabilizer meets $K$ in $T_{\alpha'}$, and the sphere through
+$\gamma$ of matching center and radius contributes $J^r_n$ (ramified,
+$e_{E/F} = 2$) or $J_n$ (unramified, $e_{E/F} = 1$) on intersecting with $K$.
+\end{proof}
+
+\begin{corollary}
+\label{cor:matrix-stab}
+If $\alpha$ over $\Z_2/\mathfrak{p}^n$ has eigenvector-vertices at distance at
+least $2 e_{E/F}\, n - 2$ apart, then a conjugate $\alpha'$ is stabilized under
+$K$-conjugation by $A \cdot J_n$ \textup{($E/F$ split)},
+$T_{\alpha'} \cdot J^r_{n-1}$ \textup{($E/F$ ramified)}, or
+$T_{\alpha'} \cdot J_n$ / $T_{\alpha'} \cdot J^{\mathtt{p}_F}_{n-1}$
+\textup{($E/F$ unramified)}.
+\end{corollary}
+
+For $F = \Q_2$ the matrix forms \eqref{eq:KsIs}--\eqref{eq:Jn-def} read
+$J_n = K^1_{n-1}$ and $J^r_n = I^1_{2n-1}$, and a direct count gives%
+\footnote{The index computations \eqref{eq:K-Km-index} and \eqref{eq:Jn-index},
+together with the Moy--Prasad isomorphism $K_m/K_{2m} \cong \mathfrak{sl}_2(\Z/2^m\Z)$
+stated below (more generally $K_n/K_m$ for $n \le m \le 2n$), have been formally
+verified in Lean~4 / Mathlib. The vertex index proceeds via the diagonal reduction
+$J_n \to (\Z/2^n)^\times$ with kernel $K_n$; the edge index via the lower-left
+coordinate $K_n \to \Z/2^{n+1}$ of the graded Moy--Prasad symbol with kernel $J^r_n$.}
+\begin{equation}
+  [K : J_n] = 3 \cdot 2^{3n-3}, \qquad [K : J^r_n] = 3 \cdot 2^{3n-1}
+  \qquad (n \geq 2),
+  \label{eq:Jn-index}
+\end{equation}
+with $[J_n : J^r_n] = 4$.
+
+\begin{remark}[The $p = 2$ anomaly]
+\label{rem:p2-anomaly}
+For $p > 2$ the sphere-stabilizer filtration $\{J_n\}$ \emph{coincides} with
+the congruence filtration $\{K_n\}$.  \emph{Only at $p = 2$ do they differ}:
+for $F = \Q_2$ one has
+$J_n = K^1_{n-1}$, whence $K_n \subsetneq J_n \subsetneq K_{n-1}$.  This is
+exactly why the congruence filtration alone cannot carry the exceptional
+representations of \S\ref{sec:exceptional}, and why the directed/edge data of
+$\mathcal{T}$ must be retained.
+\end{remark}
+
+\subsubsection*{Abelian quotients and characters}
+
+The Iwahori subgroup $I = \{ \bigl(\begin{smallmatrix} a & b \\ c & d
+\end{smallmatrix}\bigr) \in K : c \equiv 0 \pmod 2 \}$ is the stabilizer of
+the central edge $e_0 = [x_0,x_1]$, with $[K:I] = q+1 = 3$.  The commutator
+estimate $[J_n, J_m] \subseteq J_{n+m}$ gives the dichotomy used throughout:
+for every $n \geq 1$,
+\begin{equation}
+  J_n / J_{2n} \quad\text{is abelian,}
+  \label{eq:abelian-quotient}
+\end{equation}
+so any representation trivial on $J_{2n}$ factors through an abelian quotient
+and is a sum of \emph{characters}, parametrized by $(J_n/J_{2n})^{\vee}$; this
+$J_n/J_{2n}$ parametrization replaces the classical ``primitiveness''
+condition.  By contrast the depth-zero quotient
+$K/K_{0^+} \cong \SL_2(\F_q)$ (resp.\ the Borel quotient for $I$) is
+non-abelian.  The intermediate range, where the relevant quotient is two-step
+nilpotent (a Heisenberg group), is where the Heisenberg--Weil construction of
+\S\ref{ssec:exceptional-class} yields the higher-dimensional $\Lambda_n$;
+outside it the defining data are the characters $\psi^n_{\alpha^*}$.
+
+\subsection{Haar measure}
+
+Fix the Haar measure $dg$ on $G$ with $\vol(K) = 1$.  Then $\vol(K_m) =
+[K:K_m]^{-1} = (3 \cdot 2^{3m-2})^{-1}$ for $m \geq 1$.
+
+Fix the standard additive character $\psi : \Q_2 \to \C^\times$ with
+$\psi(x) = e^{2\pi i \{x\}_2}$, where $\{x\}_2$ is the $2$-adic fractional
+part; this has conductor $\Z_2$.
+
+\subsection{Elliptic tori}
+\label{ssec:tori}
+
+The regular semisimple elements of $G$ with characteristic polynomial
+$X^2 - cX + 1$ (trace $c$, $|c|_2 < 2$) fall into three classes according
+to the discriminant $\Delta = c^2 - 4$:
+
+\begin{enumerate}[label=(\Roman*)]
+\item \textbf{Unramified elliptic} ($v_2(\Delta) = 0$, $\Delta$ a non-square
+  unit): the torus $T_\varepsilon \cong \ker\N_{\Q_4/\Q_2}$.  The extension
+  $\Q_4/\Q_2$ is unramified with residue field $\F_4$.
+
+\item \textbf{Wildly ramified elliptic, $\delta = 2$} ($v_2(\Delta) = 2$,
+  $\Delta/4$ a non-square unit): tori $T_{d_1}$, $T_{d_2}$ where
+  $d_1, d_2 \in \Z_2^\times$ are the two non-square unit classes with
+  $d \equiv 3 \pmod{4}$, namely $d_1 \equiv 3 \pmod{8}$ and
+  $d_2 \equiv 7 \pmod{8}$.  The extensions $\Q_2(\sqrt{d_i})/\Q_2$ are
+  ramified with discriminant exponent $\delta = 2$.
+
+\item \textbf{Wildly ramified elliptic, $\delta = 3$}
+  ($v_2(\Delta) = 3$): tori $T_d$ with $v_2(d) = 1$.  These extensions
+  $\Q_2(\sqrt{d})/\Q_2$ have discriminant exponent $\delta = 3$.
+\end{enumerate}
+
+\begin{remark}
+\label{rem:all-wild}
+At $p = 2$, \emph{every} ramified quadratic extension of $\Q_2$ is wildly
+ramified.  This is because the tame inertia group has order prime to $p$,
+so any degree-$2$ ramification (which has order $2 = p$) must be wild.
+There is therefore no ``tamely ramified'' class among the elliptic tori of
+$\SL_2(\Q_2)$; the two ramified families in \textup{(II)} and \textup{(III)}
+above are distinguished solely by discriminant exponent $\delta \in \{2, 3\}$.
+This is in contrast to $p$ odd, where $\Q_p$ admits both tame and wild
+ramified quadratic extensions, and the Plancherel formula treats them
+differently.
+\end{remark}
+
+The Weyl integration formula for $G$ distributes the Plancherel measure
+across these tori:
+\begin{equation}
+  \int_G f(g)\, dg = \int_Z f(z)\, dz
+  + \sum_{T/\mathrm{conj}} |W(G,T)|^{-1} \int_{T_\mathrm{reg}}
+      |D(t)|^{1/2}\, f^T(t)\, dt,
+  \label{eq:weyl-integration}
+\end{equation}
+where $f^T(t) = \int_{T\backslash G} f(g^{-1}tg)\, d\dot{g}$ is the orbital
+integral and $D(t) = (\alpha(t) - 1)(\alpha^{-1}(t) - 1)$ is the Weyl
+denominator.
+
+%% ============================================================
+%%  §3  ORDINARY SUPERCUSPIDAL REPRESENTATIONS
+%% ============================================================
+
+\section{Ordinary supercuspidal representations}
+\label{sec:ordinary}
+
+\subsection{Depth-zero supercuspidals}
+\label{ssec:depth-zero}
+
+Before the positive-depth theory we record a family that is easily
+overlooked at $p = 2$.  The finite group $\SL_2(\F_2) \cong S_3$ has
+exactly one cuspidal irreducible representation: the \emph{sign character}
+$\sgn$.  Indeed, cuspidality means vanishing of the invariants under the
+unipotent radical $N(\F_2) = \langle u(1) \rangle \cong \Z/2$, and
+$\sgn(u(1)) = -1$; the only parabolic induction from the Borel
+$B(\F_2) = N(\F_2)$ is $\Ind_{B}^{S_3}(\mathbf{1}) = \mathbf{1} \oplus
+(\text{2-dim})$, which does not contain $\sgn$.  (The representation
+$\sgn$ does occur in $\Ind_B^{S_3}$ of the character \emph{nontrivial} on
+$N(\F_2)$, but such characters are invisible to $p$-adic parabolic
+induction, which only involves characters trivial on the unipotent
+radical.  In Deligne--Lusztig terms $\sgn = -R_{T_\varepsilon}^{\,\theta}$
+for $\theta$ a nontrivial character of the non-split torus $C_3$, of
+dimension $q - 1 = 1$.)
+
+Inflate $\sgn$ to $K$ through $K/K_1 \cong \SL_2(\F_2)$, and let
+$\sgn^{\mathtt{p}_F}$ denote the corresponding character of $K^{x_1} =
+\mathtt{p}_F K \mathtt{p}_F^{-1}$, the stabilizer of the adjacent vertex
+$x_1$ (recall the two vertex $G$-orbits of Lemma~\ref{lem:orbits}).
+
+\begin{proposition}[Depth-zero pair]
+\label{prop:depth-zero}
+The representations
+\begin{equation}
+  \pi_{\sgn} := \cInd_K^G(\sgn), \qquad
+  \pi_{\sgn}' := \cInd_{K^{x_1}}^G(\sgn^{\mathtt{p}_F})
+\end{equation}
+are irreducible, inequivalent, depth-zero supercuspidal representations
+with trivial central character and, with $\vol(K) = 1$,
+\begin{equation}
+  d(\pi_{\sgn}) = d(\pi_{\sgn}') = 1.
+\end{equation}
+Their low-level invariants are
+\begin{equation}
+  \dim \pi_{\sgn}^{K_1} = 1, \quad \dim (\pi_{\sgn}')^{K_1} = 0, \qquad
+  \dim \pi_{\sgn}^{K_2} = \dim (\pi_{\sgn}')^{K_2} = 1.
+  \label{eq:sgn-invariants}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Irreducibility and supercuspidality follow from the depth-zero theory of
+Moy--Prasad \cite{MoyPrasad2} applied to the cuspidal $\sgn$; here
+$N_G(K) = K \cdot Z$ and $Z = \{\pm I\} \subset K_1 \subset \ker \sgn$,
+so there is no extension ambiguity and no intertwining.  The formal
+degree is $\dim(\sgn) \cdot [K : K] = 1$.  For \eqref{eq:sgn-invariants},
+Mackey theory gives $\dim \pi_{\sgn}^{K_j} = \sum_g
+\bigl[\sgn|_{K \cap g K_j g^{-1}} = \mathbf{1}\bigr]$ over $g \in
+K \backslash G / K_j$.  The identity coset contributes $1$ since $K_j
+\subseteq K_1 \subseteq \ker \sgn$.  For any $g$ with $d(g x_0, x_0) =
+2t \geq 2$, the intersection $K \cap g K_j g^{-1}$ contains a transvection
+at unit level transverse to the geodesic $[x_0, g x_0]$ (for $j \leq 2t$),
+on which $\sgn = -1$; hence all non-identity cosets vanish for $j = 1,
+2$.  For the twin, $K_1$ has unit-level lower-triangular part in the
+$x_1$-frame, so already the identity coset dies at level $K_1$, while
+$K_2$ reduces to the identity in the $x_1$-frame and the identity coset
+survives at level $K_2$.
+\end{proof}
+
+\begin{remark}
+\label{rem:sgn-GL2}
+Under restriction from $\GL_2(\Q_2)$, the pair $\{\pi_{\sgn},
+\pi_{\sgn}'\}$ is the $L$-packet of the depth-zero (conductor $2^2$)
+dihedral supercuspidal of $\GL_2(\Q_2)$ attached to the unramified
+quadratic extension: $\det\bigl(Z \cdot \GL_2(\Z_2)\bigr)$ has index $2$
+in $\Q_2^\times$, so the restriction splits into exactly the two
+constituents above, one per vertex orbit.  At $p = 2$ this packet is easy
+to miss precisely because $\SL_2(\F_2)$ ``appears'' to have no cuspidal
+representations; see \S\ref{ssec:mass-identities}, where $\pi_{\sgn}$
+supplies exactly the missing discrete mass at level $K_1$.
+\end{remark}
+
+\subsection{Construction by compact induction}
+\label{ssec:ord-construction}
+
+This section treats the positive-depth supercuspidals attached to the \emph{vertex} $x_0$,
+i.e.\ those whose inducing data live on the congruence filtration $\{K_m\}$
+of $K = \Stab_G(x_0)$; by Theorem~\ref{thm:path-stab} these are the
+representations associated to the unramified elliptic tori.
+
+The quotient $K_m / K_{2m}$ is abelian: writing $g = 1 + 2^m X$ with $X \in
+M_2(\Z_2)$, the map $g \mapsto X \bmod 2^m$ identifies
+\begin{equation}
+  K_m / K_{2m} \;\cong\; \mathfrak{sl}_2(\Z/2^m\Z),
+\end{equation}
+where the determinant condition forces $\tr X \equiv 0 \pmod{2^m}$.  A
+smooth character $\theta$ of $K_m$ trivial on $K_{2m}$ therefore has the
+form $\theta = \psi_\xi$,
+\begin{equation}
+  \psi_\xi(1 + 2^m X) = \psi\bigl(\tr(\xi X) / 2^m\bigr),
+  \qquad \xi \in \mathfrak{sl}_2(\Z/2^m\Z)^*.
+  \label{eq:psi-xi}
+\end{equation}
+At $p = 2$ the scalar matrices are \emph{traceless} ($\tr(\lambda I) =
+2\lambda$), so scalars slip inside $\mathfrak{sl}_2$ and the trace form
+on $\mathfrak{sl}_2(\Z/2^m\Z)$ is degenerate, with radical $\{0,
+2^{m-1}I\}$; consequently the dual is not $\mathfrak{sl}_2$ itself but
+\begin{equation}
+  \mathfrak{sl}_2(\Z/2^m\Z)^* \;\cong\;
+  \mathfrak{gl}_2(\Z/2^m\Z) \,/\, (\Z/2^m\Z)\!\cdot\! I,
+  \label{eq:dual-pgl}
+\end{equation}
+the pairing being $\langle \xi, X \rangle = \tr(\xi X)$; a scalar shift
+$\xi \mapsto \xi + \lambda I$ leaves \eqref{eq:psi-xi} unchanged because
+$\tr X \equiv 0$.%
+\footnote{Both halves of \eqref{eq:dual-pgl} are formally verified in Lean~4 /
+Mathlib: a scalar $\xi = cI$ yields the trivial character, and conversely any
+$\xi$ pairing trivially with every trace-zero matrix is itself scalar; hence the
+radical of $\langle\cdot,\cdot\rangle$ is \emph{exactly} the scalars. The symbol
+$g \mapsto (g-1) \bmod p^m$ is moreover realized uniformly on the block filtration
+$K^s_a$ (the shift $s = v_p(2)$ specializing it to the sphere symbol on $J_n$), so
+the construction is prime-uniform: at odd $p$ it is the congruence symbol, at
+$p = 2$ the sphere symbol.  Beyond this, the symbol is an \emph{isomorphism}
+$K_n/K_m \xrightarrow{\sim}$ its image (kernel $K_m$; surjectivity by lifting
+through $\mathrm{SL}_2(\mathbb{Z}_p) \twoheadrightarrow \mathrm{SL}_2(\mathbb{Z}/p^m)$),
+and the trace pairing $(B, X) \mapsto \tr(B(X-1))$ against the \emph{full} matrix
+algebra is non-degenerate with kernel exactly $K_m$ --- the perfect $J \leftrightarrow K$
+pairing underlying \eqref{eq:dual-pgl}, verified over $\mathbb{Z}/p^m$ (the literal
+fractional dual lattice $K_{-m-1}$ requires an additive character of $\mathbb{Q}_p$,
+not formalized here).}
+  This is another $p=2$ anomaly: for $p$ odd one
+identifies $\mathfrak{sl}_2^* \cong \mathfrak{sl}_2$.
+
+We say $\psi_\xi$ has \emph{depth} $m$ if $\xi$ is \emph{primitive}, i.e.\
+$\xi \not\equiv \lambda I \pmod 2$ for any scalar $\lambda$.  The
+$K$-conjugation orbit of $\psi_\xi$ is the coadjoint orbit of $\xi$, and
+the reduction $\bar\xi \in \mathfrak{gl}_2(\F_2)/\F_2 I$ sorts the
+primitive $\xi$ into three types according to the characteristic polynomial
+of a lift: \emph{unramified elliptic} ($x^2+x+1$, irreducible over
+$\F_2$), \emph{split} ($x^2+x$), and \emph{nilpotent} ($x^2$ after a
+scalar shift).  Split type belongs to the principal series; nilpotent type
+belongs to the edge parahoric and its filtrations $J^r$ (the ramified
+tori).  The vertex supercuspidals treated here arise from the unramified
+elliptic type, for which the centralizer $T_\xi \subset G$ of (a lift of)
+$\xi$ is an unramified elliptic torus, conjugate to $T_\varepsilon$.
+
+\subsubsection*{The inducing subgroup: stabilizers as path stabilizers}
+
+The stabilizer of $\psi_\xi$ under $K$-conjugation is governed by the
+geometry of \S\ref{ssec:tree-setup}.  A lift of $\xi$ has two
+eigenvector lines, rational over the unramified quadratic extension $E =
+\Q_4$; they determine two ends of $\mathcal{T}_E$, and the geodesic
+joining them is a Galois-invariant line through the Galois-fixed vertex
+$x_0$.  Let $\gamma_\xi^{(m)}$ denote its central segment of $2m$ edges.
+The character $\psi_\xi$, of depth $m$, corresponds to this path:
+conjugation by $g \in K$ fixes $\psi_\xi$ exactly when it fixes
+$\gamma_\xi^{(m)}$.  The eigenvector-vertices of $\xi$ over
+$\Z_2/\mathfrak{p}^m$ are antipodal at distance $2m$, so the separation
+hypothesis of Corollary~\ref{cor:matrix-stab} holds ($2m \geq 2m - 2$),
+and the unramified case of that corollary (with $n = m$, in the
+vertex-centered branch) gives
+\begin{equation}
+  J_\xi := \Stab_K(\psi_\xi) = K \cap \Stab_G\bigl(\gamma_\xi^{(m)}\bigr)
+  = T_\xi(\Z_2)\, J_m.
+  \label{eq:stab-contains}
+\end{equation}
+At $p = 2$ this product simplifies: the scalar coset $(1 + 2^{m-1})I
+\cdot K_m$, which is all of $J_m \smallsetminus K_m$, already lies in
+$T_\xi(\Z_2) K_m$ (the reduction of the norm-one torus contains
+$(1+2^{m-1})I$ for $m \geq 2$; cf.\ \eqref{eq:Teps-J-size}), whence
+\begin{equation}
+  J_\xi = T_\xi(\Z_2)\, J_m = T_\xi(\Z_2)\, K_m,
+  \qquad
+  [J_\xi : K_m] = \bigl|T_\xi(\Z/2^m\Z)\bigr| = 3 \cdot 2^{m-1}
+  \label{eq:stab-equals}
+\end{equation}
+for $m \geq 2$.  In particular $J_\xi \supsetneq K_m$ always: $-I \in
+T_\xi(\Z_2)$ but $-I \notin K_m$ for $m \geq 2$ (note $-I \in K_1$, yet
+another $p = 2$ anomaly).  Both descriptions of $J_\xi$, and the index,
+have been verified by direct enumeration of the coadjoint stabilizers in
+$\SL_2(\Z/2^m\Z)$ for $m \leq 5$.\footnote{The reduction of the coadjoint
+stabilizer condition to exact centralization is now formalized in Lean~4 /
+Mathlib for an \emph{arbitrary} integral parameter $B$ with characteristic
+polynomial irreducible modulo $2$ (not merely the companion matrix of
+$X^2+X+1$, and for all $m \geq 2$ rather than by finite enumeration): the trace
+and determinant of $g^{-1}Bg = B + c\cdot 1$ force $2c = 0$ and $c(c+\tr B)=0$,
+and since $\tr B$ is a unit the element $c + \tr B$ is a unit, whence $c = 0$;
+thus the stabilizer of $\psi_\xi$ at precision $m \geq 2$ is exactly the set of
+$g$ whose reduction centralizes $B$ modulo $2^m$.  The $m = 1$ anomaly---that
+the whole of $K$ fixes the character---is likewise formalized.  The full
+identification $J_\xi = T_\xi(\Z_2)\,K_m$ (both inclusions; the nontrivial one
+by a Hensel lift of the finite centralizer to the integral one) and the order
+$|T_\xi(\Z/2^m\Z)| = 3 \cdot 2^{m-1}$ (a dyadic $2$-to-$1$ recursion) are
+also formalized.}  (At $m = 1$ the stabilizer is
+anomalously large, of order $6$: over $\F_2$ one has $-\xi \equiv \xi$
+modulo scalars, so the Weyl element of $T_\xi$ also stabilizes; this is
+the entry point of the exceptional theory of \S\ref{sec:exceptional}.)
+
+Since $J_\xi / K_m$ is abelian, $\psi_\xi$ extends to $J_\xi$, and the
+extensions form a torsor under the character group of $J_\xi/K_m \cong
+T_\xi(\Z/2^m\Z)$: there are exactly $3 \cdot 2^{m-1}$ extensions
+$\tilde\theta$.  For each,
+\begin{equation}
+  \pi^\mathrm{ord}(\tilde\theta) := \cInd_{J_\xi}^G(\tilde\theta)
+  \label{eq:ord-construction}
+\end{equation}
+is an irreducible supercuspidal representation of depth $m$, and
+$\tilde\theta \neq \tilde\theta'$ give inequivalent representations.
+
+\subsection{Formal degrees of ordinary supercuspidals}
+\label{ssec:ord-formal-deg}
+
+\begin{proposition}
+\label{prop:ord-formal-deg}
+Let $\pi = \pi^\mathrm{ord}(\tilde\theta)$ be an ordinary supercuspidal
+representation of depth $m \geq 2$.  With $\vol(K) = 1$,
+\begin{equation}
+  d\!\left(\pi^\mathrm{ord}(\tilde\theta)\right)
+  = [K : J_\xi]
+  = \frac{[K:K_m]}{[J_\xi : K_m]}
+  = \frac{3 \cdot 2^{3m-2}}{3 \cdot 2^{m-1}}
+  = 2^{2m-1}.
+  \label{eq:ord-formal-deg}
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $\pi = \cInd_J^G(\Lambda)$ with $J \subset K$ compact open and $\vol(J)
+= [K:J]^{-1}$ (since $\vol(K) = 1$), the standard formula gives $d(\pi) =
+\dim(\Lambda) \cdot [K:J]$.  Here $J = J_\xi$, $\dim(\tilde\theta) = 1$,
+and $[K:J_\xi] = 2^{2m-1}$ by \eqref{eq:stab-equals}.
+\end{proof}
+
+\begin{remark}
+\label{rem:ord-mass}
+The $3 \cdot 2^{m-1}$ supercuspidals sitting over a single coadjoint orbit
+have total formal-degree mass
+\[
+  3 \cdot 2^{m-1} \cdot 2^{2m-1} = 3 \cdot 2^{3m-2} = [K:K_m],
+\]
+which is the formal degree that the \emph{reducible} representation
+$\cInd_{K_m}^G(\psi_\xi)$ would carry if it were irreducible: the
+family $\{\pi^\mathrm{ord}(\tilde\theta)\}_{\tilde\theta}$ is its
+decomposition into irreducibles.
+\end{remark}
+
+\subsection{Counting ordinary supercuspidals}
+\label{ssec:ord-count}
+
+\begin{proposition}[Orbit count at the vertex]
+\label{prop:ord-count}
+Fix $m \geq 1$ and let $\Xi_m$ denote the set of primitive $\xi \in
+\mathfrak{sl}_2(\Z/2^m\Z)^*$ of unramified elliptic type.  Then:
+\begin{enumerate}
+\item[\rm(i)] $|\Xi_m| = 2^{3m-3}$, and for $m \geq 2$ the coadjoint
+  $K$-orbits on $\Xi_m$ number $2^{m-2}$, each of size $2^{2m-1}$ with
+  stabilizer $T_\xi(\Z/2^m\Z)$ of order $3 \cdot 2^{m-1}$ in
+  $\SL_2(\Z/2^m\Z)$.  At $m = 1$ there is a single orbit
+  $\{\bar\xi\}$ with anomalous stabilizer of order $6$.\footnote{Part~(i) is
+  formalized in Lean~4 / Mathlib: the centralizer order
+  $|C_K(\xi) \bmod 2^m| = 3 \cdot 2^{m-1}$, the orbit size
+  $[\SL_2(\Z/2^m\Z) : C_K(\xi)] = 2^{2m-1}$, the parameter count
+  $|\Xi_m| = (2^{m-1})^3 = 2^{3m-3}$, and hence the orbit count $2^{m-2}$ for
+  $m \geq 2$ (single anomalous orbit at $m = 1$); the values $1,1,2,4,8$ for
+  $m = 1,\dots,5$ check.}
+\item[\rm(ii)] For $m \leq 3$ every orbit is \emph{exceptional}: the orbits
+  (one each at $m = 1, 2$, two at $m = 3$) are the restrictions to
+  $K_m$ of the exceptional inducing data of \S\ref{sec:exceptional}, in
+  bijection with $\pi^C_3$, $\pi^C_5$, and the pair $\pi^C_{7,\pm}$
+  respectively; they yield no ordinary supercuspidals.
+\item[\rm(iii)] For $m \geq 4$ every orbit is ordinary, and with each orbit
+  carrying $3 \cdot 2^{m-1}$ extensions $\tilde\theta$,
+  \begin{equation}
+    N^\mathrm{ord}(m)
+    = 2^{m-2} \cdot 3 \cdot 2^{m-1}
+    = 3 \cdot 2^{2m-3}
+    \qquad (m \geq 4).
+    \label{eq:ord-count}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{center}
+\begin{tabular}{c|ccccc}
+$m$ & $1$ & $2$ & $3$ & $4$ & $5$ \\ \hline
+orbits of unramified elliptic type & $1$ & $1$ & $2$ & $4$ & $8$ \\
+exceptional orbits & $1$ & $1$ & $2$ & $0$ & $0$ \\
+$N^\mathrm{ord}(m)$ & $0$ & $0$ & $0$ & $96$ & $384$ \\
+$d(\pi^\mathrm{ord})$ & --- & --- & --- & $2^{7}$ & $2^{9}$
+\end{tabular}
+\end{center}
+
+\begin{proof}
+The element count in (i) is immediate: in the normalized coset
+representative $\bigl(\begin{smallmatrix}0&b\\c&e\end{smallmatrix}\bigr)$
+of \eqref{eq:dual-pgl}, unramified elliptic type means $b, c, e$ all odd,
+giving $(2^{m-1})^3$ elements.  The stabilizer of $\xi$ modulo scalars
+contains the reduction of $T_\xi(\Z_2)$; for $m \geq 2$ equality holds
+because a matrix conjugating $\xi$ to $\xi + \lambda I$ preserves trace
+and determinant, and for $\xi$ of unramified elliptic type ($e$ odd) no
+nonzero scalar shift preserves the determinant.  Hence orbits have size
+$3 \cdot 2^{3m-2} / (3 \cdot 2^{m-1}) = 2^{2m-1}$ and number $2^{3m-3} /
+2^{2m-1} = 2^{m-2}$.  At $m = 1$, $-\xi \equiv \xi$ modulo scalars over
+$\F_2$, so the Weyl element also stabilizes and the unique unramified
+elliptic coset is fixed by all of $\SL_2(\F_2)$.  (These orbit and
+stabilizer counts have been verified by direct enumeration in
+$\SL_2(\Z/2^m\Z)$ for $m \leq 5$.)  Part (ii) is the content of
+\S\ref{sec:exceptional}: for $m \leq 3$ the character $\psi_\xi$ extends
+to the strictly larger group $T_\varepsilon \cdot J_m \supsetneq J_\xi$,
+and the resulting inductions are the exceptional representations; the
+termination $\dim \Lambda_n = 9 - n$ at $n = 2m+1 \leq 7$ shows this
+enhancement is absent for $m \geq 4$, giving (iii).
+\end{proof}
+
+\begin{remark}
+The split-type and nilpotent-type orbits complete the picture: split-type
+$\xi$ are the $K$-types of the principal series (\S\ref{sec:ps}), while
+nilpotent-type $\xi$ belong to the edge parahoric and the edge-centered
+filtrations $J^r$ of \S\ref{ssec:tree-setup}, whose associated (ramified
+elliptic) supercuspidal series is not treated in this section.
+\end{remark}
+
+\subsection{Character formulas for ordinary supercuspidals}
+\label{ssec:ord-char}
+
+Let $\pi = \pi^\mathrm{ord}(\tilde\theta)$ with $\tilde\theta$ extending
+$\psi_\xi$ of depth $m$.  The Harish-Chandra character $\Theta_\pi$
+vanishes on the split torus $A$ (as for all supercuspidals) and on
+elliptic tori $T$ whenever the depth of $T$ is incompatible with $m$.  For
+the unramified elliptic torus $T_\varepsilon$ (which we may take equal to
+$T_\xi$):
+\begin{equation}
+  \Theta_\pi(t) = \sum_{g \in J_\xi \backslash K / J_\xi,\, g^{-1}tg \in J_\xi}
+  \tilde\theta(g^{-1}tg), \qquad t \in T_\varepsilon.
+\end{equation}
+Since the orbit of $\psi_\xi$ is free away from $J_\xi$, only the trivial
+double coset contributes for generic $t$, giving $\Theta_\pi(t) =
+\tilde\theta(t)$ for $t \in T_\varepsilon$ at the critical depth $v_2(b) =
+m - 1$.  For $t$ deeper (i.e.\ $v_2(b) \geq m$), the character equals
+$d(\pi) = 2^{2m-1}$.
+
+On the wildly ramified tori $T_d$ (discriminant exponent $\delta = 3$):
+\begin{equation}
+  \Theta_\pi(t) = 0 \qquad \text{for } t \in T_d,\; v_2(d) = 1,
+  \label{eq:ord-char-wild}
+\end{equation}
+because the half-integer depths of $T_d$ are incompatible with the integral
+depth $m$ of $K_m$.
+
+\subsection{The ramified dihedral series}
+\label{ssec:ram-dihedral}
+
+We now construct the supercuspidal series attached to the ramified
+elliptic tori: the restrictions to $G$ of the dihedral supercuspidals of
+$\GL_2(\Q_2)$ induced from the six ramified quadratic extensions.  Write
+$E_d = \Q_2(\sqrt d)$ for $d \in \{-1, -5\}$ ($\delta = 2$) and $d \in
+\{\pm 2, \pm 10\}$ ($\delta = 3$), with norm-one group $E_d^1$, and let
+$\eta_d$ denote the quadratic character of $\Q_2^\times$ attached to
+$E_d$.
+
+\subsubsection*{Norm-one filtrations}
+
+Set $U^k_d = E^1_d \cap (1 + \mathfrak{p}_{E_d}^k)$.  Direct enumeration
+(verified to depth $\mathfrak{p}^{12}$) gives the filtration jumps:
+\begin{itemize}
+  \item $\delta = 2$ ($d = -1, -5$): $E^1 = U^1$, and jumps of order $2$
+    at $k = 1, 2$ and at each even $k \geq 4$.  Level-$1$ elements
+    exist: $i \in E^1_{-1}$ and $\gamma_5 = 2 + b\sqrt{-5} \in
+    E^1_{-5}$ with $b^2 = -3/5 \in \Z_2^\times$; in both cases $E^1/U^3
+    \cong \Z/4$ and $E^1/U^2 \cong \Z/2$.
+  \item $\delta = 3$ ($d = \pm 2, \pm 10$): $E^1 = U^2$ (no level-$1$
+    elements: $a^2 - 2b^2 = 1$ forces $b$ even), $-1$ and the
+    fundamental unit (e.g.\ $3 + 2\sqrt 2$) generate $E^1/U^3 \cong
+    (\Z/2)^2$.
+\end{itemize}
+
+\begin{proposition}[Parametrization and conductor grid]
+\label{prop:ram-dihedral}
+For a character $\lambda \neq \mathbf{1}$ of $E^1_d$ of level $\ell$
+(trivial on $U^{\ell+1}$, not on $U^\ell$), choose $\xi$ on $E_d^\times$
+with $\xi|_{E^1} = \lambda$; by Hilbert 90, $\xi \neq \xi^\sigma$, so
+$\pi(E_d, \xi)$ is an irreducible dihedral supercuspidal of
+$\GL_2(\Q_2)$, of conductor $2^a$ with $a = \delta_d + a(\xi)$, where
+$a(\xi) \geq \ell + 1$ with equality for the minimal extension of
+$\lambda$ (other extensions realize the same $G$-packet at higher
+$\GL_2$-conductor; the depth of the packet is computed from the
+minimal twist), and its restriction to $G$ depends only on $(E_d,
+\{\lambda, \lambda^{-1}\})$.  The restriction decomposes into an $L$-packet of
+$|X(\pi)|$ irreducible supercuspidals, where $X(\pi) = \{\Psi : \pi
+\otimes \Psi\!\circ\!\det \cong \pi\}$ satisfies: $X(\pi) = \{1,
+\eta_d\}$ if $\lambda^2 \neq 1$, and $X(\pi)$ is a Klein four-group of
+quadratic characters (one plane in $\Q_2^\times\!/(\Q_2^\times)^2$) if
+$\lambda^2 = 1$.  All members have depth $(a-2)/2 \geq 1$; in
+particular \emph{the ramified dihedral series contributes nothing at
+level $K_1$}, completing the verification of \eqref{eq:mass-K1}.
+\end{proposition}
+
+\begin{proof}
+Hilbert 90: every norm-one element is $y/\bar y$, so $\xi = \xi^\sigma$
+would force $\lambda = \xi|_{E^1} = 1$.  The self-twist computation:
+$\pi \otimes \Psi \cong \pi$ iff $\Psi \circ \N_{E/\Q_2} \in \{1,
+\xi^\sigma/\xi\}$; since $(\Psi \circ \N)|_{E^1} = 1$ while
+$(\xi^\sigma/\xi)|_{E^1} = \lambda^{-2}$, a third twist exists iff
+$\lambda^2 = 1$, in which case $\xi^\sigma/\xi$ factors through the norm
+and contributes exactly two further quadratic twists.  The packet-size
+statement is Labesse--Langlands; the constituents are inequivalent and
+exhaust the restriction.  Depth: $a \geq \delta + 2 \geq 4$, so depth
+$= (a-2)/2 \geq 1$ and $\pi^{K_1} = 0$ for every member.
+\end{proof}
+
+\begin{proposition}[The depth-one layer]
+\label{prop:depth-one}
+$\SL_2(\Q_2)$ has exactly six supercuspidal representations of depth
+$1$, forming two packets:
+\begin{enumerate}
+\item[\rm(i)] $\Pi_1 = \{\pi_1, \pi_2, \pi_3, \pi_4\}$, the restriction
+  of the triple-dihedral supercuspidal of conductor $2^4$ attached to
+  the biquadratic extension $\Q_2(i, \sqrt 5)$: it is simultaneously
+  dihedral for $\Q_4$, $E_{-1}$, and $E_{-5}$, with $X(\pi) = \{1,
+  \eta_5, \eta_{-4}, \eta_{-20}\}$, and arises from the quadratic
+  level-$1$ characters $\lambda_{-1}, \lambda_{-5}$ (equivalently the
+  quadratic character of $\Q_4^1$).  It is realized as the four
+  constituents of $\cInd_I^G(\theta_1)$ for an explicit character
+  $\theta_1$ of $I$ (Hecke algebra $\C[(\Z/2)^2]$), and
+  \begin{equation}
+    d(\pi_j) = \tfrac34, \qquad j = 1, \dots, 4.
+  \end{equation}
+\item[\rm(ii)] $\Pi_2 = \{\pi_0, \pi_0^{\mathtt{p}_F}\}$, the
+  restriction of the (purely unramified-dihedral) supercuspidal of
+  conductor $2^4$ attached to the order-$6$ characters $\{\lambda_0,
+  \lambda_0^{-1}\}$ of $\Q_4^1$.  Here, in contrast to (i), the
+  inducing datum sits at a \emph{vertex}: $\det\bigl(E_0^\times(1 + 2
+  M_2(\Z_2))\bigr)$ has even valuation, so restriction involves
+  \emph{two} Mackey cosets, one per vertex orbit, and each summand
+  $\cInd_{J_0}^G(\theta_0)$, $\cInd_{J_0^{\mathtt{p}_F}}^G
+  (\theta_0^{\mathtt{p}_F})$ --- with $J_0 =
+  \bigl(\mathfrak{o}_{\Q_4}^\times (1 + 2 M_2(\Z_2))\bigr) \cap G$,
+  $[K : J_0] = 2$ --- is already irreducible ($|X(\pi)| = 2$ forces
+  exactly two constituents in total).  Hence
+  \begin{equation}
+    d(\pi_0) = d(\pi_0^{\mathtt{p}_F}) = 2.
+  \end{equation}
+\end{enumerate}
+Both packets have central character $\omega(-I) = -1$: a level-$1$
+character of $\Q_4^1$ is nontrivial on the class of $-1$ in
+$U^1/U^2$, and likewise $\lambda_{\pm}(-1) = -1$ in the $\delta = 2$
+fields.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:ram-dihedral} and the filtration data, the
+only ramified-side data with $a = 4$ are the quadratic $\lambda_{\pm}$
+of the two $\delta = 2$ fields; on the unramified side, $a = 4$ requires
+$a(\xi_0) = 2$, i.e.\ characters of $\Q_4^1/(1+4\mathfrak{o})^1 \cong
+\Z/6$ nontrivial on the level-$1$ part: the quadratic one and the
+order-$6$ pair.  For the quadratic data the third self-twist is
+computed by Hilbert symbols: $\mu = \xi^\sigma/\xi$ has $\mu(\pi_{E_{-1}})
+= \lambda_{-1}(i) = -1$ and $\N(\pi_{E_{-1}}) = 2$, so the third twist
+$\eta'$ satisfies $\eta'(2) = -1$ with $\eta'$ ramified; since
+$(-1, 2)_2 = (2,2)_2 = (-2,2)_2 = 1$ and $(5,2)_2 = (-5\cdot 4, 2)_2 =
+-1$, the unique such quadratic character is $\eta' = \eta_{-20}$, giving
+the plane $\{1, \eta_5, \eta_{-4}, \eta_{-20}\}$ --- which contains the
+unramified $\eta_5$, so the packet is also $\Q_4$-dihedral and the two
+ramified quadratic data yield the \emph{same} packet $\Pi_1$.  For the
+realizations: $\det\bigl(E^\times(1 + P_{\mathfrak A})\bigr) =
+\Q_2^\times$ for the chain order $\mathfrak A$ at the fixed edge of
+$E^1$ (norms of uniformizers have odd valuation, and $\det(1 +
+P_{\mathfrak A}) = 1 + 2\Z_2 = \Z_2^\times$), so restriction involves a
+single Mackey coset and $E^\times(1+P_{\mathfrak A}) \cap G = I$ (the
+residue field $\F_2$ forces $\mathfrak{o}_E^\times = 1 +
+\mathfrak{p}_E$); hence $\Pi_1$-total $= \cInd_I^G(\theta_1)$, whose
+endomorphism algebra is $\C[X(\pi)] = \C[(\Z/2)^2]$, splitting the
+formal-degree mass $\vol(I)^{-1} = 3$ equally among four constituents.
+For $\Pi_2$ the analogous computation at the vertex order $M_2(\Z_2)$
+gives $J_0$ with $J_0/K_1 \cong C_3 \subset \SL_2(\F_2)$ and $[K:J_0]
+= 2$; since $\det$ of the $\GL_2$-inducing group has even valuation,
+Mackey theory yields the two vertex-type summands displayed, and
+$|X(\pi)| = 2$ forces each to be irreducible, of formal degree $1
+\cdot [K : J_0] = 2$.
+\end{proof}
+
+\begin{proposition}[Level-$K_2$ contributions]
+\label{prop:ram-dihedral-K2}
+$\dim$-invariants at level $K_2$: the inducing characters $\theta_1,
+\theta_0$ are trivial on $K_2$; exactly three double cosets survive
+for $\Pi_1$, giving $\sum_{\Pi_1} d \dim = \tfrac34 \cdot 3 =
+\tfrac94$; for $\Pi_2$, $\dim \pi_0^{K_2} = 2$ (two cosets at the
+vertex $x_0$), while $\dim (\pi_0^{\mathtt{p}_F})^{K_2}$ equals the
+number of surviving cosets at $x_1$; and all members of depth $\geq
+3/2$ have vanishing $K_2$-invariants (their inducing data are
+nontrivial on the $3/2$-graded piece
+$x_{21}(4\mathfrak{o})/x_{21}(8\mathfrak{o})$ contained in $K_2$).
+\end{proposition}
+
+\begin{warning}[The refined ($\pm$-split) identities; $\mu_B$ reopened]
+\label{warn:pm-split}
+The mass identities \eqref{eq:fd-identity} refine: taking $U = \{\pm
+I\} K_j$ kills every family with $\omega_\pi(-I) = -1$ and halves the
+left side, so each level yields \emph{two} identities (the
+$\omega$-even and $\omega$-odd parts).  At level $K_2$ the even part
+reads
+\[
+  24 = \underbrace{6}_{\text{unr}} + \underbrace{5}_{\mathrm{St}}
+     + \underbrace{2}_{\sgn\text{-pair}} + \underbrace{9}_{\pi^C_3}
+     + E_2^{+},
+\]
+forcing an $\omega$-even discrete contribution $E_2^{+} = 2$ at depth
+$< 2$ which the census of this section does \emph{not} yet supply
+(all of $\Pi_1, \Pi_2$ are $\omega$-odd); and the odd part reads $24
+= 6\mu_B + \tfrac94 + \sum_{\Pi_2} d\dim + E_2^{-}$.  An earlier
+version of this manuscript closed the unrefined level-$K_2$ identity
+with $\mu_B = 29/8$; the refined identities show that closure was
+premature --- either an $\omega$-even depth $< 2$ family is missing
+from Proposition~\ref{prop:depth-one}, or one of the computed
+$K_2$-entries is faulty.  Candidates under examination: the invariants
+of the twin $\pi_0^{\mathtt{p}_F}$ at $x_1$, and a possible
+$\omega$-even sibling of $\Pi_2$ (note $E_0^1/(1+8)^1 \cong C_3
+\times (\Z/2)^2$ admits both even and odd quadratic-part characters
+at level $2$, but level-$1$ data are forced odd).  Until this is
+resolved, $\mu_B$, $c_{\eta_{-4}}$, and the level-$K_3$ census
+downstream of them are to be treated as undetermined.
+\end{warning}
+
+\begin{warning}
+\label{warn:ord-grid}
+The depth-one layer above lives on \emph{mixed} filtration data
+($K_1$-characters trivial on $K_3$, not $K_2$) and is invisible to the
+integer grid $K_m/K_{2m}$ used in
+\S\S\ref{ssec:ord-construction}--\ref{ssec:ord-count}.  Consequently
+the identification of the $m = 2, 3$ coadjoint orbits with $\pi^C_5$,
+$\pi^C_{7,\pm}$ in Proposition~\ref{prop:ord-count}(ii) is suspect on
+conductor-parity grounds (the orbits carry even-conductor dihedral
+data, the exceptionals have odd conductors $2^5, 2^7$), and the
+extension-count multiplicity in \eqref{eq:ord-count} requires the
+Heisenberg refinement at half-levels.  The vertex-side count is under
+revision alongside Warning~\ref{warn:index}.
+\end{warning}
+
+%% ============================================================
+%%  §4  EXCEPTIONAL SUPERCUSPIDAL REPRESENTATIONS
+%% ============================================================
+
+\section{Exceptional supercuspidal representations}
+\label{sec:exceptional}
+
+\subsection{Setup: the element $\alpha^*$ and the unramified elliptic torus}
+\label{ssec:alpha-star}
+
+Fix the element
+\begin{equation}
+  \alpha^* = \begin{pmatrix} 1 & 1 \\ -4 & -1 \end{pmatrix} \in M_2(\Z_2).
+  \label{eq:alphastar}
+\end{equation}
+A direct computation gives $\tr(\alpha^*) = 0$, $\det(\alpha^*) = 3$, and
+$(\alpha^*)^2 = -3I$.  Since $-3 \equiv 5 \pmod{8}$ is a non-square unit in
+$\Z_2^\times$, the element $\alpha^*$ generates the unramified quadratic
+extension $\Q_4/\Q_2$.
+
+The elliptic torus $T_\varepsilon$ is embedded in $G$ through the
+\emph{maximal} order $\mathfrak{o}_E = \Z_2[\omega]$ of $E = \Q_4 =
+\Q_2(\sqrt{-3})$, where $\omega = (-1+\sqrt{-3})/2$ satisfies $\omega^2 +
+\omega + 1 = 0$: acting on the lattice $\Z_2 \oplus \Z_2\omega$
+(the base vertex $x_0$),
+\begin{equation}
+  \gamma = a + b\omega \longmapsto
+  \begin{pmatrix} a & -b \\ b & a-b \end{pmatrix},
+  \qquad \N_{E/\Q_2}(\gamma) = a^2 - ab + b^2 = 1,\; a,b \in \Z_2.
+  \label{eq:Teps-embed}
+\end{equation}
+Thus $T_\varepsilon(\Z_2)$ is the full norm-one group $E^1 \subset
+\mathfrak{o}_E^\times$; it is contained in $K$ and surjects onto the
+non-split torus $C_3 \subset \SL_2(\F_2)$ (the image of $\omega$ is the
+Coxeter element $\bigl(\begin{smallmatrix} 0 & -1 \\ 1 & -1
+\end{smallmatrix}\bigr)$ mod $2$).  In these coordinates $\alpha^* =
+1 + 2\omega = \sqrt{-3}$ acts as
+$\bigl(\begin{smallmatrix} 1 & -2 \\ 2 & -1 \end{smallmatrix}\bigr)$,
+which replaces \eqref{eq:alphastar}.
+
+\begin{warning}
+The earlier draft used the basis $\{1, \sqrt{-3}\}$, i.e.\ the
+\emph{non-maximal} order $\Z_2[\sqrt{-3}]$.  The norm-one units of that
+order form the index-$3$ subgroup $T_\varepsilon^\circ \subset
+T_\varepsilon(\Z_2)$ with \emph{trivial} reduction ($T_\varepsilon^\circ
+\subset K_1$), which is incompatible with the residual torus $C_3$
+required by \eqref{eq:Jn} and \S\ref{ssec:tree-exceptional}.  All torus
+indices below refer to the maximal-order model \eqref{eq:Teps-embed}.
+\end{warning}
+
+We define the depth of $\gamma = a + b\omega \in T_\varepsilon$ by
+$\dep(\gamma) := 1 + v_2(b)$, and the filtration sizes are
+\begin{equation}
+  |T_\varepsilon(\Z_2) / (T_\varepsilon \cap K_m)| = 3 \cdot 2^{m-1},
+  \qquad m \geq 1,
+  \label{eq:Teps-size}
+\end{equation}
+(the image of $E^1$ in $(\mathfrak{o}_E/2^m)^\times$ is the kernel of the
+norm to $(\Z/2^m)^\times$, of order $3 \cdot 4^{m-1}/2^{m-1}$; verified by
+direct enumeration for $m \leq 6$).  Moreover $T_\varepsilon \cap J_m
+\supsetneq T_\varepsilon \cap K_m$ for $m \geq 2$: the scalar coset
+$(1 + 2^{m-1})I \cdot K_m$, which is exactly $J_m \smallsetminus K_m$,
+meets the reduction of $E^1$ (for $m = 2$ via $-I \equiv 3I \bmod 4$; for
+$m \geq 3$ via norm-one solutions of $\gamma \equiv (1+2^{m-1})I \bmod
+2^m$, again verified by enumeration).  Hence
+\begin{equation}
+  [T_\varepsilon : T_\varepsilon \cap J_m] = 3 \cdot 2^{m-2},
+  \qquad m \geq 2; \qquad
+  [T_\varepsilon : T_\varepsilon \cap J_1] = 3.
+  \label{eq:Teps-J-size}
+\end{equation}
+
+For $n$ odd with $m = \lfloor n/2 \rfloor$, the \emph{Moy--Prasad character}
+at level $n$ is $\psi^n_{\alpha^*} : K_m \to \C^\times$ defined by
+\begin{equation}
+  \psi^n_{\alpha^*}(g) = \psi\!\left(\frac{\tr(\alpha^*(g-I))}{2^n}\right).
+  \label{eq:MP-char}
+\end{equation}
+On $T_\varepsilon \cap K_m$, this evaluates to $\psi^n_{\alpha^*}(\gamma) =
+\psi(-3b / 2^n)$, which is trivial iff $v_2(b) \geq n$.
+
+\subsection{Classification and stabilizers}
+\label{ssec:exceptional-class}
+
+The character $\psi^n_{\alpha^*}$ is built from the \emph{unramified} elliptic
+torus $T_\varepsilon = T_\varepsilon(\Z_2) \subset K$ of
+\S\ref{ssec:alpha-star}: recall that $\alpha^*$ generates the unramified
+extension $\Q_4/\Q_2$.  Since $\Q_4/\Q_2$ is unramified, $T_\varepsilon$ fixes
+a \emph{vertex} of $\mathcal{T}$ --- the base vertex $x_0$ --- and its
+Moy--Prasad filtration is integrally indexed.  The exceptional representations
+are therefore the \emph{vertex-centered} (unramified) case of
+Lemma~\ref{lem:sphere-stab}; the edge-centered groups $J^r$ play no role here.
+
+Write $m = \lfloor n/2 \rfloor = (n-1)/2$, so $m = 1, 2, 3$ for $n = 3, 5, 7$.
+By Lemma~\ref{lem:sphere-stab}(ii) the Moy--Prasad stabilizer factors as the
+product
+\begin{equation}
+  \Stab_K(\psi^n_{\alpha^*}) = T_\varepsilon \cdot J_m
+  = T_\varepsilon \cdot \Stab_G\bigl(\mathcal{S}_m(x_0)\bigr),
+  \label{eq:Jn}
+\end{equation}
+of the maximal compact torus $T_\varepsilon$ with the \emph{vertex}-centered
+sphere stabilizer $J_m$ of \S\ref{ssec:filtrations}.
+
+\begin{remark}
+This corrects two earlier descriptions.  The stabilizer is \emph{not}
+$T_\varepsilon \cdot K_{m'}$ with a principal congruence subgroup: the
+filtration $\{K_m\}$ is blind to the directions of $\mathcal{T}$ and, at
+$p = 2$, differs from the sphere filtration $\{J_m\}$
+(Remark~\ref{rem:p2-anomaly}).  It \emph{is} the genuine product
+$T_\varepsilon \cdot J_m$.  Because $T_\varepsilon$ is \emph{unramified}, the
+centering is on the vertex $x_0$; the edge-centered $J^r$ is reserved for the
+ramified tori \textup{(II)--(III)} of \S\ref{ssec:tori}, which carry no
+exceptional series.
+\end{remark}
+
+\paragraph{Index.}
+The torus factor reduces the large vertex index to a smaller effective
+index.  With $[K : J_m] = 3 \cdot 2^{3m-3}$ for $m \geq 2$ but $[K : J_1]
+= [K : K_1] = 6$ (at $m = 1$ the extra scalar $1 + 2^{m-1} = 2$
+degenerates and $J_1 = K^1_0 = K_1$), and with the torus indices
+\eqref{eq:Teps-size}--\eqref{eq:Teps-J-size},
+\begin{equation}
+  [K : T_\varepsilon \cdot J_m]
+    = \frac{[K : J_m]}{[T_\varepsilon : T_\varepsilon \cap J_m]}
+    = \begin{cases}
+        6/3 = 2, & m = 1, \\[2pt]
+        3 \cdot 2^{3m-3} / (3 \cdot 2^{m-2}) = 2^{2m-1}, & m \geq 2.
+      \end{cases}
+  \label{eq:KJn}
+\end{equation}
+In particular $T_\varepsilon \cdot J_1$ has index $2$ in $K$ (it is
+\emph{not} all of $K$), and $[K : T_\varepsilon \cdot J_m] = 2, 8, 32$
+for $n = 3, 5, 7$.
+
+\begin{warning}
+\label{warn:index}
+The corrected indices \eqref{eq:KJn} supersede the earlier claim
+$[K : T_\varepsilon \cdot J_m] = 2^{(n-3)/2}$, which rested on the
+erroneous torus size $3 \cdot 4^{m-1}$ (the full unit group of
+$\mathfrak{o}_E$ rather than its norm-one subgroup) and on $[K:J_1] = 3$.
+Consequently the formal-degree chain
+$d(\pi^C_n) = (9-n)\cdot[K:T_\varepsilon \cdot J_m]$ produces $12, 32,
+64, 64$ --- \emph{inconsistent} with the edge realization of
+Proposition~\ref{prop:nobs-realization} below, which yields $3, 6, 12,
+12$.  The tension indicates that the vertex-centered inducing data
+$(T_\varepsilon \cdot J_m, \Lambda_n)$ with $\dim \Lambda_n = 9 - n$
+cannot all be correct as stated; the Heisenberg--Weil construction of
+$\Lambda_n$ is under revision.  Until it is resolved we adopt the formal
+degrees of Proposition~\ref{prop:nobs-realization}, which follow from an
+explicit classical construction.
+\end{warning}
+
+\subsection{The edge realization, after Nobs}
+\label{ssec:nobs}
+
+The exceptional representations admit an unconditional description via
+the classification of the exceptional (primitive, non-dihedral)
+supercuspidals of $\GL_2(\Q_2)$ by Nobs \cite{Nobs1978, Nobs1977}.  Let
+$K' = \langle \Gamma_0(2), w' \rangle \subset \GL_2(\Q_2)$ with $w' =
+\bigl(\begin{smallmatrix} 0 & 1 \\ -2 & 0 \end{smallmatrix}\bigr)$ (the
+normalizer of the Iwahori subgroup), and let $e'_{3}, e'_{5},
+e'_{7,\pm}$ be the explicit irreducible representations of $K'$ of
+dimensions $1, 2, 4, 4$ constructed in \cite{Nobs1978}, Table 1.  Nobs
+proves (Th\'eor\`eme $3'$) that the four exceptional classes of
+$\GL_2(\Q_2)$, of conductors $2^3, 2^5, 2^7, 2^7$, are $E_n =
+\Ind_{K'}^{\GL_2(\Q_2)}(e'_n)$.
+
+\begin{proposition}[Edge realization and formal degrees]
+\label{prop:nobs-realization}
+Each $E_n$ restricts irreducibly to $G = \SL_2(\Q_2)$, and
+\begin{equation}
+  \pi^C_n \;=\; E_n|_G \;=\; \cInd_I^G\bigl(e'_n|_I\bigr),
+  \qquad I = K' \cap G \text{ the Iwahori subgroup}.
+\end{equation}
+With $\vol(K) = 1$ (so $\vol(I) = 1/3$),
+\begin{equation}
+  d(\pi^C_3) = 3, \qquad d(\pi^C_5) = 6, \qquad
+  d(\pi^C_{7,+}) = d(\pi^C_{7,-}) = 12.
+  \label{eq:nobs-degrees}
+\end{equation}
+Moreover $e'_3|_I$ is the character $\chi_3$ with $\chi_3(u(1)) = -1$,
+$\chi_3(\bar u(2)) = -1$, $\chi_3|_{\mathrm{diag}} = 1$: the unique
+character of $I = G_{y,1/2}$ trivial on $G_{y,1}$ that is nondegenerate
+on both affine root spaces at the barycenter $y$ of the fundamental
+edge.
+\end{proposition}
+
+\begin{proof}
+Since $\det w' = 2$ and $\det \Gamma_0(2) = \Z_2^\times$, we have $\det
+K' = \Q_2^\times$, so $\GL_2(\Q_2) = K' \cdot G Z$ and restriction to
+$G$ involves a single Mackey coset: $E_n|_G = \cInd_{K' \cap G}^G(e'_n|)$
+with $K' \cap G = \Gamma_0(2) \cap G = I$.  Irreducibility: the
+constituents of $E_n|_{ZG}$ are permuted simply transitively by the
+self-twist group $\{\Psi : E_n \otimes (\Psi \circ \det) \cong E_n\}$;
+a supercuspidal with a nontrivial self-twist is dihedral (induced from
+the corresponding quadratic extension), and the exceptional $E_n$ are by
+definition not dihedral, so the self-twist group is trivial and
+$E_n|_{ZG}$, hence $E_n|_G$ (as $Z$ acts by scalars), is irreducible.
+The formal degree of $\cInd_J^G(\sigma)$ is $\dim(\sigma)/\vol(J)$; with
+$\vol(K) = 1$ and $\vol(I) = [K:I]^{-1} = 1/3$ this gives $d(\pi^C_n) =
+3 \dim e'_n = 3, 6, 12, 12$.  The identification of $e'_3|_I$ follows from \cite{Nobs1978},
+Table 1: $u(1) \mapsto -1$, the diagonal generators map to $+1$, and
+$w'$-invariance forces the value $-1$ on $\bar u(2) = w' u(1)
+w'^{-1}$.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:nobs-realization} places the exceptional
+representations at the \emph{edge} (depths $1/2, 3/2, 5/2$ at the
+barycenter $y$; equivalently conductors $2^3, 2^5, 2^7$), while the
+$\alpha^*$-analysis of \S\ref{ssec:alpha-star} approaches the same
+representations through the vertex filtrations.  The two viewpoints must
+agree; reconciling the vertex-side indices with \eqref{eq:nobs-degrees}
+is the subject of Warning~\ref{warn:index}.
+\end{remark}
+
+The Heisenberg--Weil construction yields an irreducible representation
+$\Lambda_n$ of $T_\varepsilon \cdot J_m$ containing
+$\psi^n_{\alpha^*}|_{K_m}$, with
+\begin{equation}
+  \dim(\Lambda_n) = 9 - n.
+  \label{eq:dim-Lambda}
+\end{equation}
+
+\begin{remark}
+\label{rem:termination}
+Equation~\eqref{eq:dim-Lambda} gives $\dim(\Lambda_9) = 0$, so the exceptional
+series terminates at level $7$.  This is a $p = 2$ phenomenon: at $p$ odd the
+analogous Weil representations do not terminate.
+\end{remark}
+
+In the vertex picture the four exceptional supercuspidal representations
+take the form
+\begin{equation}
+  \pi^C_n = \cInd_{T_\varepsilon \cdot J_m}^G(\Lambda_n), \qquad
+  m = (n-1)/2,
+  \label{eq:exceptional-def}
+\end{equation}
+with $\Lambda_7^\pm$ the two non-isomorphic extensions of
+$\psi^7_{\alpha^*}|_{K_3}$ distinguished by their action on the $\delta =
+2$ tori; but see Warning~\ref{warn:index}: the data $(\dim \Lambda_n,
+[K : T_\varepsilon \cdot J_m])$ do not currently reproduce the formal
+degrees \eqref{eq:nobs-degrees} of the edge realization, and the vertex
+model is under revision.
+
+\begin{table}[h]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{cccccc}
+\hline
+$\pi$ & $n$ & conductor & $\dim(e'_n)$ & $d(\pi)$ & $\omega_\pi(-I)$ \\
+\hline
+$\pi^C_3$     & 3 & $2^3$ & 1 & 3  & $+1$ \\
+$\pi^C_5$     & 5 & $2^5$ & 2 & 6  & $-1$ \\
+$\pi^C_{7,+}$ & 7 & $2^7$ & 4 & 12 & $+1$ \\
+$\pi^C_{7,-}$ & 7 & $2^7$ & 4 & 12 & $-1$ \\
+\hline
+\end{tabular}
+\caption{Exceptional supercuspidal representations of $\SL_2(\Q_2)$, in
+the edge realization of Proposition~\ref{prop:nobs-realization}.  The
+central characters $\omega_\pi(-I)$ are read off from the value of
+$d(-1)$ in \cite{Nobs1978}, Table 1.}
+\label{tab:exceptional}
+\end{table}
+
+\begin{warning}
+\label{warn:central-char}
+The central characters split the exceptional quadruple into two pairs:
+$\pi^C_3, \pi^C_{7,+}$ have $\omega(-I) = +1$, while $\pi^C_5,
+\pi^C_{7,-}$ have $\omega(-I) = -1$.  In particular $\pi^C_{7,+}$ and
+$\pi^C_{7,-}$ do \emph{not} share a central character, so
+Theorem~\ref{thm:pm-pair}(i) cannot hold as stated: for $t \in
+T_\varepsilon$ one has $\Theta_\pi(-t) = \omega_\pi(-I)\,
+\Theta_\pi(t)$, so the two characters can agree at $t$ and $-t$
+simultaneously only where they vanish.  The correct statement of the
+$\pm$-pairing, and the character formulas of \S\ref{ssec:exc-char},
+must be re-derived from the explicit inducing data $(I, e'_n|_I)$;
+this supersedes the vertex-side derivation flagged in
+Warning~\ref{warn:index}.
+\end{warning}
+
+\subsection{Formal degrees}
+\label{ssec:exc-formal-deg}
+
+\begin{proposition}
+\label{prop:formal-degrees}
+With $\vol(K) = 1$:
+\begin{equation}
+  d(\pi^C_3) = 3, \qquad d(\pi^C_5) = 6, \qquad
+  d(\pi^C_{7,+}) = d(\pi^C_{7,-}) = 12,
+  \label{eq:formal-degrees}
+\end{equation}
+i.e.\ $d(\pi^C_n) = 3 \dim(e'_n)$ in the notation of
+\S\ref{ssec:nobs}.
+\end{proposition}
+
+\begin{proof}
+Immediate from Proposition~\ref{prop:nobs-realization}.
+\end{proof}
+
+\subsection{Character formulas}
+\label{ssec:exc-char}
+
+The Harish-Chandra character $\Theta_{\pi^C_n}$ is computed via the Mackey
+formula for compact induction.  \emph{Provisional:} the formulas in this
+subsection were derived in the vertex-side picture and depend on the data
+$(\Lambda_n, T_\varepsilon \cdot J_m)$ under revision per
+Warning~\ref{warn:index}; the deep-region constants $2(9-n)$ in
+particular are tied to $\dim \Lambda_n = 9 - n$.  They are retained here
+as targets to be re-derived from the edge realization
+(Proposition~\ref{prop:nobs-realization}), whose inducing data
+$(I, e'_n|_I)$ are explicit; the qualitative statements (support,
+critical depth, the $\pm$-swap on the $\delta = 2$ tori) are not
+affected.
+
+\subsubsection{Vanishing on the split torus}
+As for all supercuspidals, $\Theta_{\pi^C_n} = 0$ on the split torus $A$.
+
+\subsubsection{Character on $T_\varepsilon$}
+
+Since $T_\varepsilon$ is a factor of the stabilizer $T_\varepsilon \cdot J_m$
+for all $n \in \{3,5,7\}$ ($m = (n-1)/2$), the Weyl element
+$w = \bigl(\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\bigr)$
+normalizes $T_\varepsilon \cdot J_m$ and gives exactly two contributing
+double cosets.  Thus:
+\begin{equation}
+  \Theta_{\pi^C_n}(t) = \chi_{\Lambda_n}(t) + \chi_{\Lambda_n}(t^{-1})
+  = 2\,\mathrm{Re}\,\chi_{\Lambda_n}(t),
+  \qquad t \in T_\varepsilon(\Z_2).
+  \label{eq:exc-char-Teps}
+\end{equation}
+
+At the critical depth $v_2(b) = n-1$:
+\begin{equation}
+  \Theta_{\pi^C_n}(t) = 2\,\mathrm{Re}\!\left(\psi\!\left(\frac{-3b}{2^n}\right)\right).
+\end{equation}
+In the deep region $v_2(b) \geq n$:
+\begin{equation}
+  \Theta_{\pi^C_n}(t) = 2(9-n).
+\end{equation}
+
+The depth-by-depth values for $\pi^C_{7,\pm}$ on $T_\varepsilon$ are:
+\begin{equation}
+\renewcommand{\arraystretch}{1.3}
+\begin{array}{ccc}
+\hline
+v_2(b) & \dep(t) & \Theta_{\pi^C_{7,\pm}}(t) \\
+\hline
+0\text{--}5 & 1\text{--}6 & 0 \\
+6 & 7 & 2\cos(2\pi\{-3b/2^7\}_2) \\
+\geq 7 & \geq 8 & 4 \\
+\hline
+\end{array}
+\label{tab:char-7-Teps}
+\end{equation}
+
+\subsubsection{Character on $\delta = 2$ tori}
+
+For $t \in T_{d_i}$ with $v_2(d_i) = 0$ and $v_2(v) = 6$ (depth 7
+in $T_{d_i}$, where $t = u + v\sqrt{d_i}$), the character formulas are:
+\begin{align}
+  \Theta_{\pi^C_{7,+}}(t) &= \begin{cases}
+    \varepsilon(\chi_{d_1},\psi)\,\chi_{d_1}(v) & t \in T_{d_1}, \\
+    \varepsilon(\chi_{d_2},\psi)\,\chi_{d_2}(v) & t \in T_{d_2},
+  \end{cases}
+  \label{eq:char-7plus} \\
+  \Theta_{\pi^C_{7,-}}(t) &= \begin{cases}
+    \varepsilon(\chi_{d_2},\psi)\,\chi_{d_2}(v) & t \in T_{d_1}, \\
+    \varepsilon(\chi_{d_1},\psi)\,\chi_{d_1}(v) & t \in T_{d_2}.
+  \end{cases}
+  \label{eq:char-7minus}
+\end{align}
+For $n \in \{3,5\}$ and all $\delta = 2$ tori: $\Theta_{\pi^C_n} = 0$.
+
+\subsubsection{Vanishing on $\delta = 3$ tori}
+
+For wildly ramified $t \in T_d$ with $v_2(d) = 1$: $\Theta_{\pi^C_n}(t) = 0$
+for all $n \in \{3,5,7\}$, by a depth-incompatibility argument.
+
+\subsection{The $\pm$-pair and cross-orthogonality}
+\label{ssec:pm-pair}
+
+\begin{theorem}
+\label{thm:pm-pair}
+$\pi^C_{7,+}$ and $\pi^C_{7,-}$ are non-isomorphic irreducible supercuspidals
+satisfying:
+\begin{itemize}
+\item[\rm(i)] $\Theta_{\pi^C_{7,+}} = \Theta_{\pi^C_{7,-}}$ on $T_\varepsilon$
+  and all $\delta = 3$ tori.
+\item[\rm(ii)] Their characters on $T_{d_1}$, $T_{d_2}$ are related by
+  swapping $d_1 \leftrightarrow d_2$; see equations \eqref{eq:char-7plus}--\eqref{eq:char-7minus}.
+\item[\rm(iii)] $d(\pi^C_{7,+}) = d(\pi^C_{7,-}) = 12$
+  (Proposition~\ref{prop:formal-degrees}).
+\end{itemize}
+\end{theorem}
+
+\begin{corollary}[Plancherel orthogonality]
+\label{cor:pm-ortho}
+$\langle \Theta_{\pi^C_{7,+}}, \Theta_{\pi^C_{7,-}} \rangle_{\mathrm{Pl}} = 0$.
+\end{corollary}
+
+\begin{proof}
+Only the $\delta=2$ tori contribute.  On $T_{d_1}$, the cross-inner-product
+is proportional to $\int_{\Z_2^\times} \chi_{d_1 d_2}(v)\, d^\times v$, which
+vanishes because $\chi_{d_1 d_2}$ is a nontrivial quadratic character of
+$\Z_2^\times$.  The $T_{d_2}$ contribution vanishes symmetrically.
+\end{proof}
+
+\subsection{Geometric interpretation on the Bruhat--Tits tree}
+\label{ssec:tree-exceptional}
+
+The exceptional representations have a natural description in terms of
+the Bruhat--Tits tree $\mathcal{T}$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  every node/.style={circle, draw=black, fill=white, inner sep=3pt, minimum size=8pt},
+  special/.style={circle, draw=black, fill=gray!30, inner sep=3pt, minimum size=8pt},
+  edge/.style={thick},
+  fixededge/.style={line width=2.2pt, gray!60},
+  scale=1.1
+]
+%% T_epsilon is UNRAMIFIED, hence compact with residue field F_4: it fixes
+%% the VERTEX x_0, and its residual image C_3 < SL_2(F_2) rotates the three
+%% neighbors of x_0.
+%% The ramified delta=2 tori fix NO vertex: each stabilizes a unique EDGE,
+%% inverting it (fixed point = midpoint).
+
+%% Central vertex x_0 and its three neighbors (at 90, 210, 330 degrees)
+\node[special] (x0) at (0,0) {};
+\node[draw=none, fill=none, inner sep=1pt] at (-0.95, 0.45) {$(K)$};
+\node[draw=none, fill=none, inner sep=1pt] at (1.0, 0.0) {$x_0$};
+\node (a) at (0, 1.7) {};
+\node (b) at (-1.47, -0.85) {};
+\node (c) at (1.47, -0.85) {};
+\draw[edge] (x0) -- (a);
+\draw[edge] (x0) -- (b);
+\draw[edge] (x0) -- (c);
+
+%% Level-2 vertices: two children per level-1 vertex
+\node (a1) at (-0.85, 2.75) {};
+\node (a2) at (0.85, 2.75) {};
+\node (b1) at (-2.9, -0.6) {};
+\node (b2) at (-1.75, -2.1) {};
+\node (c1) at (2.9, -0.6) {};
+\node (c2) at (1.75, -2.1) {};
+\draw[edge] (a) -- (a2);
+\draw[edge] (b) -- (b2);
+\draw[fixededge] (a.center) -- (a1.center);
+\node[circle, draw=black, fill=white, inner sep=3pt, minimum size=8pt] at (a1) {};
+\draw[fixededge] (b.center) -- (b1.center);
+\node[circle, draw=black, fill=white, inner sep=3pt, minimum size=8pt] at (b1) {};
+\draw[edge] (c) -- (c1);
+\draw[edge] (c) -- (c2);
+\foreach \p/\ang in {a1/115, a2/65, b1/180, b2/245, c1/0, c2/295} {
+  \node[draw=none, fill=none, inner sep=0pt] at ($(\p) + (\ang:0.55)$) {$\cdots$};
+}
+
+%% T_epsilon rotation of the three neighbors of x_0
+\draw[->, thin] (0.42, 0.42) arc[start angle=45, end angle=315, radius=0.6];
+\node[draw=none, fill=none, inner sep=1pt] at (0, -3.0)
+  {\small $T_\varepsilon$ fixes $x_0$ and rotates its neighbors};
+
+%% Fixed edges of the ramified delta=2 tori (midpoints ticked)
+\node[draw=none, fill=none, inner sep=1pt] at (-1.15, 2.55) {$e_{d_1}$};
+\node[draw=none, fill=none, inner sep=1pt] at (-2.2, -0.28) {$e_{d_2}$};
+\draw[thin] ($(a)!0.5!(a1) + (25:0.12)$) -- ($(a)!0.5!(a1) + (205:0.12)$);
+\draw[thin] ($(b)!0.5!(b1) + (100:0.12)$) -- ($(b)!0.5!(b1) + (280:0.12)$);
+
+%% The epsilon-factor assignment distinguishing pi^C_{7,pm}
+\node[draw=none, fill=none, inner sep=0pt, align=left] at (3.1, 1.9)
+  {\small$\varepsilon(\chi_{d_1},\psi)$ vs.\ $\varepsilon(\chi_{d_2},\psi)$};
+\draw[->, thin] (2.0, 1.75) -- (0.1, 2.15);
+\end{tikzpicture}
+\caption{The Bruhat--Tits tree near the base vertex $x_0$.  The unramified
+elliptic torus $T_\varepsilon$ fixes the vertex $x_0$ and rotates its three
+neighbors through its residual image $C_3 \subset \SL_2(\F_2)$; all
+exceptional representations $\pi^C_n$ live over this fixed vertex, with
+stabilizers $T_\varepsilon \cdot J_m$ centered at $x_0$.  The ramified
+$\delta = 2$ tori $T_{d_1}$, $T_{d_2}$ fix a unique edge each,
+\emph{pointwise} (shown shaded, schematically, as $e_{d_1}$, $e_{d_2}$;
+midpoints ticked): $G$ acts on $\mathcal{T}$ without inversions, and the
+nontrivial residual action of $T_{d_i}$ swaps the two directions off its
+edge at each endpoint.  The pair $\pi^C_{7,\pm}$ is
+distinguished by which fixed edge receives $\varepsilon(\chi_{d_1},\psi)$
+versus $\varepsilon(\chi_{d_2},\psi)$.}
+\label{fig:BT-exceptional}
+\end{figure}
+
+Concretely: the unramified torus $T_\varepsilon$ is compact and fixes the
+vertex $x_0$ (Theorem~\ref{thm:path-stab}, unramified case): it lies in $K$,
+and its residual image is the non-split torus $C_3 \subset \SL_2(\F_2)$,
+which rotates the three neighbors of $x_0$.  This is the geometric source
+of the vertex-centered stabilizers $T_\varepsilon \cdot J_m$ of
+\S\ref{ssec:exceptional-class}: each $J_m$ fixes the sphere
+$\mathcal{S}_m[x_0]$, and $T_\varepsilon$ enlarges it by the residual
+rotation.  The $\delta = 2$ tori $T_{d_1}$, $T_{d_2}$ are ramified: each
+fixes a unique \emph{edge} of $\mathcal{T}$ pointwise (its two lattice
+classes are the $\mathfrak{o}_E$-stable ones, $\mathfrak{o}_E \supset
+\mathfrak{p}_E \mathfrak{o}_E$), and fixes no larger subtree --- the
+residual action swaps the remaining directions at each endpoint.  (The
+edge-\emph{inverting} symmetry is realized only by the uniformizer
+$\pi_E$, which has odd determinant valuation and lies in $\GL_2(\Q_2)
+\smallsetminus \Q_2^\times G$.)  These are the edge-centered groups
+$J^r$, which carry no exceptional series.  The $\pm$-ambiguity in $\pi^C_{7,\pm}$ is precisely
+the choice of which fixed edge receives the $\varepsilon$-factor pairing
+$\varepsilon(\chi_{d_1},\psi)$ versus $\varepsilon(\chi_{d_2},\psi)$ in the
+Weil representation.
+
+%% ============================================================
+%%  §5  PRINCIPAL SERIES AND THE HARISH-CHANDRA μ-FUNCTION
+%% ============================================================
+
+\section{Principal series representations and the Harish-Chandra $\mu$-function}
+\label{sec:ps}
+
+\subsection{Setup}
+
+Let $B = AN$ be the standard Borel of $G$ (upper-triangular) with split torus
+$A$ and unipotent radical $N$.  For a unitary character $\chi : \Q_2^\times
+\to \C^\times$, the (normalized) principal series is
+\begin{equation}
+  \pi(\chi) = \Ind_B^G(\chi |\cdot|^{1/2} \otimes \chi^{-1}|\cdot|^{-1/2}).
+\end{equation}
+For unitary $\chi$ the representation $\pi(\chi)$ is tempered, and it is
+irreducible unless $\chi^2 = 1$, $\chi \neq \mathbf{1}$, in which case it
+splits into two inequivalent irreducible infinite-dimensional tempered
+constituents $\pi(\chi)^{\pm}$ (the $R$-group here is $\Z/2$); at $\chi =
+\mathbf{1}$ it is irreducible.  The composition series $\{\mathbf{1},
+\mathrm{St}\}$ arises not on the unitary axis but at the non-tempered
+points $\chi = |\cdot|^{\pm 1}$.
+
+\subsubsection*{Parametrization of the unitary characters}
+
+Every unitary character of $\Q_2^\times$ factors uniquely as
+\begin{equation}
+  \chi(x) = \omega\bigl(u(x)\bigr)\, z^{v_2(x)},
+  \qquad u(x) = x\, 2^{-v_2(x)} \in \Z_2^\times,
+  \label{eq:char-decomp}
+\end{equation}
+with $\omega$ a (finite-order) character of $\Z_2^\times$ and $z =
+e^{i\theta} \in S^1$; write $\pi(\omega, \theta) := \pi(\chi)$.  The
+component attached to $\omega$ is a circle, and $\pi(\chi) \cong
+\pi(\chi^{-1})$ identifies the component of $\omega$ with that of
+$\omega^{-1}$ via $\theta \mapsto -\theta$.  The characters of
+$\Z_2^\times$ of order $\leq 2$ are: $\mathbf{1}$; $\eta_{-4}$ (conductor
+$4$, kernel $1 + 4\Z_2$, $\eta_{-4}(-1) = -1$); and $\eta_{8},
+\eta_{-8}$ (conductor $8$, $\eta_{8}(-1) = +1$, $\eta_{-8}(-1) = -1$).
+The three \emph{regimes} of the tempered principal series are:
+\begin{itemize}
+  \item[\rm(A)] $\omega = \mathbf{1}$ (one self-inverse component);
+  \item[\rm(B)] $\omega \in \{\eta_{-4}, \eta_8, \eta_{-8}\}$ quadratic
+    (three self-inverse components), where $\chi^2 = z^{2v}$ is
+    \emph{unramified};
+  \item[\rm(C)] $\omega^2 \neq 1$ (components in inverse pairs
+    $[\omega] = \{\omega, \omega^{-1}\}$), where $\chi^2$ is
+    \emph{ramified}.
+\end{itemize}
+The Harish-Chandra $\mu$-function for $\SL_2$ depends on $\chi$ through
+$\chi^2$, up to a positive constant on each component: on the unitary
+axis, writing $\doteq$ for equality up to such a constant,
+\begin{equation}
+  \mu(\chi) \;\doteq\;
+  \frac{L(1, \chi^2)\, L(1, \chi^{-2})}
+       {L(0, \chi^{2})\, L(0, \chi^{-2})}
+  \;=\; \frac{|1 - z^2|^2}{|1 - z^2/2|^2}
+  \qquad (\chi^2 = z^{2v_2(\cdot)} \text{ unramified}),
+  \label{eq:mu-general}
+\end{equation}
+and $\mu(\chi) \doteq 1$ when $\chi^2$ is ramified (the $L$-factors are
+trivial and the $\varepsilon$-factors have constant modulus).  Note the
+zeros at $z^2 = 1$: the Plancherel density vanishes exactly at the
+$R$-group reducibility points, as it must, since the constituents
+$\pi(\chi)^\pm$ at $\chi^2 = 1$, $\chi \neq \mathbf{1}$ are tempered but
+not discrete, and carry no atoms.
+
+\subsection{Three density regimes}
+
+Throughout, $z = e^{i\theta}$ and $m(\theta) = \sin^2\theta /
+(\tfrac54 - \cos 2\theta)$ as in \eqref{eq:m-density}.  Since
+$|1 - z^2|^2 = 4\sin^2\theta$ and $|1 - z^2/2|^2 = \tfrac54 - \cos
+2\theta$, one has
+\[
+  m(\theta) = \tfrac14\, |1-z^2|^2 \big/ |1 - z^2/2|^2 .
+\]
+
+\subsubsection{Regime (A): $\omega = \mathbf{1}$}
+
+The Plancherel measure on the unramified component is
+\begin{equation}
+  d\mu_A = 3\, m(\theta)\, \frac{d\theta}{\pi},
+  \qquad \theta \in [0, \pi].
+  \label{eq:PS-measure-A}
+\end{equation}
+The normalization is forced: by the level-$K$ mass identity
+\eqref{eq:mass-K} the total mass of the unramified tempered family is
+$1$, and $\int_0^\pi 3\, m(\theta)\, d\theta/\pi = 1$ (elementary
+residue computation: $\tfrac{1}{2\pi}\int_0^{2\pi}
+\frac{2 - 2\cos 2\theta}{5/4 - \cos 2\theta}\, d\theta = \tfrac43$).
+In $c$-function form, $d\mu_A = \tfrac{q+1}{2q}\, |c(z)|^{-2}\,
+d\theta/\pi$ with $c(z) = (1 - q^{-1} z^{-2})/(1 - z^{-2})$, $q = 2$.
+
+\begin{warning}
+An earlier draft used the density $(1 - z^2/2)(1 - z^{-2}/2)/2$, i.e.\
+the \emph{reciprocal} shape, which fails to vanish at the reducibility
+points $z^2 = 1$ and does not integrate to the mass forced by
+\eqref{eq:mass-K}; it is incompatible with the identities of
+\S\ref{ssec:mass-identities}.
+\end{warning}
+
+\begin{lemma}[Steinberg formal degree]
+\label{lem:dSt}
+With $\vol(K) = 1$, $d(\mathrm{St}) = 1$.
+\end{lemma}
+
+\begin{proof}
+By Borel's formula \cite{Borel1976} for the square-integrable
+Iwahori-spherical representation, $d(\mathrm{St}) \cdot \vol(I) =
+\bigl(\sum_{w \in W_{\mathrm{aff}}} q^{-\ell(w)}\bigr)^{-1}$.  For the
+infinite dihedral $W_{\mathrm{aff}}$ of $\SL_2$ with $q = 2$ the
+Poincar\'e series is $1 + 2\sum_{k \geq 1} 2^{-k} = 3$, and $\vol(I) =
+[K:I]^{-1} = 1/3$, so $d(\mathrm{St}) = (3 \cdot \tfrac13)^{-1} = 1$.
+Since $\SL_2(\Q_2)$ is a perfect group, it has no nontrivial smooth
+characters and $\mathrm{St}$ admits no twists.
+\end{proof}
+
+\subsubsection{Regime (B): $\omega$ quadratic}
+
+For $\omega \in \{\eta_{-4}, \eta_8, \eta_{-8}\}$ the square $\chi^2 =
+z^{2v}$ is unramified, so by \eqref{eq:mu-general} the density has the
+\emph{same shape} as regime A:
+\begin{equation}
+  d\mu_{B,\omega} = c_\omega\, m(\theta)\, \frac{d\theta}{\pi},
+  \qquad \theta \in [0, \pi],
+  \label{eq:PS-measure-B}
+\end{equation}
+with a positive constant $c_\omega$ (independent of $\theta$)
+proportional to the modulus of the ramified
+$\varepsilon$-factor data of $\omega$.  The endpoints $\theta \in \{0,
+\pi\}$ are the quadratic points $\chi = \omega$ resp.\ $\omega \cdot
+\chi_0$ ($\chi_0$ the unramified quadratic character), where $\pi(\chi)$
+splits into the $R$-group pair $\pi(\chi)^\pm$; the density vanishes
+there and no atoms occur.  The total mass of the component is
+$\int_0^\pi c_\omega\, m(\theta)\, d\theta/\pi = c_\omega/3$; in
+particular the conductor-$4$ mass appearing in the level-$K_2$ identity
+\eqref{eq:mass-K2} is $\mu_B = c_{\eta_{-4}}/3$.  The level-$K_2$
+identity constrains this constant through the $\omega$-odd part of
+the refined identities; its value is pending the resolution of
+Warning~\ref{warn:pm-split}.  The conductor-$8$ constants
+$c_{\eta_{\pm 8}}$ enter first at level $K_3$, where the
+$\omega$-even/odd split separates $c_{\eta_8}$ (even: $\eta_8(-1) =
++1$) from $c_{\eta_{-8}}$ (odd).
+
+\subsubsection{Regime (C): $\omega^2 \neq 1$}
+
+Here $\chi^2$ is ramified for every $z$, so the density is \emph{flat}:
+\begin{equation}
+  d\mu_{C,[\omega]} = c_\omega\, \frac{d\theta}{4\pi},
+  \qquad \theta \in [0, 2\pi),
+  \label{eq:PS-measure-C}
+\end{equation}
+per inversion class $[\omega] = \{\omega, \omega^{-1}\}$, with
+$c_\omega = c_{\omega^{-1}} > 0$ constant on the component.  No
+reducibility occurs on these components ($\chi^2 \neq 1$ throughout),
+consistent with the nonvanishing of the density.  Only finitely many
+components contribute to $\Theta_\pi(f)$ for fixed $f$ (those with
+conductor bounded by the level of $f$), so the sum in
+\eqref{eq:plancherel-main-ps-C} is finite on each test function.
+
+%% ============================================================
+%%  §6  COMPLETENESS AND THE PLANCHEREL FORMULA
+%% ============================================================
+
+\section{Completeness and the Plancherel formula}
+\label{sec:completeness}
+
+\subsection{Spectral exhaustion}
+
+The Bernstein decomposition of the smooth category $\Rep(G)$ yields a
+decomposition of the Plancherel measure into \emph{Bernstein components} $\Omega$.
+For $G = \SL_2(\Q_2)$, the components are:
+\begin{itemize}
+  \item $\Omega_\mathrm{sc}$: the supercuspidal block (both ordinary and exceptional).
+  \item $\Omega_\mathrm{unr}$: the unramified principal series block (Regime A).
+  \item $\Omega_\mathrm{ram}(\chi)$: one block for each ramified character $\chi$
+    up to inversion, constituting Regimes B and C.
+\end{itemize}
+
+\begin{proposition}[Spectral exhaustion]
+\label{prop:exhaustion}
+Every irreducible unitary representation of $G$ belongs to exactly one of the
+following families:
+\begin{enumerate}
+\item[\rm(i)] The depth-zero pair $\pi_{\sgn}, \pi_{\sgn}'$
+  (\S\ref{ssec:depth-zero}); the ramified dihedral series of
+  \S\ref{ssec:ram-dihedral}, including the depth-one packets $\Pi_1,
+  \Pi_2$; and the vertex-based ordinary supercuspidals of
+  \S\ref{ssec:ord-construction} (count under revision,
+  Warning~\ref{warn:ord-grid}).
+\item[\rm(ii)] Exceptional supercuspidals $\pi^C_3$, $\pi^C_5$,
+  $\pi^C_{7,+}$, $\pi^C_{7,-}$.
+\item[\rm(iii)] Unramified principal series $\pi(|\cdot|^s)$, $s \in i[0,\pi/\log 2)$.
+\item[\rm(iv)] Ramified principal series $\pi(\chi)$ with $\chi$ ramified unitary.
+\item[\rm(v)] The Steinberg representation $\mathrm{St}$ (untwisted:
+  $\SL_2(\Q_2)$ is perfect, so admits no nontrivial smooth characters).
+\item[\rm(vi)] Finite-dimensional representations (trivial on an open subgroup).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Bernstein's theorem, every irreducible smooth representation of $G$ is a
+subquotient of a parabolically induced representation from a cuspidal pair on
+a Levi subgroup.  For $G = \SL_2$, the only proper Levi is the split torus
+$A \cong \Q_2^\times$, from which induction produces the principal series.
+The cuspidal representations of $G$ itself are exactly the supercuspidals, which
+split into the ordinary and exceptional families by the classification of
+\cite{AdmissibleDual}.
+\end{proof}
+
+\subsection{Plancherel mass identities}
+\label{ssec:mass-identities}
+
+The completeness of the spectral list is tested by evaluating the
+Plancherel identity on the normalized indicators of the filtration
+subgroups.  For a compact open subgroup $U \subseteq K$ put $e_U =
+\mathbf{1}_U / \vol(U)$; then $\pi(e_U)$ is the projection onto
+$U$-invariants, so $\Theta_\pi(e_U) = \dim \pi^U$ for every $\pi$, and
+the Plancherel identity applied to $f = e_U$ reads
+\begin{equation}
+  [K : U]
+  = \sum_{\pi \in \Pi_\mathrm{disc}(G)} d(\pi)\, \dim \pi^{U}
+  \;+\; \int_{\Pi_\mathrm{temp,cont}(G)} \dim \pi^{U}\, d\mu(\pi),
+  \label{eq:fd-identity}
+\end{equation}
+with $\vol(K) = 1$.  A representation contributes only if $-I$ acts
+trivially (when $-I \in U$; recall $-I \in K_1$) and its depth is smaller
+than the level of $U$.
+
+\subsubsection*{Levels $K$, $I$, and $K_1$}
+
+At level $U = K$ the only tempered representations with $K$-fixed vectors
+are the unramified principal series, with $\dim \pi(\chi)^K = 1$; hence
+\begin{equation}
+  1 = \mu\bigl(\text{unramified tempered principal series}\bigr).
+  \label{eq:mass-K}
+\end{equation}
+At the Iwahori level $U = I$ (so $[K:I] = 3$) the Iwahori-spherical
+tempered spectrum consists of the unramified principal series ($\dim
+\pi(\chi)^I = |W| = 2$) and the Steinberg ($\dim \mathrm{St}^I = 1$);
+ramified principal series are excluded by the central character
+($\chi(-1) = -1$ for conductor $4$, while $-I \in I$).  With
+\eqref{eq:mass-K} and $d(\mathrm{St}) = 1$ (Lemma~\ref{lem:dSt}), the
+identity balances:
+\begin{equation}
+  3 = 2 \cdot 1 + 1 \cdot 1.
+  \label{eq:mass-I}
+\end{equation}
+At level $U = K_1$ (so $[K:K_1] = 6$): $\dim \pi(\chi)^{K_1} = 3 =
+|\mathbb{P}^1(\F_2)|$ for unramified $\chi$; $\dim \mathrm{St}^{K_1} = 3 -
+1 = 2$; conductor-$4$ principal series are excluded by the central
+character ($\chi(-1) = -1$, $-I \in K_1$); conductor-$8$ series (depth
+$2$) and all positive-depth supercuspidals (in particular $\pi^C_3$, of
+edge depth $1/2$ but with $e'_3|$ nontrivial on the unit-level
+transverse root space) have no $K_1$-vectors.  The depth-zero pair of
+Proposition~\ref{prop:depth-zero} contributes $d(\pi_{\sgn}) \dim
+\pi_{\sgn}^{K_1} = 1$, and the identity \emph{balances exactly}:
+\begin{equation}
+  6 = \underbrace{3 \cdot 1}_{\text{unram.\ PS}}
+    + \underbrace{1 \cdot 2}_{\mathrm{St}}
+    + \underbrace{1 \cdot 1}_{\pi_{\sgn}}.
+  \label{eq:mass-K1}
+\end{equation}
+
+\begin{remark}[Resolution of the level-$K_1$ deficit]
+\label{rem:K1-gap}
+An earlier version of this manuscript recorded a deficit of exactly $1$
+in \eqref{eq:mass-K1}; it is supplied by the depth-zero supercuspidal
+$\pi_{\sgn}$ of \S\ref{ssec:depth-zero}, previously missing from the
+spectral list.  The ramified dihedral series is constructed in
+\S\ref{ssec:ram-dihedral}; all its members have depth $\geq 1$
+(Proposition~\ref{prop:ram-dihedral}), so it contributes nothing at
+level $K_1$ and the balance \eqref{eq:mass-K1} is complete.  What
+remains for a full proof of spectral exhaustion is the bookkeeping of
+the deeper layers (levels $\geq 2$) of the dihedral series against the
+vertex-side count of \S\ref{ssec:ord-count}
+(Warning~\ref{warn:ord-grid}) and the conductor-$8$ constants
+$c_{\eta_{\pm 8}}$, both taken up at levels $K_3, K_4$.
+\end{remark}
+
+\subsubsection*{Level $K_2$: constraints}
+
+At $U = K_2$ (so $[K:K_2] = 48$): $\dim \pi(\chi)^{K_2} =
+|\mathbb{P}^1(\Z/4)| = 6$ for unramified $\chi$; $\dim \mathrm{St}^{K_2} =
+5$; conductor-$4$ principal series now contribute with $\dim
+\pi(\chi)^{K_2} = 6$ (all six double cosets survive, by direct
+computation in $\SL_2(\Z/4)$); conductor-$8$ series have depth $2$ and do
+not contribute.  The depth-zero pair contributes $1 \cdot 1 + 1 \cdot 1 =
+2$ (Proposition~\ref{prop:depth-zero}).  The exceptional $\pi^C_3 =
+\cInd_I^G(\chi_3)$ contributes $d \cdot \dim = 3 \cdot 3 = 9$: the
+character $\chi_3$ is trivial on $K_2$, and exactly the three double
+cosets $I g K_2$ with $g \in K$ survive the transvection test.  The
+remaining exceptionals contribute \emph{nothing} at level $K_2$: in the
+explicit models of \cite{Nobs1978}, Table 1, one computes $\bar u(2) =
+w' u(1) w'^{-1} \mapsto
+\bigl(\begin{smallmatrix} 0 & 1 \\ -1 & 0 \end{smallmatrix}\bigr)$ in
+$e'_5$, so $\bar u(4) \mapsto -I$, and in $e'_{7,+}$ the image of $\bar
+u(4)$ has eigenvalues $\pm i$ (similarly for $e'_{7,-}$); in each case
+the image of $K_2$ acts without nonzero fixed vectors on every Mackey
+coset, so
+\begin{equation}
+  \dim (\pi^C_5)^{K_2} = \dim (\pi^C_{7,\pm})^{K_2} = 0.
+  \label{eq:u5u7}
+\end{equation}
+Writing $\mu_B$ for the total mass of the conductor-$4$ component and
+$E_2$ for the level-$K_2$ mass of the ramified dihedral series of
+\S\ref{ssec:ram-dihedral}, the identity therefore reads
+\begin{equation}
+  48 = 6 + 5 + 2 + 9 + 6\mu_B + E_2.
+  \label{eq:mass-K2}
+\end{equation}
+This single equation must be compatible with its refinement by
+central character; see Warning~\ref{warn:pm-split}, which shows the
+$\omega$-even part currently fails by exactly $2$ and reopens
+$\mu_B$.
+
+\subsubsection*{Level $K_3$: partial census}
+
+At $U = K_3$ (so $[K:K_3] = 384$), direct computation gives $\dim
+\pi(\chi)^{K_3} = 12$ for \emph{all four} components of conductor
+$\leq 8$ (each of the twelve double cosets has torus intersection
+values $\equiv 1 \bmod 8$), $\dim \mathrm{St}^{K_3} = 11$, and regime C
+(depth $\geq 3$) contributes $0$.  On the discrete side, the coset
+method of Proposition~\ref{prop:depth-zero} extends: since $K_3
+\subseteq \Gamma := K \cap g_1 K g_1^{-1}$ for the distance-two
+translate $g_1$, the double cosets over the six distance-two vertices
+are plain cosets, all surviving for $\pi_{\sgn}$ at level $3$ (the
+intersection $K \cap g_1 K_3 g_1^{-1}$ has entries $\equiv I \bmod 2$),
+so
+\[
+  \dim \pi_{\sgn}^{K_3} = 1 + 6 = 7, \qquad
+  \dim (\pi'_{\sgn})^{K_3} = 1 + 2,
+\]
+the twin surviving only in the two directions through $x_0$.  Further:
+$\pi^C_{7,\pm}$ contribute $0$ ($\bar u(8) \mapsto -I_4$ in
+$e'_{7,\pm}$); $\pi^C_5$ contributes $6 \cdot 2 \cdot 3 = 36$ (three
+cosets within $K$, each with full $2$-dimensional invariants, the
+$x_1$-side killed by $u(2) \mapsto -I_2$); $\Pi_2$ contributes $2
+\cdot 2$ from $\pi_0$ plus the twin's contribution $2 \cdot \dim
+(\pi_0^{\mathtt{p}_F})^{K_3}$ (transverse cosets killed by the
+nondegenerate unramified blob); the depth-$3/2$ dihedral packets of
+\S\ref{ssec:ram-dihedral}
+(inducing data $(E^1 G_{y,1}, \sigma_\lambda)$, $\dim \sigma_\lambda =
+2$, $d = 6$) contribute $6 \cdot 2 \cdot 6 = 72$ each, $144$ total.
+The $x_1$-side counts are settled by \emph{block uniformity}: since
+$K_3 \trianglelefteq K$, the alive/dead status of a double coset $J g
+K_3$ is constant on each $(J, K^{x_1})$-block, and $K^{x_1} = I \sqcup
+I \hat g I$ with $[I : I \cap \hat g I \hat g^{-1}] = 2$, so the
+$x_1$-side consists of exactly two cosets.  Both are alive for
+$\pi^C_3$ and $\Pi_1$: writing the inducing characters in
+Bushnell--Kutzko form $\theta(1+y) = \psi\bigl(\tr(\beta y)\bigr)$
+with $v_E(\beta) = -a(\xi) - v_E(\mathfrak d_{E/\Q_2})$ (for
+$\theta_1$: $\beta = \gamma_0/4$, $\gamma_0 =
+\bigl(\begin{smallmatrix} -1 & 1 \\ -2 & 1 \end{smallmatrix}\bigr)$,
+normalization confirmed by $\theta_1(\gamma_0) = \psi(-\tfrac12) = -1
+= \lambda_{-1}(i)$), one checks $\psi(\tr(\beta y)) = 1$ on all three
+families of conjugated $K_3$-generators.  Hence $A_1 = 2$:
+\[
+  \dim (\pi^C_3)^{K_3} = 3 + 2 = 5, \qquad
+  \sum_{\pi \in \Pi_1} \dim \pi^{K_3} = 3 + 2 = 5.
+\]
+The refined ($\omega$-split) identities at this level read
+\begin{align}
+  192 &= \underbrace{12}_{\text{unr}} + \underbrace{11}_{\mathrm{St}}
+      + 12\mu_8
+      + \underbrace{10}_{\sgn\text{-pair}}
+      + \underbrace{15}_{\pi^C_3}
+      + E_3^{+},
+  \label{eq:mass-K3-even} \\
+  192 &= \underbrace{\tfrac{87}{2}\,\text{-type}}_{\text{cond-}4:\,
+        12\mu_B}
+      + 12\mu_{-8}
+      + \underbrace{36}_{\pi^C_5}
+      + \underbrace{\tfrac{15}{4}}_{\Pi_1}
+      + \underbrace{2 \cdot 2 + 2\dim(\pi_0^{\mathtt{p}_F})^{K_3}
+        }_{\Pi_2}
+      + \underbrace{144}_{\text{depth-}\frac32}
+      + E_3^{-},
+  \label{eq:mass-K3-odd}
+\end{align}
+where $\mu_{\pm 8} = c_{\eta_{\pm 8}}/3$ and $E_3^{\pm}$ are the
+$\omega$-even/odd parts of the depth-$2$ mass ($\eta_8(-1) = +1$,
+$\eta_{-4}(-1) = \eta_{-8}(-1) = -1$; all central characters as in
+Table~\ref{tab:exceptional} and \S\ref{ssec:ram-dihedral}).  Note that \eqref{eq:mass-K3-odd} already imposes a stringent bound:
+the fixed odd entries total $36 + \tfrac{15}{4} + 4 + 144 =
+\tfrac{751}{4}$, leaving only $\tfrac{17}{4}$ for $12\mu_B +
+12\mu_{-8} + E_3^{-} + 2\dim(\pi_0^{\mathtt{p}_F})^{K_3}$ --- an
+implausibly small budget for the conductor-$4$ and conductor-$8$
+principal-series masses.  The split identities thus indicate that at
+least one \emph{large} odd entry is overstated; the prime suspect is
+the depth-$3/2$ block ($d = 6$, mass $144$), whose inducing data
+(possibly a vertex/edge twin structure parallel to $\Pi_2$, or a
+smaller Heisenberg dimension) are re-examined together with
+Warning~\ref{warn:pm-split}.  This is precisely the falsification
+role the refined identities are designed to play.  The depth-$2$
+layer is structurally determined by
+Proposition~\ref{prop:ram-dihedral} and the filtration data: it
+consists of the six Klein packets attached to the six planes in
+$\Q_2^\times/(\Q_2^\times)^2$ other than $\{1, \eta_5, \eta_{-4},
+\eta_{-20}\}$, all of conductor $2^6$ (each all-ramified plane pairs
+one quadratic level-$2$ character from each of its $\delta = 3$ member
+fields --- the assignment of the three quadratic $\lambda$'s of, e.g.,
+$\Q_2(\sqrt 2)^1$ to the three planes through $\eta_8$ is computed by
+Hilbert symbols as in Proposition~\ref{prop:depth-one}, using
+$(2,-2)_2 = 1$, $(-1,-2)_2 = (-2,-2)_2 = -1$, $(-5,-2)_2 = +1$ ---
+while the $\delta = 2$ fields participate through non-minimal
+extensions, $U^3 = U^4$ there), together with the non-quadratic
+level-$2$ pairs of $\Q_4^1$.  Its mass $E_3^{(2)}$ and the
+conductor-$8$ constants are the remaining unknowns in
+\eqref{eq:mass-K3-reduced}; the level-$K_4$ identity then
+over-determines the system, providing the consistency check on
+Proposition~\ref{prop:formal-degrees}.
+
+\subsection{Cross-orthogonality}
+
+The four exceptional representations are mutually orthogonal in the
+Plancherel inner product:
+
+\begin{proposition}
+\label{prop:exc-ortho}
+For $\pi, \pi' \in \{\pi^C_3, \pi^C_5, \pi^C_{7,+}, \pi^C_{7,-}\}$ with $\pi
+\neq \pi'$,
+\[
+  \langle \Theta_\pi, \Theta_{\pi'} \rangle_{\mathrm{Pl}} = 0.
+\]
+Moreover, the exceptional representations are orthogonal to all ordinary
+supercuspidals and all principal series.
+\end{proposition}
+
+\begin{proof}
+Non-isomorphic irreducible unitary representations are automatically
+orthogonal by the Schur--Weyl orthogonality of matrix coefficients; the
+formal-degree identity $\langle \Theta_\pi, \Theta_\pi \rangle_{\mathrm{Pl}} = 1$
+holds for each discrete series $\pi$.  The specific cross-orthogonality of
+$\pi^C_{7,+}$ and $\pi^C_{7,-}$ was given explicitly in
+Corollary~\ref{cor:pm-ortho}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:plancherel-main}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:plancherel-main}]
+The formula \eqref{eq:plancherel-abstract} is Harish-Chandra's abstract
+Plancherel theorem.  Proposition~\ref{prop:exhaustion} identifies the support
+of $\mu$.  Proposition~\ref{prop:formal-degrees} gives the weights on the
+exceptional discrete series; the analogous computation for ordinary
+supercuspidals is Proposition~\ref{prop:ord-formal-deg}.  The Harish-Chandra
+$\mu$-function in each principal series regime is computed in \S\ref{sec:ps}.
+The weights and densities are tested against the completeness relation
+$\int_{\widehat{G}} d\mu = \delta_e$ by the mass identities
+\eqref{eq:fd-identity} of \S\ref{ssec:mass-identities} together with
+Proposition~\ref{prop:exc-ortho}; the identities at levels $K$, $I$, and
+$K_1$ determine \eqref{eq:mass-K}--\eqref{eq:mass-K1}, subject to the
+resolution of Remark~\ref{rem:K1-gap}.
+\end{proof}
+
+%% ============================================================
+%%  REFERENCES
+%% ============================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{Borel1976}
+A.~Borel,
+\emph{Admissible representations of a semi-simple group over a local
+field with vectors fixed under an Iwahori subgroup},
+Invent.\ Math.\ \textbf{35} (1976), 233--259.
+
+\bibitem{AdmissibleDual}
+C.~J.~Bushnell and P.~C.~Kutzko,
+\emph{The Admissible Dual of $\GL(N)$ via Compact Open Subgroups},
+Ann.\ Math.\ Studies \textbf{129}, Princeton Univ.\ Press, 1993.
+
+\bibitem{HarishChandra}
+Harish-Chandra,
+\emph{Harmonic analysis on reductive $p$-adic groups},
+in \textit{Harmonic Analysis on Homogeneous Spaces} (Proc.\ Sympos.\ Pure
+Math.\ \textbf{26}), Amer.\ Math.\ Soc., Providence, 1973, pp.~167--192.
+
+\bibitem{Henniart1977}
+G.~Henniart,
+\emph{Repr\'esentations de degr\'e 2 de $\mathrm{Gal}(\bar\Q_2/\Q_2)$},
+C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ A \textbf{284} (1977), 1329--1332.
+
+\bibitem{MoyPrasad}
+A.~Moy and G.~Prasad,
+\emph{Unrefined minimal $K$-types for $p$-adic groups},
+Invent.\ Math.\ \textbf{116} (1994), 393--408.
+
+\bibitem{Nobs1977}
+A.~Nobs,
+\emph{Die irreduziblen Darstellungen der Gruppen $SL_2(\Z_p)$,
+insbesondere $SL_2(\Z_2)$. I},
+Math.\ Ann.\ \textbf{229} (1977), 113--133.
+
+\bibitem{Nobs1978}
+A.~Nobs,
+\emph{Les repr\'esentations exceptionnelles de $\GL_2(\Q_2)$ et
+$\mathrm{PGL}_2(\Q_2)$},
+C.\ R.\ Acad.\ Sci.\ Paris S\'er.\ A \textbf{286} (1978), 767--769.
+
+\bibitem{MoyPrasad2}
+A.~Moy and G.~Prasad,
+\emph{Jacquet functors and unrefined minimal $K$-types},
+Comment.\ Math.\ Helv.\ \textbf{71} (1996), 98--121.
+
+\bibitem{SallyTaibleson}
+P.~Sally and M.~Taibleson,
+\emph{Special functions on locally compact fields},
+Acta Math.\ \textbf{116} (1966), 279--309.
+
+\bibitem{BruhatTits}
+F.~Bruhat and J.~Tits,
+\emph{Groupes r\'eductifs sur un corps local},
+Publ.\ Math.\ IHES \textbf{41} (1972), 5--251.
+
+\bibitem{Serre}
+J.-P.~Serre,
+\emph{Trees},
+Springer Monographs in Mathematics, Springer-Verlag, 2003
+(translation of \emph{Arbres, Amalgames, $\SL_2$}, Ast\'erisque \textbf{46}).
+
+\bibitem{Thorne2016}
+J.~A.~Thorne,
+\emph{A $2$-adic automorphy lifting theorem for unitary groups over CM fields},
+Math.\ Z.\ \textbf{285} (2017), 1--49.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,1 +1,10 @@
 /.lake
+**/.lake/
+
+# LaTeX build intermediates
+PlancherelFormula/tex/*.aux
+PlancherelFormula/tex/*.fdb_latexmk
+PlancherelFormula/tex/*.fls
+PlancherelFormula/tex/*.log
+PlancherelFormula/tex/*.out
+PlancherelFormula/tex/*.toc

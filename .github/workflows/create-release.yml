@@ -6,7 +6,7 @@ on:
       - 'main'
       - 'master'
     paths:
-      - 'lean-toolchain'
+      - 'PlancherelFormula/lean/lean-toolchain'
 
 jobs:
   lean-release-tag:

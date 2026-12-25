@@ -59,22 +59,43 @@ theorem plancherelDensity_denominator (θ : ℝ) :
     Complex.norm_exp_ofReal_mul_I, Complex.norm_ofNat]
   ring
 
-/-- The inverse squared norm of the dyadic c-function. At `z ^ 2 = 1`
+/-- The Macdonald / Gindikin–Karpelevich `c`-function for the unramified principal series of
+`SL₂` over a field with residue cardinality `q = 2`, written in the spectral parameter
+`z = e^{iθ}` (so `z = χ(ϖ)`, the value of the inducing unitary torus character at a
+uniformizer). This is the explicit rational expression `c = (1 - q⁻¹ z⁻²)/(1 - z⁻²)` with
+`q = 2`.
+
+Honest scope: this is the *explicit formula* for the c-function. Identifying it with the
+ratio defining the standard intertwining operator `A(χ) : I(χ) → I(wχ)` of `principalSeries`
+(the Gindikin–Karpelevich computation) is the open analytic input — see
+`Representation.PrincipalSeriesIntertwining` — and is NOT established here. -/
+noncomputable def cFunction (θ : ℝ) : ℂ :=
+  (1 - Complex.exp (θ * Complex.I) ^ (-2 : ℤ) / 2) /
+    (1 - Complex.exp (θ * Complex.I) ^ (-2 : ℤ))
+
+/-- The density in Harish-Chandra `c`-function form: `4·m(θ) = ‖c(θ)‖⁻²`. At `z² = 1`
 the equality uses Lean's convention that division by zero gives zero. -/
-theorem four_mul_plancherelDensity_eq_inv_norm_sq (θ : ℝ) :
-    let z := Complex.exp (θ * Complex.I)
-    let c := (1 - z ^ (-2 : ℤ) / 2) / (1 - z ^ (-2 : ℤ))
-    4 * plancherelDensity θ = (‖c‖ ^ 2)⁻¹ := by
+theorem four_mul_plancherelDensity_eq_inv_norm_cFunction_sq (θ : ℝ) :
+    4 * plancherelDensity θ = (‖cFunction θ‖ ^ 2)⁻¹ := by
   have hz : Complex.exp (θ * Complex.I) ^ (-2 : ℤ) =
       Complex.exp (↑(2 * -θ : ℝ) * Complex.I) := by
     rw [← Complex.exp_int_mul]
     congr 1
     push_cast
     ring
-  dsimp only
-  rw [four_mul_plancherelDensity, hz, norm_div, div_pow, inv_div,
+  rw [cFunction, four_mul_plancherelDensity, hz, norm_div, div_pow, inv_div,
     ← plancherelDensity_numerator, ← plancherelDensity_denominator]
   simp [mul_neg]
+
+/-- The continuous Plancherel density is the normalized inverse squared modulus of the
+c-function: `m(θ) = (4‖c(θ)‖²)⁻¹`. This is the `|c(χ)|⁻²` shape of the Harish-Chandra
+density; the identification of `cFunction` with the intertwining-operator c-function is the
+open input documented on `cFunction`. -/
+theorem plancherelDensity_eq_inv_cFunction (θ : ℝ) :
+    plancherelDensity θ = (4 * ‖cFunction θ‖ ^ 2)⁻¹ := by
+  have h := four_mul_plancherelDensity_eq_inv_norm_cFunction_sq θ
+  rw [mul_inv]
+  linarith
 
 theorem continuous_plancherelDensity : Continuous plancherelDensity := by
   unfold plancherelDensity

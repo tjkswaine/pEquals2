@@ -3,6 +3,7 @@ Copyright (c) 2026 Terence Swaine. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
+import Mathlib.RepresentationTheory.Irreducible
 import PadicPlancherelSL2.HarmonicAnalysis.HeckeAction
 
 /-!
@@ -35,11 +36,25 @@ variable (p : ℕ) [Fact p.Prime]
 
 namespace G
 
-/-- Predicate: `π` is an irreducible tempered unitary representation. -/
+/-- Placeholder for temperedness. The coefficient estimates for the unitary
+principal series remain open. -/
 def SmoothRep.IsTempered (_π : SmoothRep p) : Prop := True
 
-/-- Predicate: `π` is (square-integrable) discrete series. -/
-def SmoothRep.IsDiscreteSeries (_π : SmoothRep p) : Prop := True
+open MeasureTheory ComplexConjugate in
+/-- An irreducible smooth representation is discrete series if it admits an
+invariant positive definite Hermitian form with positive formal degree.
+The form is linear in its second argument. Taking `h = f` and `u = w` in
+the integrability condition gives square-integrability of each coefficient. -/
+def SmoothRep.IsDiscreteSeries (ρ : SmoothRep p) : Prop :=
+  Representation.IsIrreducible ρ.π ∧
+  ∃ (B : ρ.V → Module.Dual ℂ ρ.V) (d : ℝ),
+    (∀ w f, conj (B w f) = B f w) ∧
+    (∀ f, f ≠ 0 → 0 < (B f f).re) ∧
+    (∀ w f g, B (ρ.π g w) (ρ.π g f) = B w f) ∧
+    0 < d ∧ ∀ f w h u : ρ.V,
+      Integrable (fun g => B w (ρ.π g f) * conj (B u (ρ.π g h))) (haar p) ∧
+      (∫ g, B w (ρ.π g f) * conj (B u (ρ.π g h)) ∂haar p) =
+        (d : ℂ)⁻¹ * B h f * B w u
 
 /-- Representatives of the tempered dual carry admissibility so that their
 distribution characters are defined. -/

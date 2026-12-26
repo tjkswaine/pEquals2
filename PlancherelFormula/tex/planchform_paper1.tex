@@ -11,6 +11,14 @@
 \usepackage{tikz}
 \usetikzlibrary{calc, positioning, arrows.meta, decorations.markings}
 
+%% --- Line-breaking: allow long \texttt identifiers to break at underscores,
+%%     and give the paragraph breaker emergency stretch to avoid margin overflow. ---
+\emergencystretch=3em
+\makeatletter
+\let\origunderscore\_
+\protected\def\_{\origunderscore\allowbreak}
+\makeatother
+
 %% --- Theorem environments ---
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
@@ -494,8 +502,8 @@ gives
   \begin{pmatrix} 1 + \varpi^{n-e} a & \varpi^n b \\
                   \varpi^n c & 1 + \varpi^{n-e} d \end{pmatrix}
   \cv{x}{1}_n
-  &= \cv{(1+\varpi^{n-e}a)^2 x}{1}_n
-   = \cv{(1 + \varpi^n a u^{-1} + \varpi^{2n-2e} a^2)\,x}{1}_n \\
+  &= \cv{(1+\varpi^{n-e}a)^2 x}{1}_n \\
+  &= \cv{(1 + \varpi^n a u^{-1} + \varpi^{2n-2e} a^2)\,x}{1}_n \\
   &= \cv{x}{1}_n
 \end{align*}
 (using $2 = \varpi^e u$), which holds iff $2n - 2e \geq n$, i.e.\ $n \geq 2e$;
@@ -1312,7 +1320,7 @@ degenerates and $J_1 = K^1_0 = K_1$), and with the torus indices
     = \frac{[K : J_m]}{[T_\varepsilon : T_\varepsilon \cap J_m]}
     = \begin{cases}
         6/3 = 2, & m = 1, \\[2pt]
-        3 \cdot 2^{3m-3} / (3 \cdot 2^{m-2}) = 2^{2m-1}, & m \geq 2.
+        \tfrac{3 \cdot 2^{3m-3}}{3 \cdot 2^{m-2}} = 2^{2m-1}, & m \geq 2.
       \end{cases}
   \label{eq:KJn}
 \end{equation}
@@ -1753,7 +1761,7 @@ axis, writing $\doteq$ for equality up to such a constant,
   \frac{L(1, \chi^2)\, L(1, \chi^{-2})}
        {L(0, \chi^{2})\, L(0, \chi^{-2})}
   \;=\; \frac{|1 - z^2|^2}{|1 - z^2/2|^2}
-  \qquad (\chi^2 = z^{2v_2(\cdot)} \text{ unramified}),
+  \quad (\chi^2 = z^{2v_2(\cdot)} \text{ unramified}),
   \label{eq:mu-general}
 \end{equation}
 and $\mu(\chi) \doteq 1$ when $\chi^2$ is ramified (the $L$-factors are
@@ -2068,8 +2076,8 @@ The refined ($\omega$-split) identities at this level read
   192 &= \underbrace{\tfrac{87}{2}\,\text{-type}}_{\text{cond-}4:\,
         12\mu_B}
       + 12\mu_{-8}
-      + \underbrace{36}_{\pi^C_5}
-      + \underbrace{\tfrac{15}{4}}_{\Pi_1}
+      + \underbrace{36}_{\pi^C_5} \nonumber \\
+      &\quad + \underbrace{\tfrac{15}{4}}_{\Pi_1}
       + \underbrace{2 \cdot 2 + 2\dim(\pi_0^{\mathtt{p}_F})^{K_3}
         }_{\Pi_2}
       + \underbrace{144}_{\text{depth-}\frac32}

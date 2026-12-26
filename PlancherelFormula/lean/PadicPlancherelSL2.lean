@@ -56,4 +56,5 @@ import PadicPlancherelSL2.Representation.Jacquet
 import PadicPlancherelSL2.Representation.JacquetPrincipalSeries
 import PadicPlancherelSL2.Representation.JacquetDichotomy
 import PadicPlancherelSL2.Representation.SteinbergDiscrete
+import PadicPlancherelSL2.Representation.SteinbergL2Proof
 import PadicPlancherelSL2.HarmonicAnalysis.CompanionTempered

@@ -25,10 +25,18 @@ namespace PadicPlancherelSL2.G
 
 open MeasureTheory Representation SLZ.Ordinary
 
-/-- Proposed support using all unitary characters, including ramified ones.
-The angle map `psParam` alone only supplies the unramified family. -/
+/-- Classes with a discrete-series (square-integrable) representative.  This is the correct discrete
+part of the tempered support: it contains the companion supercuspidals AND the non-supercuspidal
+discrete series (Steinberg, the depth-zero `sgn`-pair, the depth-one packets), all of which carry
+Plancherel mass.  (Using only the companion `discreteSupport` omitted Steinberg et al. and thereby
+falsified `ExceptionalBorelClassesNull` for the genuine measure.) -/
+def discreteSeriesClasses : Set (temperedDual 2) :=
+  {π | ∃ ρ : TemperedRep 2, Quotient.mk (temperedSetoid 2) ρ = π ∧
+    SmoothRep.IsDiscreteSeries 2 ρ.val}
+
+/-- Proposed support: all discrete-series classes together with the full unitary principal series. -/
 def temperedSupport : Set (temperedDual 2) :=
-  discreteSupport ∪ Set.range principalSeriesTempered
+  discreteSeriesClasses ∪ Set.range principalSeriesTempered
 
 /-- Classes with an irreducible, analytically tempered representative.
 Admissibility comes from `TemperedRep`. -/
@@ -80,7 +88,7 @@ def exceptionalBorelClasses : Set (temperedDual 2) :=
 among the irreducible analytically tempered classes. Neither is discarded here. -/
 theorem irreducibleTemperedClasses_diff_temperedSupport :
     irreducibleTemperedClasses \ temperedSupport =
-      (supercuspidalClasses \ discreteSupport) ∪ (exceptionalBorelClasses \ discreteSupport) := by
+      (supercuspidalClasses \ discreteSeriesClasses) ∪ (exceptionalBorelClasses \ discreteSeriesClasses) := by
   ext π
   constructor
   · rintro ⟨⟨ρ, rfl, hirr, ht⟩, hout⟩
@@ -101,20 +109,21 @@ theorem irreducibleTemperedClasses_diff_temperedSupport :
 def TemperedConcentratedOnClasses : Prop :=
   IsSpectrallyExhaustive 2 irreducibleTemperedClasses
 
-/-- Pointwise classification input for supercuspidals in the analytic tempered dual. -/
-def SupercuspidalsAreCompanions : Prop :=
-  supercuspidalClasses ⊆ discreteSupport
+/-- Every tempered supercuspidal class is a discrete-series class (true in general: supercuspidals
+are square-integrable).  This replaces the earlier, false "supercuspidals are companions" demand. -/
+def SupercuspidalsAreDiscreteSeries : Prop :=
+  supercuspidalClasses ⊆ discreteSeriesClasses
 
 /-- The measure-level requirement on supercuspidals allows exceptions of mass zero. -/
 def UnlistedSupercuspidalsNull : Prop :=
   ∀ μ : Measure (temperedDual 2), IsPlancherelMeasure 2 μ →
-    μ (supercuspidalClasses \ discreteSupport) = 0
+    μ (supercuspidalClasses \ discreteSeriesClasses) = 0
 
 /-- Open input for Borel embeddings. Any exceptional classes outside the companions
 must carry zero Plancherel mass. Positive mass there would obstruct this support. -/
 def ExceptionalBorelClassesNull : Prop :=
   ∀ μ : Measure (temperedDual 2), IsPlancherelMeasure 2 μ →
-    μ (exceptionalBorelClasses \ discreteSupport) = 0
+    μ (exceptionalBorelClasses \ discreteSeriesClasses) = 0
 
 /-- Given concentration, the two nullity inputs are necessary and sufficient
 for exhaustion. The measure need not be the constructed sum. -/
@@ -123,8 +132,8 @@ theorem isSpectrallyExhaustive_temperedSupport_iff (hc : TemperedConcentratedOnC
       UnlistedSupercuspidalsNull ∧ ExceptionalBorelClassesNull := by
   have split (μ : Measure (temperedDual 2)) :
       μ (irreducibleTemperedClasses \ temperedSupport) = 0 ↔
-        μ (supercuspidalClasses \ discreteSupport) = 0 ∧
-        μ (exceptionalBorelClasses \ discreteSupport) = 0 := by
+        μ (supercuspidalClasses \ discreteSeriesClasses) = 0 ∧
+        μ (exceptionalBorelClasses \ discreteSeriesClasses) = 0 := by
     rw [irreducibleTemperedClasses_diff_temperedSupport, measure_union_null_iff]
   constructor
   · intro h
@@ -142,7 +151,7 @@ theorem isSpectrallyExhaustive_temperedSupport_iff (hc : TemperedConcentratedOnC
 /-- Conditional exhaustion by companions and the full unitary principal series.
 Pointwise companion coverage discharges the supercuspidal nullity requirement. -/
 theorem isSpectrallyExhaustive_temperedSupport (hc : TemperedConcentratedOnClasses)
-    (hs : SupercuspidalsAreCompanions) (hb : ExceptionalBorelClassesNull) :
+    (hs : SupercuspidalsAreDiscreteSeries) (hb : ExceptionalBorelClassesNull) :
     IsSpectrallyExhaustive 2 temperedSupport := by
   refine (isSpectrallyExhaustive_temperedSupport_iff hc).mpr ⟨?_, hb⟩
   intro μ _

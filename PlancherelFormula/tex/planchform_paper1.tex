@@ -132,56 +132,8 @@ $\chi(x) = \omega\bigl(u(x)\bigr) z^{v_2(x)}$, $u(x) = x\,2^{-v_2(x)}$
 
 \begin{theorem}[Plancherel formula for $\SL_2(\Q_2)$]
 \label{thm:plancherel-main}
-Let $f \in C_c^\infty(G)$.\footnote{The Plancherel identity is now formalized
-\emph{as a statement} in Lean~4 / Mathlib (\texttt{PlancherelFormula}): over a genuine
-type \texttt{temperedDual} of admissible tempered representations, equipped with the
-distribution character $\Theta_\pi$ (\texttt{temperedCharacter}) and the Hecke evaluation
-$f \mapsto f(e)$ (\texttt{evalOne}), it asserts the existence of a measure $\mu$ with
-$f(e) = \int \Theta_\pi(f)\,d\mu(\pi)$.  The discrete formal-degree masses entering the
-formula --- the companion supercuspidal masses $d(\pi) = 2^{2m-1}$ together with the
-orbit counts $2^{m-2}$ and the central-sign split $3\cdot 2^{m-2}$ --- are
-machine-verified, and their mutual consistency (the mass identity
-$3\cdot 2^{m-1}\cdot 2^{2m-1} = [K:K_m]$ and its even split by central sign) is a single
-checked theorem (\texttt{companion\_discrete\_bookkeeping}).  Moreover the
-\emph{discrete contribution itself} is now realized as an atomic Plancherel measure:
-the degree-weighted companion character sum is identified with integration of $\Theta_\pi$
-against the measure placing mass $2^{2m-1}$ at each companion
-(\texttt{companionDistribution\_eq\_tsum}), i.e.\ the term
-$\sum_\pi d(\pi)\,\Theta_\pi(f)$ of lines
-\textup{(\ref{eq:plancherel-main-exc})--(\ref{eq:plancherel-main-ord})} for the companion
-family.  On the analytic side, each completed companion representation is realized as a
-subrepresentation of the regular representation --- an isometric embedding into
-$L^2(G)$ intertwining the action with left translation --- and its integrated form is a
-$*$-representation satisfying the reduced-norm bound $\|\pi(f)\| \le \|\lambda(f)\|$
-(\texttt{norm\_integratedRep\_le\_regular}), the operator-level content of weak containment.
-On the representation-theoretic side, the separation of the dual is now \emph{unconditional}
-for irreducible admissible representations: a smooth representation is reconstructed exactly
-from its tower of level-Hecke fixed modules $\{V^{K_n}\}$ (\texttt{heckeModuleDictionary}), the
-Bernstein--Casselman simplicity of each $V^{K_n}$ as a level-Hecke module is now proved
-(\texttt{fixedSpaceSimplicity}, via an idempotent-corner argument), and together with an
-algebraic character-separation theorem these give that equal distribution characters are
-equivalent to representation isomorphism (\texttt{distributionCharacter\_eq\_iff}), with no
-remaining hypothesis.  The continuous family is likewise secured: the rank-one
-Gindikin--Karpelevich intertwining operator $I(\chi)\to I(w\chi)$ is \emph{constructed} over
-$\Q_2$ (a genuine $G$-intertwiner, the naive integral shown to diverge and replaced by its
-regularized constant term), its spherical scalar is identified with the explicit
-$c$-function $c(\chi)=(1-q^{-1}z^{-2})/(1-z^{-2})$ at $q=2$ (\texttt{weylIntertwinerAt},
-\texttt{ratio\_eq\_cFunction}), and the unramified regular principal series is thereby proved
-irreducible unconditionally (\texttt{principalSeries\_isIrreducible}); the continuous density is
-the normalized $|c(\chi)|^{-2}$ (\texttt{plancherelDensity\_eq\_inv\_cFunction}), of total mass
-one.  The Steinberg representation is constructed as the rank-one quotient $C^\infty(B\backslash
-G)/\C$ (\texttt{steinberg}, with nontrivial action verified), and each companion is proved
-tempered in the genuine weak-containment sense $\|\pi(f)\|\le\|\lambda(f)\|$
-(\texttt{companion\_isTempered}).  With these in hand the whole formula is reduced to a single
-explicit analytic hypothesis, the \emph{continuous character identity}
-$\int\Theta_{\pi_\chi}(f)\,d\mu_{\mathrm{cont}} = f(e)-\sum_\pi d(\pi)\Theta_\pi(f)$
-(\texttt{ContinuousPlancherelIdentity}), from which \texttt{PlancherelFormula} follows
-(\texttt{plancherelFormula\_of\_continuousPlancherelIdentity}).  What remains open in the
-formalization is exactly that continuous identity, the measurability of the principal-series
-character in the parameter (\texttt{PrincipalSeriesCharMeasurable}), spectral exhaustion --- that
-no tempered representation outside the listed families carries Plancherel mass
-(\texttt{TemperedExhaustion}) --- and endowing \texttt{IsTempered} with its analytic content
-beyond the discrete family.}  Then
+Let $f \in C_c^\infty(G)$ (see Remark~\ref{rem:formalization} for the Lean~4 / Mathlib
+formalization status).  Then
 \begin{align}
   f(e) &= \Theta_{\pi_{\sgn}}(f) + \Theta_{\pi_{\sgn}'}(f)
            + \Theta_{\mathrm{St}}(f)
@@ -233,6 +185,57 @@ bookkeeping are determined by the level-$K_3, K_4$ identities of
 \S\ref{ssec:mass-identities}, whose evaluation completes the proof;
 see Remark~\ref{rem:K1-gap}.
 \end{theorem}
+
+\begin{remark}[Formalization status]
+\label{rem:formalization}
+The Plancherel identity is formalized \emph{as a statement} in Lean~4 / Mathlib
+(\texttt{PlancherelFormula}): over a genuine type \texttt{temperedDual} of admissible tempered
+representations, equipped with the distribution character $\Theta_\pi$
+(\texttt{temperedCharacter}) and the Hecke evaluation $f \mapsto f(e)$ (\texttt{evalOne}), it
+asserts the existence of a measure $\mu$ with $f(e) = \int \Theta_\pi(f)\,d\mu(\pi)$.  The
+discrete formal-degree masses --- the companion supercuspidal masses $d(\pi) = 2^{2m-1}$ with the
+orbit counts $2^{m-2}$ and the central-sign split $3\cdot 2^{m-2}$ --- are machine-verified, and
+their mutual consistency (the mass identity $3\cdot 2^{m-1}\cdot 2^{2m-1} = [K:K_m]$ and its even
+split by central sign) is a single checked theorem (\texttt{companion\_discrete\_bookkeeping}).
+The \emph{discrete contribution} is realized as an atomic Plancherel measure: the degree-weighted
+companion character sum is integration of $\Theta_\pi$ against the measure placing mass $2^{2m-1}$
+at each companion (\texttt{companionDistribution\_eq\_tsum}).  On the analytic side each completed
+companion is an isometric subrepresentation of the regular representation, its integrated form a
+$*$-representation with $\|\pi(f)\| \le \|\lambda(f)\|$ (\texttt{norm\_integratedRep\_le\_regular}).
+
+Separation of the dual is now \emph{unconditional} for irreducible admissible representations: a
+smooth representation is reconstructed from its tower of level-Hecke fixed modules $\{V^{K_n}\}$
+(\texttt{heckeModuleDictionary}), the Bernstein--Casselman simplicity of each $V^{K_n}$ is proved
+(\texttt{fixedSpaceSimplicity}), and with an algebraic character-separation theorem these give that
+equal distribution characters are equivalent to isomorphism (\texttt{distributionCharacter\_eq\_iff}).
+The rank-one Gindikin--Karpelevich operator $I(\chi)\to I(w\chi)$ is \emph{constructed} over $\Q_2$
+(a genuine $G$-intertwiner; the naive integral is shown to diverge and is replaced by its
+regularized constant term), its spherical scalar identified with the explicit $c$-function
+$c(\chi)=(1-q^{-1}z^{-2})/(1-z^{-2})$ at $q=2$ (\texttt{weylIntertwinerAt}), whence the unramified
+regular principal series is proved irreducible (\texttt{principalSeries\_isIrreducible}) and the
+continuous density is the normalized $|c(\chi)|^{-2}$ (\texttt{plancherelDensity\_eq\_inv\_cFunction}).
+The Steinberg representation is constructed as $C^\infty(B\backslash G)/\C$ (\texttt{steinberg}), and
+every discrete-series representation is proved tempered in the Harish-Chandra
+$L^{2+\varepsilon}$ matrix-coefficient sense (\texttt{isTemperedCoeff\_of\_isDiscreteSeries}).
+
+The classification underlying exhaustion is \emph{proved}: every irreducible admissible
+representation is supercuspidal ($r_N=0$) or embeds in a principal series --- the Jacquet-module
+dichotomy (\texttt{not\_isSupercuspidal\_iff\_borelEmbedding}), via genuine Jacquet finiteness and a
+torus character-quotient (an earlier unitary-only formulation was found false and refuted).  The
+full Moy--Prasad symbol theory $J_n/J_{2n}\cong\mathfrak{sl}_2(\Z/p^n)$ is proved (including the
+corrected dyadic anomaly at $p=2$, $n=2$), and the Lean development is entirely \emph{free of}
+\texttt{sorry}.  The whole formula is thereby reduced to one explicit analytic hypothesis, the
+continuous character identity $\int\Theta_{\pi_\chi}(f)\,d\mu_{\mathrm{cont}} =
+f(e)-\sum_\pi d(\pi)\Theta_\pi(f)$ (\texttt{ContinuousPlancherelIdentity}), from which
+\texttt{PlancherelFormula} follows; against the $|c(\chi)|^{-2}$ measure this is made concrete as the
+angular inversion $\int_0^\pi\Theta_{I(\chi_\theta)}(f)\,d\mu(\theta) = f(e)-\sum_\pi
+d(\pi)\Theta_\pi(f)$ (\texttt{continuousPlancherelIdentity\_param\_iff}), and spectral exhaustion is
+reduced to the proved dichotomy with three explicit measure-support inputs
+(\texttt{isSpectrallyExhaustive\_temperedSupport}).  What remains genuinely open is the continuous
+inversion identity itself, the parameter-measurability of the principal-series character, and
+endowing \texttt{IsTempered}/\texttt{TemperedExhaustion} with their analytic content --- the
+irreducible harmonic analysis of the continuous spectrum, not formalization scaffolding.
+\end{remark}
 
 \subsection*{Structure of the paper}
 

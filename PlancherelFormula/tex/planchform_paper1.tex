@@ -128,18 +128,19 @@ the present paper.
 Let $dg$ be the Haar measure on $G$ normalized so that $\vol(K) = 1$.  Our
 main result is:
 
+For $\theta \in [0,\pi]$ let $\pi_\theta := \pi(\chi_{e^{i\theta}})$ denote the
+unramified principal series.  For a finite-order character $\omega$ of
+$\Z_2^\times$ and $z = e^{i\theta} \in S^1$, let $\pi(\omega,\theta) := \pi(\chi)$
+with $\chi(x) = \omega\bigl(u(x)\bigr) z^{v_2(x)}$ and $u(x) = x\,2^{-v_2(x)}$.
+
 \begin{theorem}[Plancherel formula for $\SL_2(\Q_2)$]
 \label{thm:plancherel-main}
-For $\theta \in [0,\pi]$ let $\pi_\theta := \pi(\chi_{e^{i\theta}})$ denote the
-unramified principal series, and set
+Set
 \begin{equation}
   m(\theta) := \frac{\sin^2\theta}{\tfrac{5}{4} - \cos 2\theta}.
   \label{eq:m-density}
 \end{equation}
-For a finite-order character $\omega$ of $\Z_2^\times$ and $z = e^{i\theta} \in
-S^1$, let $\pi(\omega,\theta) := \pi(\chi)$ with $\chi(x) =
-\omega\bigl(u(x)\bigr) z^{v_2(x)}$ and $u(x) = x\,2^{-v_2(x)}$.  Let $f \in
-C_c^\infty(G)$.  Then
+Let $f \in C_c^\infty(G)$.  Then
 \begin{align}
   f(e) &= \Theta_{\pi_{\sgn}}(f) + \Theta_{\pi_{\sgn}'}(f)
            + \Theta_{\mathrm{St}}(f)

@@ -35,6 +35,7 @@ import PadicPlancherelSL2.Plancherel.DiscreteIdentity
 import PadicPlancherelSL2.Plancherel.Decomposition
 import PadicPlancherelSL2.Plancherel.ContinuousIdentity
 import PadicPlancherelSL2.Plancherel.ContinuousInversion
+import PadicPlancherelSL2.Plancherel.FullContinuousMeasure
 import PadicPlancherelSL2.Plancherel.Exhaustion
 import PadicPlancherelSL2.Plancherel.PlancherelMeasure
 import PadicPlancherelSL2.Plancherel.PlancherelDensity

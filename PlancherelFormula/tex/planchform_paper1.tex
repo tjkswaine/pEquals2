@@ -222,9 +222,11 @@ regularized constant term), its spherical scalar identified with the explicit $c
 $c(\chi)=(1-q^{-1}z^{-2})/(1-z^{-2})$ at $q=2$ (\texttt{weylIntertwinerAt}), whence the unramified
 regular principal series is proved irreducible (\texttt{principalSeries\_isIrreducible}) and the
 continuous density is the normalized $|c(\chi)|^{-2}$ (\texttt{plancherelDensity\_eq\_inv\_cFunction}).
-The Steinberg representation is constructed as $C^\infty(B\backslash G)/\C$ (\texttt{steinberg}), and
-every discrete-series representation is proved tempered in the Harish-Chandra
-$L^{2+\varepsilon}$ matrix-coefficient sense (\texttt{isTemperedCoeff\_of\_isDiscreteSeries}).
+The Steinberg representation is constructed as $C^\infty(B\backslash G)/\C$ and proved
+square-integrable, hence discrete series (\texttt{steinberg}, \texttt{steinberg\_L2}).  Both
+families are proved tempered in the Harish-Chandra $L^{2+\varepsilon}$ matrix-coefficient sense:
+every discrete-series representation (\texttt{isTemperedCoeff\_of\_isDiscreteSeries}) and every
+unitary principal series (\texttt{principalSeries\_isTemperedCoeff}).
 
 The classification underlying exhaustion is \emph{proved}: every irreducible admissible
 representation is supercuspidal ($r_N=0$) or embeds in a principal series --- the Jacquet-module
@@ -240,12 +242,13 @@ angular inversion $\int_0^\pi\Theta_{I(\chi_\theta)}(f)\,d\mu(\theta) = f(e)-\su
 d(\pi)\Theta_\pi(f)$ (\texttt{continuousPlancherelIdentity\_param\_iff}).  The parameter map
 $\theta\mapsto I(\chi_\theta)$ is proved measurable --- indeed $\theta\mapsto\Theta_{I(\chi_\theta)}(f)$
 is \emph{continuous} for each $f$ (\texttt{principalSeriesCharMeasurable}, via the $\theta$-independent
-compact $K$-model) --- so that angular integral is well defined.  Spectral exhaustion is reduced to
-the proved dichotomy with three explicit measure-support inputs
+compact $K$-model) --- so that angular integral is well defined.  Spectral exhaustion is reduced, over the corrected
+support of \emph{all} discrete-series classes together with the unitary principal series, to the
+proved dichotomy and explicit measure-support inputs
 (\texttt{isSpectrallyExhaustive\_temperedSupport}).  What remains genuinely open is the continuous
-inversion identity itself, together with endowing \texttt{IsTempered}/\texttt{TemperedExhaustion} and
-\texttt{SteinbergL2} with their analytic content --- the irreducible harmonic analysis of the
-continuous spectrum, not formalization scaffolding.
+inversion identity itself, those measure-support inputs, and replacing the
+\texttt{SmoothRep.IsTempered} placeholder by the now-proved analytic predicate --- the irreducible
+harmonic analysis of the continuous spectrum, not formalization scaffolding.
 \end{remark}
 
 \subsection*{Structure of the paper}

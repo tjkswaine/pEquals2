@@ -39,6 +39,7 @@ import PadicPlancherelSL2.Plancherel.PlancherelDensity
 import PadicPlancherelSL2.Plancherel.ContinuousMeasure
 import PadicPlancherelSL2.Plancherel.ContinuousPushforward
 import PadicPlancherelSL2.Plancherel.PrincipalSeriesParameter
+import PadicPlancherelSL2.Plancherel.PrincipalSeriesCharMeasurability
 import PadicPlancherelSL2.Plancherel.TemperedMeasurable
 import PadicPlancherelSL2.Algebra.CharacterIndependence
 import PadicPlancherelSL2.Algebra.UnitarianTrick

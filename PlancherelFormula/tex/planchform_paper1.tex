@@ -498,24 +498,30 @@ does this.
 
 \begin{lemma}[Sphere stabilizers]
 \label{lem:sphere-stab}
-With the filtration subgroups \eqref{eq:Jn-def},
+Take all stabilizers inside $K_2$.  For $F = \Q_2$ the central element $-1_2$ does
+\emph{not} lie in $K_2$ (since $-1_2 \not\equiv 1_2 \bmod \mathfrak{p}^2$), so
+passing to $K_2$ discards the center $Z = \{\pm 1_2\}$ --- which acts trivially on
+$\mathcal{T}$ and would otherwise stabilize every sphere --- while retaining the
+filtration subgroups, as $J_n, J^r_n \subseteq K_2$ for the deep spheres $n > 2e$.
+With the subgroups \eqref{eq:Jn-def}, for $n > 2e$:
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item $\Stab_G\bigl(\mathcal{S}_n\!\cv{1}{0}^r_1\bigr) = J^r_n$, the sphere
+\item $\Stab_{K_2}\bigl(\mathcal{S}_n\!\cv{1}{0}^r_1\bigr) = J^r_n$, the sphere
   centered at the base \emph{edge} $e_0$;
-\item $\Stab_G\bigl(\mathcal{S}_n\!\cv{0}{0}_0\bigr) = J_n$, the sphere centered
+\item $\Stab_{K_2}\bigl(\mathcal{S}_n\!\cv{0}{0}_0\bigr) = J_n$, the sphere centered
   at the base \emph{vertex} $x_0$;
 \end{enumerate}
 and $J^r_n = J_n \cap J^{\mathtt{p}_F}_n$, where
 $\mathtt{p}_F = \begin{psmallmatrix} 0 & 1 \\ \varpi & 0 \end{psmallmatrix}$ and
-$J^{\mathtt{p}_F}_n = \mathtt{p}_F\, J_n\, \mathtt{p}_F^{-1}$.
+$J^{\mathtt{p}_F}_n = \mathtt{p}_F\, J_n\, \mathtt{p}_F^{-1}$.  (For $n \leq 2e$ one
+has $-1_2 \in J_n$, so already $\Stab_G(\mathcal{S}_n\!\cv{0}{0}_0) = J_n$ in $G$.)
 \end{lemma}
 
 \begin{proof}
 Since $\mathcal{S}_n\!\cv{1}{0}^r_1 = \mathcal{S}_n\!\cv{0}{0}_0 \cup
 \mathcal{S}_n\!\cv{1}{0}_1$ and $\Stab_G\!\cv{1}{0}_1 = K^{\mathtt{p}_F}$, we
 have
-$\Stab_G(\mathcal{S}_n\!\cv{1}{0}^r_1) =
-\Stab_G(\mathcal{S}_n\!\cv{0}{0}_0) \cap \Stab_G(\mathcal{S}_n\!\cv{1}{0}_1)$;
+$\Stab_{K_2}(\mathcal{S}_n\!\cv{1}{0}^r_1) =
+\Stab_{K_2}(\mathcal{S}_n\!\cv{0}{0}_0) \cap \Stab_{K_2}(\mathcal{S}_n\!\cv{1}{0}_1)$;
 together with $J^r_n = J_n \cap J^{\mathtt{p}_F}_n$ this reduces (i) to (ii).
 
 For (ii), note $B_n = \Stab_G\bigl\{\cv{0}{0}_0, \cv{1}{0}_n\bigr\}$, so by
@@ -535,10 +541,12 @@ gives
 the case $n < 2e$ is identical with $\lfloor n/2 \rfloor$, $\lceil n/2 \rceil$
 in place of $n-e$, $n$.  The \emph{if} direction shows that $J_n$ fixes every
 vertex of $\mathcal{S}_n\!\cv{0}{0}_0$, so $J_n \subseteq \bigcap_g B_n^{\,g}$;
-the \emph{only if} direction shows conversely that any element fixing the
-generic boundary vertex satisfies the same congruences, so
-$\bigcap_g B_n^{\,g} \subseteq J_n$.  Hence
-$J_n = \bigcap_g B_n^{\,g} = \Stab_G(\mathcal{S}_n\!\cv{0}{0}_0)$, giving (ii).
+the \emph{only if} direction shows conversely that an element fixing the generic
+boundary vertex satisfies the same congruences up to the global sign $\pm 1_2$, so
+$\bigcap_g B_n^{\,g} = Z \cdot J_n$ with $Z = \{\pm 1_2\}$ acting trivially on
+$\mathcal{T}$.  Intersecting with $K_2$, which omits $-1_2$ and (for $n > 2e$)
+contains $J_n$, gives $\Stab_{K_2}(\mathcal{S}_n\!\cv{0}{0}_0) =
+\bigl(\bigcap_g B_n^{\,g}\bigr) \cap K_2 = J_n$, proving (ii).
 \end{proof}
 
 In particular, in these coordinates the joint stabilizer of an antipodal pair

@@ -237,12 +237,15 @@ continuous character identity $\int\Theta_{\pi_\chi}(f)\,d\mu_{\mathrm{cont}} =
 f(e)-\sum_\pi d(\pi)\Theta_\pi(f)$ (\texttt{ContinuousPlancherelIdentity}), from which
 \texttt{PlancherelFormula} follows; against the $|c(\chi)|^{-2}$ measure this is made concrete as the
 angular inversion $\int_0^\pi\Theta_{I(\chi_\theta)}(f)\,d\mu(\theta) = f(e)-\sum_\pi
-d(\pi)\Theta_\pi(f)$ (\texttt{continuousPlancherelIdentity\_param\_iff}), and spectral exhaustion is
-reduced to the proved dichotomy with three explicit measure-support inputs
+d(\pi)\Theta_\pi(f)$ (\texttt{continuousPlancherelIdentity\_param\_iff}).  The parameter map
+$\theta\mapsto I(\chi_\theta)$ is proved measurable --- indeed $\theta\mapsto\Theta_{I(\chi_\theta)}(f)$
+is \emph{continuous} for each $f$ (\texttt{principalSeriesCharMeasurable}, via the $\theta$-independent
+compact $K$-model) --- so that angular integral is well defined.  Spectral exhaustion is reduced to
+the proved dichotomy with three explicit measure-support inputs
 (\texttt{isSpectrallyExhaustive\_temperedSupport}).  What remains genuinely open is the continuous
-inversion identity itself, the parameter-measurability of the principal-series character, and
-endowing \texttt{IsTempered}/\texttt{TemperedExhaustion} with their analytic content --- the
-irreducible harmonic analysis of the continuous spectrum, not formalization scaffolding.
+inversion identity itself, together with endowing \texttt{IsTempered}/\texttt{TemperedExhaustion} and
+\texttt{SteinbergL2} with their analytic content --- the irreducible harmonic analysis of the
+continuous spectrum, not formalization scaffolding.
 \end{remark}
 
 \subsection*{Structure of the paper}

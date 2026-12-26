@@ -113,10 +113,11 @@ For $p$ odd the Plancherel formula for $\SL_2(\Q_p)$ is classical, going back
 to Sally--Taibleson \cite{SallyTaibleson} for the characters and to the work
 of Harish-Chandra \cite{HarishChandra} for the general structure.  The case
 $p = 2$ presents additional complications: the pro-$2$ filtration of $K =
-\SL_2(\Z_2)$ has a different combinatorial structure, the unramified
-quadratic extension $\Q_4/\Q_2$ is unramified (as opposed to the ramified
-extensions at odd $p$), and the Weil representation attached to the relevant
-character of the filtration terminates at a finite level.  These
+\SL_2(\Z_2)$ has a different combinatorial structure, $\Q_2$ admits six
+ramified quadratic extensions alongside the unramified extension $\Q_4$ (as
+opposed to only two ramified extensions at odd $p$), and the Weil
+representation attached to the relevant character of the filtration
+terminates at a finite level.  These
 complications produce the four \emph{exceptional} supercuspidal representations
 $\pi^C_3, \pi^C_5, \pi^C_{7,+}, \pi^C_{7,-}$, which have no analog for $p$
 odd.  Making the Plancherel formula explicit in this case is the purpose of
@@ -127,21 +128,18 @@ the present paper.
 Let $dg$ be the Haar measure on $G$ normalized so that $\vol(K) = 1$.  Our
 main result is:
 
-For $\theta \in [0,\pi]$ let $\pi_\theta := \pi(\chi_{e^{i\theta}})$
-denote the unramified principal series of \S\ref{sec:ps}, and set
+\begin{theorem}[Plancherel formula for $\SL_2(\Q_2)$]
+\label{thm:plancherel-main}
+For $\theta \in [0,\pi]$ let $\pi_\theta := \pi(\chi_{e^{i\theta}})$ denote the
+unramified principal series, and set
 \begin{equation}
   m(\theta) := \frac{\sin^2\theta}{\tfrac{5}{4} - \cos 2\theta}.
   \label{eq:m-density}
 \end{equation}
-For a finite-order character $\omega$ of $\Z_2^\times$ and $z =
-e^{i\theta} \in S^1$, let $\pi(\omega,\theta) := \pi(\chi)$ with
-$\chi(x) = \omega\bigl(u(x)\bigr) z^{v_2(x)}$, $u(x) = x\,2^{-v_2(x)}$
-(\S\ref{sec:ps}).
-
-\begin{theorem}[Plancherel formula for $\SL_2(\Q_2)$]
-\label{thm:plancherel-main}
-Let $f \in C_c^\infty(G)$ (see Remark~\ref{rem:formalization} for the Lean~4 / Mathlib
-formalization status).  Then
+For a finite-order character $\omega$ of $\Z_2^\times$ and $z = e^{i\theta} \in
+S^1$, let $\pi(\omega,\theta) := \pi(\chi)$ with $\chi(x) =
+\omega\bigl(u(x)\bigr) z^{v_2(x)}$ and $u(x) = x\,2^{-v_2(x)}$.  Let $f \in
+C_c^\infty(G)$.  Then
 \begin{align}
   f(e) &= \Theta_{\pi_{\sgn}}(f) + \Theta_{\pi_{\sgn}'}(f)
            + \Theta_{\mathrm{St}}(f)
@@ -170,7 +168,9 @@ formalization status).  Then
               \frac{d\theta}{4\pi},
            \label{eq:plancherel-main-ps-C}
 \end{align}
-where: \textup{(\ref{eq:plancherel-main-d0})} comprises the depth-zero
+\end{theorem}
+
+In this identity, \textup{(\ref{eq:plancherel-main-d0})} comprises the depth-zero
 pair (\S\ref{ssec:depth-zero}) and the Steinberg, each of formal degree
 $1$ (Proposition~\ref{prop:depth-zero}, Lemma~\ref{lem:dSt});
 \textup{(\ref{eq:plancherel-main-exc})} carries the formal degrees of
@@ -191,8 +191,8 @@ $[\omega] = \{\omega, \omega^{-1}\}$ of characters with $\omega^2 \neq
 1$.  The remaining constants $c_\omega$ and the depth $\geq 3/2$
 bookkeeping are determined by the level-$K_3, K_4$ identities of
 \S\ref{ssec:mass-identities}, whose evaluation completes the proof;
-see Remark~\ref{rem:K1-gap}.
-\end{theorem}
+see Remark~\ref{rem:K1-gap}.  See Remark~\ref{rem:formalization} for the
+Lean~4 / Mathlib formalization status.
 
 \begin{remark}[Formalization status]
 \label{rem:formalization}
@@ -226,7 +226,9 @@ The Steinberg representation is constructed as $C^\infty(B\backslash G)/\C$ and 
 square-integrable, hence discrete series (\texttt{steinberg}, \texttt{steinberg\_L2}).  Both
 families are proved tempered in the Harish-Chandra $L^{2+\varepsilon}$ matrix-coefficient sense:
 every discrete-series representation (\texttt{isTemperedCoeff\_of\_isDiscreteSeries}) and every
-unitary principal series (\texttt{principalSeries\_isTemperedCoeff}).
+unitary principal series (\texttt{principalSeries\_isTemperedCoeff}).  The predicate
+\texttt{SmoothRep.IsTempered} \emph{is} this $L^{2+\varepsilon}$ criterion (no longer a placeholder),
+discharged at every atom, so \texttt{temperedDual} is the genuine tempered dual.
 
 The classification underlying exhaustion is \emph{proved}: every irreducible admissible
 representation is supercuspidal ($r_N=0$) or embeds in a principal series --- the Jacquet-module
@@ -234,21 +236,37 @@ dichotomy (\texttt{not\_isSupercuspidal\_iff\_borelEmbedding}), via genuine Jacq
 torus character-quotient (an earlier unitary-only formulation was found false and refuted).  The
 full Moy--Prasad symbol theory $J_n/J_{2n}\cong\mathfrak{sl}_2(\Z/p^n)$ is proved (including the
 corrected dyadic anomaly at $p=2$, $n=2$), and the Lean development is entirely \emph{free of}
-\texttt{sorry}.  The whole formula is thereby reduced to one explicit analytic hypothesis, the
-continuous character identity $\int\Theta_{\pi_\chi}(f)\,d\mu_{\mathrm{cont}} =
-f(e)-\sum_\pi d(\pi)\Theta_\pi(f)$ (\texttt{ContinuousPlancherelIdentity}), from which
-\texttt{PlancherelFormula} follows; against the $|c(\chi)|^{-2}$ measure this is made concrete as the
-angular inversion $\int_0^\pi\Theta_{I(\chi_\theta)}(f)\,d\mu(\theta) = f(e)-\sum_\pi
-d(\pi)\Theta_\pi(f)$ (\texttt{continuousPlancherelIdentity\_param\_iff}).  The parameter map
+\texttt{sorry}.  Spectral exhaustion over the corrected support of \emph{all} discrete-series classes
+together with the unitary principal series is reduced to three inputs
+(\texttt{isSpectrallyExhaustive\_temperedSupport}), of which the supercuspidal one is now
+\emph{proved}: every tempered supercuspidal is discrete series, its coefficients being compactly
+supported modulo the centre (\texttt{supercuspidalsAreDiscreteSeries}).  The Borel-exceptional input
+is reduced to the nullity of the proper irreducible unitary principal-series constituents (the
+$R$-group locus; \texttt{exceptionalBorelClassesNull\_iff}), and the universal concentration input is
+shown \emph{refutable} on the present dual --- the zero representation has vanishing character, so a
+point mass can always be adjoined (\texttt{not\_temperedConcentratedOnClasses\_of\_plancherelFormula})
+--- and is accordingly replaced by a per-measure criterion
+(\texttt{measure\_compl\_temperedSupport\_eq\_zero\_iff}).
+
+On the continuous side the whole formula is reduced to one explicit analytic hypothesis
+(\texttt{ContinuousPlancherelIdentity}), the continuous character identity
+\[
+  \int\Theta_{\pi_\chi}(f)\,d\mu_{\mathrm{cont}} = f(e)-\sum_\pi d(\pi)\Theta_\pi(f),
+\]
+from which \texttt{PlancherelFormula} follows.  Against the naive unramified $|c(\chi)|^{-2}$ measure
+this fails at level $K_1$ (\texttt{not\_continuousPlancherel\allowbreak Identity\_psParam}); the full candidate assembling the
+three principal-series regimes A--C together with the discrete spectrum is constructed and the
+identity reduced to numerical balance equations on the level-unit cosets $K_n$
+(\texttt{balance\_K1\_iff}--\texttt{balance\_K4\_iff}, \texttt{K4\_check}), but even this candidate
+fails at $K_1$ absent a correction from the discrete spectrum
+(\texttt{not\_continuousPlancherel\allowbreak Identity\_full\allowbreak ContinuousMeasure}), the deficit pinned to a single
+discrete fixed-vector input (\texttt{SignCensus}; see Remark~\ref{rem:K1-gap}).  The parameter map
 $\theta\mapsto I(\chi_\theta)$ is proved measurable --- indeed $\theta\mapsto\Theta_{I(\chi_\theta)}(f)$
 is \emph{continuous} for each $f$ (\texttt{principalSeriesCharMeasurable}, via the $\theta$-independent
-compact $K$-model) --- so that angular integral is well defined.  Spectral exhaustion is reduced, over the corrected
-support of \emph{all} discrete-series classes together with the unitary principal series, to the
-proved dichotomy and explicit measure-support inputs
-(\texttt{isSpectrallyExhaustive\_temperedSupport}).  What remains genuinely open is the continuous
-inversion identity itself, those measure-support inputs, and replacing the
-\texttt{SmoothRep.IsTempered} placeholder by the now-proved analytic predicate --- the irreducible
-harmonic analysis of the continuous spectrum, not formalization scaffolding.
+compact $K$-model) --- so the angular integral is well defined.  What remains genuinely open is thus
+the continuous inversion identity itself (the $K_1$ balance and the ramified density evaluations) and
+the measure-support nullity input --- the irreducible harmonic analysis of the continuous spectrum,
+not formalization scaffolding.
 \end{remark}
 
 \subsection*{Structure of the paper}

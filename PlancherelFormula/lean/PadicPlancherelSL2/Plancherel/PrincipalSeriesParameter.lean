@@ -79,6 +79,11 @@ theorem unramifiedChar_isUnramified (θ : ℝ) :
   rw [PrincipalSeries.GindikinKarpelevich.parameter, unramifiedChar_apply]
   norm_num [Padic.valuation_p]
 
+/-- The entire unramified unitary family, including the exceptional angles. -/
+theorem unramifiedChar_isTemperedCoeff (θ : ℝ) :
+    SmoothRep.IsTemperedCoeff (principalSeries 2 (unramifiedChar θ)) :=
+  principalSeries_isTemperedCoeff _
+
 /-- The **concrete principal-series parameter map** `θ ↦ I(χ_θ)` into the tempered dual. -/
 noncomputable def psParam (θ : ℝ) : temperedDual 2 :=
   principalSeriesTempered (unramifiedChar θ)

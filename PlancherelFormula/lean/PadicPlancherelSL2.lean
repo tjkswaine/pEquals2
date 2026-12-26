@@ -21,6 +21,7 @@ import PadicPlancherelSL2.Representation.OrdinaryIntertwining
 import PadicPlancherelSL2.Representation.CompanionIrreducibility
 import PadicPlancherelSL2.Representation.CompanionAdmissibility
 import PadicPlancherelSL2.Representation.CompanionFixedLevels
+import PadicPlancherelSL2.HarmonicAnalysis.DyadicCellHaar
 import PadicPlancherelSL2.HarmonicAnalysis.Unimodular
 import PadicPlancherelSL2.HarmonicAnalysis.CharacterOrthogonality
 import PadicPlancherelSL2.Representation.DyadicEdge

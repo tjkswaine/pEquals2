@@ -5,14 +5,13 @@ Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Plancherel.Decomposition
 import PadicPlancherelSL2.Representation.JacquetDichotomy
-import PadicPlancherelSL2.Representation.TemperedCoefficients
 
 /-!
 # From the Jacquet dichotomy to conditional spectral exhaustion at 2
 
-The dual currently bundles admissibility, but its temperedness predicate is a placeholder
-and irreducibility is separate. We require analytic temperedness and irreducibility on
-representatives of the classes carrying Plancherel mass.
+Every representative in `TemperedRep` is admissible and satisfies the matrix-coefficient
+criterion. Concentration on classes with an irreducible representative remains a separate
+hypothesis.
 
 The dichotomy supplies an embedding into unnormalised Borel induction. Its character
 need not come from a unitary parameter after normalisation, and an embedding can have
@@ -38,16 +37,15 @@ def discreteSeriesClasses : Set (temperedDual 2) :=
 def temperedSupport : Set (temperedDual 2) :=
   discreteSeriesClasses ∪ Set.range principalSeriesTempered
 
-/-- Classes with an irreducible, analytically tempered representative.
-Admissibility comes from `TemperedRep`. -/
+/-- Classes in the tempered dual with an irreducible representative. -/
 def irreducibleTemperedClasses : Set (temperedDual 2) :=
   {π | ∃ ρ : TemperedRep 2, Quotient.mk (temperedSetoid 2) ρ = π ∧
-    IsIrreducible ρ.val.π ∧ ρ.val.IsTemperedCoeff}
+    IsIrreducible ρ.val.π}
 
 /-- The supercuspidal part of the irreducible analytically tempered classes. -/
 def supercuspidalClasses : Set (temperedDual 2) :=
   {π | ∃ ρ : TemperedRep 2, Quotient.mk (temperedSetoid 2) ρ = π ∧
-    IsIrreducible ρ.val.π ∧ ρ.val.IsTemperedCoeff ∧ IsSupercuspidal ρ.val}
+    IsIrreducible ρ.val.π ∧ IsSupercuspidal ρ.val}
 
 /-- An irreducible class is a full unitary principal series exactly when it has a
 Jacquet quotient with the required modular twist and irreducible induced target.
@@ -77,7 +75,7 @@ but lacking any Jacquet quotient giving an irreducible unitary principal series.
 The quotient sought may differ from the character witnessing the embedding. -/
 def exceptionalBorelClasses : Set (temperedDual 2) :=
   {π | ∃ ρ : TemperedRep 2, Quotient.mk (temperedSetoid 2) ρ = π ∧
-    IsIrreducible ρ.val.π ∧ ρ.val.IsTemperedCoeff ∧
+    IsIrreducible ρ.val.π ∧
     (∃ τ : T 2 →* ℂ, IsLocallyConstant τ ∧
       ∃ A : ρ.val.π.IntertwiningMap (borelInduction 2 (inflateTorus τ)).π,
         Function.Injective A) ∧
@@ -91,18 +89,18 @@ theorem irreducibleTemperedClasses_diff_temperedSupport :
       (supercuspidalClasses \ discreteSeriesClasses) ∪ (exceptionalBorelClasses \ discreteSeriesClasses) := by
   ext π
   constructor
-  · rintro ⟨⟨ρ, rfl, hirr, ht⟩, hout⟩
+  · rintro ⟨⟨ρ, rfl, hirr⟩, hout⟩
     have hd := fun h => hout (Or.inl h)
     by_cases hsc : IsSupercuspidal ρ.val
-    · exact Or.inl ⟨⟨ρ, rfl, hirr, ht, hsc⟩, hd⟩
+    · exact Or.inl ⟨⟨ρ, rfl, hirr, hsc⟩, hd⟩
     · have he := (not_isSupercuspidal_iff_borelEmbedding hirr ρ.property.2).mp hsc
-      exact Or.inr ⟨⟨ρ, rfl, hirr, ht, he, fun hq =>
+      exact Or.inr ⟨⟨ρ, rfl, hirr, he, fun hq =>
         hout (Or.inr ((mem_range_principalSeriesTempered_iff ρ hirr).mpr hq))⟩, hd⟩
-  · rintro (⟨⟨ρ, rfl, hirr, ht, hsc⟩, hd⟩ | ⟨⟨ρ, rfl, hirr, ht, _, hn⟩, hd⟩)
-    · refine ⟨⟨ρ, rfl, hirr, ht⟩, fun h => ?_⟩
+  · rintro (⟨⟨ρ, rfl, hirr, hsc⟩, hd⟩ | ⟨⟨ρ, rfl, hirr, _, hn⟩, hd⟩)
+    · refine ⟨⟨ρ, rfl, hirr⟩, fun h => ?_⟩
       obtain ⟨_, hq, _⟩ := (mem_range_principalSeriesTempered_iff ρ hirr).mp (h.resolve_left hd)
       exact hq.not_isSupercuspidal hsc
-    · exact ⟨⟨ρ, rfl, hirr, ht⟩, fun h =>
+    · exact ⟨⟨ρ, rfl, hirr⟩, fun h =>
         hn ((mem_range_principalSeriesTempered_iff ρ hirr).mp (h.resolve_left hd))⟩
 
 /-- Open concentration input for every Plancherel measure on the current dual. -/

@@ -4,17 +4,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Plancherel.ContinuousMeasure
+import PadicPlancherelSL2.Representation.PrincipalSeriesTempered
 
 /-!
 # Pushing the continuous measure onto the tempered dual
 
 The continuous Plancherel measure is built on the parameter space `θ ∈ [0, π]`
 (`continuousParamMeasure`); to become the continuous part `μ_cont` of the Plancherel measure it must
-be transported onto the tempered dual along `θ ↦ π(ω, θ)`.  This file assembles that transport, with
-the two genuine dependencies isolated as explicit hypotheses:
+be transported onto the tempered dual along `θ ↦ π(ω, θ)`.
 
-* `principalSeriesTempered` — a unitary principal series as a point of `temperedDual` (admissibility
-  is now discharged unconditionally by `principalSeries_admissible`);
+* `principalSeriesTempered` packages temperedness and admissibility for each unitary character.
 * `continuousTemperedMeasure_univ` — the pushforward is a probability measure, given that the
   parametrizing embedding is measurable.
 
@@ -28,10 +27,10 @@ namespace PadicPlancherelSL2.G
 
 open MeasureTheory
 
-/-- A unitary principal series `I(χ)` as a point of the tempered dual.  `IsTempered` holds trivially
-at the current predicate strength; admissibility is `principalSeries_admissible`. -/
+/-- A unitary principal series `I(χ)` as a point of the tempered dual. -/
 noncomputable def principalSeriesTempered (χ : UnitaryChar 2) : temperedDual 2 :=
-  Quotient.mk (temperedSetoid 2) ⟨principalSeries 2 χ, trivial, principalSeries_admissible 2 χ⟩
+  Quotient.mk (temperedSetoid 2) ⟨principalSeries 2 χ,
+    principalSeries_isTemperedCoeff χ, principalSeries_admissible 2 χ⟩
 
 /-- The candidate continuous part of the Plancherel measure **on the tempered dual**: the
 parameter-space continuous measure pushed forward along an embedding `emb : ℝ → temperedDual`

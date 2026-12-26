@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Representation.CompanionAdmissibility
-import PadicPlancherelSL2.Representation.Tempered
+import PadicPlancherelSL2.Representation.DiscreteSeries
+import PadicPlancherelSL2.Representation.DiscreteSeriesTempered
 import Mathlib.MeasureTheory.Measure.Dirac
 
 /-!
@@ -24,11 +25,12 @@ open scoped ENNReal
 -- (unified at consolidation; this file previously carried a local duplicate).
 open G (temperedDual)
 
-/-- The companion compact induction with its admissibility proof.
-The current predicate `IsTempered` is definitionally true. -/
+/-- The admissible companion induction is tempered because it is discrete series. -/
 noncomputable def companionTempered (m : ℕ) (hm : 2 ≤ m) (χ : Extension m) :
     temperedDual 2 :=
-  Quotient.mk (G.temperedSetoid 2) ⟨induced m χ, trivial, induced_admissible m (by omega) χ⟩
+  Quotient.mk (G.temperedSetoid 2) ⟨induced m χ,
+    G.isTemperedCoeff_of_isDiscreteSeries _ (induced_isDiscreteSeries m hm χ),
+    induced_admissible m (by omega) χ⟩
 
 /-- Precision and extension indexing a single companion contribution. -/
 abbrev CompanionIndex := Σ m : {m : ℕ // 2 ≤ m}, Extension m.val

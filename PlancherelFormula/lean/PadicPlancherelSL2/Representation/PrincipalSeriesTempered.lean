@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Terence Swaine
 -/
 import PadicPlancherelSL2.Representation.TemperedCoefficients
-import PadicPlancherelSL2.Plancherel.PrincipalSeriesParameter
+import PadicPlancherelSL2.Representation.PrincipalSeriesIntertwining
+import PadicPlancherelSL2.HarmonicAnalysis.DyadicCellHaar
 import PadicPlancherelSL2.HarmonicAnalysis.Unimodular
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
@@ -12,8 +13,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Temperedness of the unitary principal series over ℚ₂
 
 `principalSeries_isTemperedCoeff` proves analytic temperedness for every
-unitary inducing character. Its specialization `unramifiedChar_isTemperedCoeff`
-has no restriction on the angle.
+unitary inducing character.
 
 * On the Iwasawa fibre of height |a|, `unfold_fibre` writes Haar integration
   in the coordinates t(a) n(x) k. In the translated compact pairing the
@@ -25,11 +25,6 @@ has no restriction on the angle.
 * The same Iwasawa coordinates give `volume_box`, an upper bound of
   (2n+1) 2²ⁿ for the volume. In the (2+ε)-moment only a polynomial
   times 2^(-nε) remains, giving `xi_memLp`.
-
-In a migration to `IsTemperedCoeff`, the general theorem supplies the
-temperedness field of `principalSeriesTempered`. Its proof up to that
-theorem can be placed below the parameter and pushforward modules in the
-import graph, leaving the angle specialization downstream.
 -/
 
 noncomputable section
@@ -43,68 +38,7 @@ namespace Tempered
 
 open MeasureTheory.Measure
 
-/-! ## Additive volumes and Iwasawa coordinates -/
-
--- The ball computation in GindikinKarpelevich is private. We need all
--- integral radii, including negative powers, for the Jacobian below.
-private def D (n : ℤ) := Metric.closedBall (0 : ℚ_[2]) (2 ^ n)
-
-private lemma mem_D {x : ℚ_[2]} {n : ℤ} : x ∈ D n ↔ ‖x‖ ≤ 2 ^ n := by
-  simp [D]
-
-private lemma nested (n : ℤ) : D n ⊆ D (n + 1) :=
-  Metric.closedBall_subset_closedBall (zpow_le_zpow_right₀ (by norm_num) (by omega))
-
-private lemma shell_iff {n : ℤ} {x : ℚ_[2]} :
-    x ∈ D (n + 1) \ D n ↔ ‖x‖ = 2 ^ (n + 1) := by
-  have h := Padic.norm_le_pow_iff_norm_lt_pow_add_one x n
-  norm_num at h
-  rw [Set.mem_sdiff, mem_D, mem_D, h, not_lt, le_antisymm_iff]
-
-private lemma unit_sub_one {y : ℚ_[2]} (hy : ‖y‖ = 1) : ‖y - 1‖ < 1 := by
-  let a : ℤ_[2] := ⟨y, hy.le⟩
-  have h := a.norm_sub_zmodRepr_lt_one
-  rw [PadicInt.norm_def, PadicInt.coe_sub, PadicInt.coe_natCast] at h
-  change ‖y - (a.zmodRepr : ℚ_[2])‖ < 1 at h
-  have ha := a.zmodRepr_lt_p
-  interval_cases a.zmodRepr <;> simp_all
-
--- Over ℚ₂ each shell is a single translate of the preceding ball.
-private lemma shell_volume (n : ℤ) : cellHaar.real (D (n + 1) \ D n) = cellHaar.real (D n) := by
-  let t := (2 : ℚ_[2]) ^ (-(n + 1))
-  have ht : ‖t‖ = 2 ^ (n + 1) := by
-    simpa only [t, Nat.cast_ofNat, neg_neg] using Padic.norm_p_zpow (p := 2) (-(n + 1))
-  have ht0 : t ≠ 0 := norm_pos_iff.mp (ht.symm ▸ (by positivity : (0 : ℝ) < 2 ^ (n + 1)))
-  have he : D (n + 1) \ D n = (fun x => x + -t) ⁻¹' D n := by
-    ext x
-    have h := Padic.norm_le_pow_iff_norm_lt_pow_add_one (x - t) n
-    norm_num at h
-    rw [shell_iff, Set.mem_preimage, mem_D, ← sub_eq_add_neg, h, ← ht]
-    constructor
-    · intro hx
-      have hu := unit_sub_one (y := x / t) (by
-        rw [norm_div, hx, div_self (norm_ne_zero_iff.mpr ht0)])
-      rw [div_sub_one ht0, norm_div, div_lt_one (norm_pos_iff.mpr ht0)] at hu
-      exact hu
-    exact Padic.norm_eq_of_norm_sub_lt_right
-  rw [he, measureReal_def, measure_preimage_add_right, measureReal_def]
-
-private lemma volume (n : ℤ) : cellHaar.real (D n) = 2 ^ n := by
-  have step (m : ℤ) : cellHaar.real (D (m + 1)) = cellHaar.real (D m) * 2 := by
-    have h := shell_volume m
-    rw [measureReal_sdiff (nested m) measurableSet_closedBall
-      (isCompact_closedBall _ _).measure_lt_top.ne] at h
-    linarith
-  induction n using Int.induction_on with
-  | zero =>
-    simp only [D, zpow_zero, measureReal_def]
-    rw [show cellHaar (Metric.closedBall 0 1) = 1 from addHaarMeasure_self, ENNReal.toReal_one]
-  | succ i ih => rw [step, ih, zpow_add₀ (by norm_num), zpow_one]
-  | pred i ih =>
-    have h := step (-(i : ℤ) - 1)
-    rw [sub_add_cancel, ih] at h
-    rw [zpow_sub₀ (by norm_num), zpow_one]
-    linarith
+/-! ## Iwasawa coordinates -/
 
 private def upper (x : ℚ_[2]) : G 2 :=
   ⟨!![1, x; 0, 1], by simp [det_fin_two_of]⟩
@@ -251,7 +185,7 @@ private lemma upper_mass (a : ℚ_[2]ˣ) (g : G 2) :
     simp_rw [heq]
     rw [integral_add_right_eq_self,
       integral_indicator_const _ (show MeasurableSet (D m) from measurableSet_closedBall),
-      volume, Complex.real_smul, mul_one]
+      volume_D, Complex.real_smul, mul_one]
     rw [_root_.zpow_neg] at hm
     have hd' : (2 : ℝ) ^ m = (‖(a : ℚ_[2])‖ ^ 2)⁻¹ := by
       rw [← norm_pow, hm, inv_inv]
@@ -647,7 +581,8 @@ private lemma volume_level {n m : ℤ} (hm : m ∈ Finset.Icc (-n) n) :
         simp only [F, Set.indicator_apply, box_coord n m ha _ hk, hl, hu, true_and]
       simp_rw [hh]
       rw [integral_indicator_const _ (show MeasurableSet (D (n - m)) from measurableSet_closedBall),
-        volume, Complex.real_smul, mul_one, Set.indicator_of_mem hk, cut_apply, if_pos hk, one_mul]
+        volume_D, Complex.real_smul, mul_one, Set.indicator_of_mem hk,
+        cut_apply, if_pos hk, one_mul]
     · simp [cut_apply, hk]
   simp_rw [hi, hj] at he
   rw [integral_indicator_const _ ((box_clopen n).1.measurableSet.inter
@@ -747,10 +682,10 @@ private lemma slice_bound {n : ℤ} {g : G 2} (hg : g ∉ box n) (m : ℤ) :
     refine (measureReal_mono hsub (by
       rw [hs]
       exact (isCompact_closedBall _ _).measure_lt_top.ne)).trans ?_
-    rw [measureReal_def, hs, ← measureReal_def, volume]
+    rw [measureReal_def, hs, ← measureReal_def, volume_D]
   · refine (measureReal_mono Set.inter_subset_left
       (μ := cellHaar) (s₂ := D 0) (isCompact_closedBall _ _).measure_lt_top.ne).trans ?_
-    rw [volume]
+    rw [volume_D]
     exact zpow_le_zpow_right₀ (by norm_num) (by omega)
 
 private lemma shear_bound {n : ℕ} {g : G 2} (hg : g ∈ box n) (hl : g ∉ box (n - 1 : ℤ)) :
@@ -811,7 +746,7 @@ theorem xi_shell {n : ℕ} {g : G 2} (hg : g ∈ shell n) :
         (continuous_snd.mul continuous_const))
     exact hc.continuousOn.integrableOn_compact ((isCompact_closedBall _ _).prod (isCompact_K 2))
   calc
-    xi g = ∫ x in D 0, xi g ∂cellHaar := by rw [setIntegral_const, volume, zpow_zero, one_smul]
+    xi g = ∫ x in D 0, xi g ∂cellHaar := by rw [setIntegral_const, volume_D, zpow_zero, one_smul]
     _ = ∫ x in D 0, ∫ k in C, F x k ∂haar 2 ∂cellHaar :=
       setIntegral_congr_fun measurableSet_closedBall fun _ hx => (xi_shift (lower_K hx) g).symm
     _ = ∫ k in C, ∫ x in D 0, F x k ∂cellHaar ∂haar 2 := integral_integral_swap hi
@@ -960,10 +895,5 @@ open PrincipalSeries.Tempered
 theorem principalSeries_isTemperedCoeff (χ : UnitaryChar 2) :
     SmoothRep.IsTemperedCoeff (principalSeries 2 χ) :=
   ⟨pair, pair_conj, pair_pos, pair_invariant, coefficient_memLp⟩
-
-/-- The entire unramified unitary family, including the exceptional angles. -/
-theorem unramifiedChar_isTemperedCoeff (θ : ℝ) :
-    SmoothRep.IsTemperedCoeff (principalSeries 2 (unramifiedChar θ)) :=
-  principalSeries_isTemperedCoeff _
 
 end PadicPlancherelSL2.G

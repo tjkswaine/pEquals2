@@ -36,9 +36,16 @@ variable (p : ℕ) [Fact p.Prime]
 
 namespace G
 
-/-- Placeholder for temperedness. The coefficient estimates for the unitary
-principal series remain open. -/
-def SmoothRep.IsTempered (_π : SmoothRep p) : Prop := True
+open MeasureTheory ComplexConjugate in
+/-- **Analytic temperedness.**  `ρ` is tempered when it admits an invariant positive Hermitian
+form `B` whose matrix coefficients `g ↦ B w (π g f)` lie in `L^{2+ε}(G)` for every `ε > 0`. -/
+def SmoothRep.IsTempered (ρ : SmoothRep p) : Prop :=
+  ∃ B : ρ.V → Module.Dual ℂ ρ.V,
+    (∀ w f, conj (B w f) = B f w) ∧
+    (∀ f, f ≠ 0 → 0 < (B f f).re) ∧
+    (∀ w f (g : G p), B (ρ.π g w) (ρ.π g f) = B w f) ∧
+    (∀ (w f : ρ.V) (ε : ℝ), 0 < ε →
+      MemLp (fun g => B w (ρ.π g f)) (ENNReal.ofReal (2 + ε)) (haar p))
 
 open MeasureTheory ComplexConjugate in
 /-- An irreducible smooth representation is discrete series if it admits an

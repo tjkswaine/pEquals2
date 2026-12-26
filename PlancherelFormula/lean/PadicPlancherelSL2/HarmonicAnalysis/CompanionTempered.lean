@@ -9,9 +9,10 @@ import PadicPlancherelSL2.HarmonicAnalysis.CharacterOrthogonality
 /-!
 # Genuine temperedness for the companion discrete series (a fragment of #1)
 
-The project's `SmoothRep.IsTempered` is currently the placeholder `True`, carrying no analytic
-content.  This file gives temperedness a *real* definition at the level of a `SmoothCharacter`
-and discharges it, unconditionally, for the companion discrete-series family.
+This file proves temperedness for the companion data `datum m χ` using weak containment.
+For the corresponding smooth representations `induced m χ`, `companionTempered` uses
+the matrix-coefficient criterion via `induced_isDiscreteSeries` and
+`isTemperedCoeff_of_isDiscreteSeries`.
 
 The definition is the **weak-containment / Cowling–Haagerup–Howe** characterization: a
 representation is tempered iff its integrated operators are bounded by the reduced
@@ -20,14 +21,6 @@ representation is tempered iff its integrated operators are bounded by the reduc
 satisfying `SelfIntertwining`.  The companion data `datum m χ` satisfies `SelfIntertwining`
 (no outer intertwining, `intertwiner_mem`/`noOuterIntertwining`), so each companion is tempered
 in this genuine sense.
-
-Honest scope.  This is the real analytic temperedness of the **discrete** family.  It is *not*
-yet wired into `SmoothRep.IsTempered`/`temperedDual`: doing so needs a `SmoothCharacter ↔
-SmoothRep` bridge (the companion `datum m χ` vs. `induced m χ`) and, crucially, the
-principal-series temperedness, which remains open (it needs the Weyl intertwining operator's
-existence, not formalized).  So `SmoothRep.IsTempered := True` is deliberately left untouched
-here; this module supplies the content that a future honest definition should match on the
-discrete family.
 -/
 
 namespace PadicPlancherelSL2.SLZ.SmoothCharacter

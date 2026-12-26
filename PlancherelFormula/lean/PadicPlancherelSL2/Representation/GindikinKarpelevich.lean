@@ -1,3 +1,4 @@
+import PadicPlancherelSL2.HarmonicAnalysis.DyadicCellHaar
 import PadicPlancherelSL2.Representation.PrincipalSeriesIntertwining
 import PadicPlancherelSL2.Plancherel.PlancherelDensity
 import Mathlib.MeasureTheory.Measure.Haar.MulEquivHaarChar
@@ -42,75 +43,6 @@ theorem hasSum_shells {u : ℂ} (hu : ‖u‖ < 1) :
 
 theorem ratio_eq_cFunction (θ : ℝ) :
     ratio (Complex.exp (θ * Complex.I) ^ (-2 : ℤ)) = cFunction θ := rfl
-
-scoped instance : MeasurableSpace ℚ_[2] := borel _
-scoped instance : BorelSpace ℚ_[2] := ⟨rfl⟩
-
-private def unitBall : TopologicalSpace.PositiveCompacts ℚ_[2] :=
-  ⟨⟨Metric.closedBall 0 1, isCompact_closedBall _ _⟩,
-    ⟨0, mem_interior_iff_mem_nhds.mpr (Metric.closedBall_mem_nhds _ one_pos)⟩⟩
-
-/-- Additive Haar measure on the open cell coordinate, with ℤ₂ of mass one. -/
-abbrev cellHaar : Measure ℚ_[2] := addHaarMeasure unitBall
-
-private def D (n : ℤ) := Metric.closedBall (0 : ℚ_[2]) (2 ^ n)
-
-private lemma mem_D {x : ℚ_[2]} {n : ℤ} : x ∈ D n ↔ ‖x‖ ≤ 2 ^ n := by
-  simp [D]
-
-private lemma nested (n : ℤ) : D n ⊆ D (n + 1) :=
-  Metric.closedBall_subset_closedBall (zpow_le_zpow_right₀ (by norm_num) (by omega))
-
-private lemma shell_iff {n : ℤ} {x : ℚ_[2]} :
-    x ∈ D (n + 1) \ D n ↔ ‖x‖ = 2 ^ (n + 1) := by
-  have h := Padic.norm_le_pow_iff_norm_lt_pow_add_one x n
-  norm_num at h
-  rw [Set.mem_sdiff, mem_D, mem_D, h, not_lt, le_antisymm_iff]
-
-private lemma unit_sub_one {y : ℚ_[2]} (hy : ‖y‖ = 1) : ‖y - 1‖ < 1 := by
-  let a : ℤ_[2] := ⟨y, hy.le⟩
-  have h := a.norm_sub_zmodRepr_lt_one
-  rw [PadicInt.norm_def, PadicInt.coe_sub, PadicInt.coe_natCast] at h
-  change ‖y - (a.zmodRepr : ℚ_[2])‖ < 1 at h
-  have ha := a.zmodRepr_lt_p
-  interval_cases a.zmodRepr <;> simp_all
-
--- Over ℚ₂ each shell is a single translate of the preceding ball.
-private lemma shell_volume (n : ℤ) : cellHaar.real (D (n + 1) \ D n) = cellHaar.real (D n) := by
-  let t := (2 : ℚ_[2]) ^ (-(n + 1))
-  have ht : ‖t‖ = 2 ^ (n + 1) := by
-    simpa only [t, Nat.cast_ofNat, neg_neg] using Padic.norm_p_zpow (p := 2) (-(n + 1))
-  have ht0 : t ≠ 0 := norm_pos_iff.mp (ht.symm ▸ (by positivity : (0 : ℝ) < 2 ^ (n + 1)))
-  have he : D (n + 1) \ D n = (fun x => x + -t) ⁻¹' D n := by
-    ext x
-    have h := Padic.norm_le_pow_iff_norm_lt_pow_add_one (x - t) n
-    norm_num at h
-    rw [shell_iff, Set.mem_preimage, mem_D, ← sub_eq_add_neg, h, ← ht]
-    constructor
-    · intro hx
-      have hu := unit_sub_one (y := x / t) (by
-        rw [norm_div, hx, div_self (norm_ne_zero_iff.mpr ht0)])
-      rw [div_sub_one ht0, norm_div, div_lt_one (norm_pos_iff.mpr ht0)] at hu
-      exact hu
-    exact Padic.norm_eq_of_norm_sub_lt_right
-  rw [he, measureReal_def, measure_preimage_add_right, measureReal_def]
-
-private lemma volume (n : ℤ) : cellHaar.real (D n) = 2 ^ n := by
-  have step (m : ℤ) : cellHaar.real (D (m + 1)) = cellHaar.real (D m) * 2 := by
-    have h := shell_volume m
-    rw [measureReal_sdiff (nested m) measurableSet_closedBall
-      (isCompact_closedBall _ _).measure_lt_top.ne] at h
-    linarith
-  induction n using Int.induction_on with
-  | zero =>
-    simp only [D, zpow_zero, measureReal_def]
-    rw [show cellHaar (Metric.closedBall 0 1) = 1 from addHaarMeasure_self, ENNReal.toReal_one]
-  | succ i ih => rw [step, ih, zpow_add₀ (by norm_num), zpow_one]
-  | pred i ih =>
-    have h := step (-(i : ℤ) - 1)
-    rw [sub_add_cancel, ih] at h
-    rw [zpow_sub₀ (by norm_num), zpow_one]
-    linarith
 
 private lemma large (r : ℝ) : ∀ᶠ n : ℤ in atTop, r < (2 : ℝ) ^ n := by
   obtain ⟨k, hk⟩ := pow_unbounded_of_one_lt r (by norm_num : (1 : ℝ) < 2)
@@ -159,9 +91,9 @@ private lemma scale_integral (F : ℚ_[2] → ℂ) (hc : Continuous F)
     simpa using h.symm
   have he : (addEquivAddHaarChar e.symm : ℝ) = ‖a‖ := by
     have h := congrArg (fun ν : Measure ℚ_[2] => ν.real (D 0)) hm
-    rw [measureReal_nnreal_smul_apply, volume, zpow_zero, mul_one, measureReal_def,
+    rw [measureReal_nnreal_smul_apply, volume_D, zpow_zero, mul_one, measureReal_def,
       Measure.map_apply me (show MeasurableSet (D 0) from measurableSet_closedBall), pre, zero_add,
-      ← measureReal_def, volume] at h
+      ← measureReal_def, volume_D] at h
     exact h.symm.trans ha.symm
   have h := setIntegral_map (μ := cellHaar) (s := D (n - d)) (g := e)
     measurableSet_closedBall hc.aestronglyMeasurable e.continuous.aemeasurable
@@ -248,7 +180,7 @@ private lemma shell (hχ : IsUnramified χ) (f : V χ) (n : ℤ)
   have hs : MeasurableSet (D (n + 1) \ D n) :=
     measurableSet_closedBall.diff measurableSet_closedBall
   rw [setIntegral_congr_fun hs he,
-    setIntegral_const, shell_volume, volume, Complex.real_smul, Complex.ofReal_zpow,
+    setIntegral_const, shell_volume, volume_D, Complex.real_smul, Complex.ofReal_zpow,
     Complex.ofReal_ofNat]
   unfold c
   rw [zpow_add₀ (by norm_num : (2 : ℂ) ≠ 0), zpow_one]
@@ -283,7 +215,7 @@ private lemma unit_integral (hχ : IsUnramified χ) :
     fin_cases i <;> fin_cases j <;> simp [SLZ.toG, wn, z]
   change (∫ x in D 0, (sphericalVector hχ).val (wn x) ∂cellHaar) = 1
   rw [setIntegral_congr_fun (show MeasurableSet (D 0) from measurableSet_closedBall) he,
-    setIntegral_const, volume, zpow_zero, one_smul]
+    setIntegral_const, volume_D, zpow_zero, one_smul]
 
 private lemma eventual_shell (hχ : IsUnramified χ) (f : V χ) :
     ∀ᶠ n : ℤ in atTop, truncation (n + 1) f - truncation n f =

@@ -239,15 +239,18 @@ full Moy--Prasad symbol theory $J_n/J_{2n}\cong\mathfrak{sl}_2(\Z/p^n)$ is prove
 corrected dyadic anomaly at $p=2$, $n=2$), and the Lean development is entirely \emph{free of}
 \texttt{sorry}.  Spectral exhaustion over the corrected support of \emph{all} discrete-series classes
 together with the unitary principal series is reduced to three inputs
-(\texttt{isSpectrallyExhaustive\_temperedSupport}), of which the supercuspidal one is now
-\emph{proved}: every tempered supercuspidal is discrete series, its coefficients being compactly
-supported modulo the centre (\texttt{supercuspidalsAreDiscreteSeries}).  The Borel-exceptional input
-is reduced to the nullity of the proper irreducible unitary principal-series constituents (the
-$R$-group locus; \texttt{exceptionalBorelClassesNull\_iff}), and the universal concentration input is
-shown \emph{refutable} on the present dual --- the zero representation has vanishing character, so a
-point mass can always be adjoined (\texttt{not\_temperedConcentratedOnClasses\_of\_plancherelFormula})
---- and is accordingly replaced by a per-measure criterion
-(\texttt{measure\_compl\_temperedSupport\_eq\_zero\_iff}).
+(\texttt{isSpectrallyExhaustive\_temperedSupport}), of which \emph{two are now proved}.  First, every
+tempered supercuspidal is discrete series, its coefficients being compactly supported modulo the
+centre (\texttt{supercuspidalsAreDiscreteSeries}).  Second, the Borel-exceptional classes are
+\emph{null}: the proper irreducible unitary principal-series constituents (the $R$-group locus) arise
+only from the countably many self-inverse inducing characters and hence form a countable set, each of
+which carries no Plancherel mass --- a class of positive point-mass would be square-integrable (the
+Plancherel-atom argument), contradicting its having a unitary principal-series Jacquet quotient
+(\texttt{exceptionalBorelClassesNull} via \texttt{properUnitaryConstituentsNull}).  Only the
+concentration input remains; its universal form is \emph{refutable} on the present dual --- the zero
+representation has vanishing character, so a point mass can always be adjoined
+(\texttt{not\_temperedConcentratedOnClasses\_of\_plancherelFormula}) --- so it is replaced by a
+per-measure criterion (\texttt{measure\_compl\_temperedSupport\_eq\_zero}).
 
 On the continuous side the whole formula is reduced to one explicit analytic hypothesis
 (\texttt{ContinuousPlancherelIdentity}), the continuous character identity
